@@ -60,7 +60,7 @@ Name each `f_<family>-<mode>_…`, e.g. `f_perfecto-lp4_noise-grid.wav`.
 
 Keep any filter drive or extra knob at its minimum and note it.
 
-## Reverb (for Apse)
+## Reverb (for Apse; render this section first)
 
 Stereo, reverb Mix 100 %, Predelay 0, SYNC off, every other FX off. Two sources, each a single
 hit followed by 30 s of silence:
@@ -83,3 +83,29 @@ with the knobs not named at their defaults and Color centred:
 | `rv_<mode>_stab_base.wav` | base, the stab, for listening side by side |
 
 The dry renders go through Apse at matched settings, so the comparison is like for like.
+
+## Measuring
+
+From `apse/plugin`, each Spire render's dry hit goes through Apse at a matched setting:
+
+```text
+cargo run --release --example ir -- ../../character/spire-renders/rv_dry_burst.wav ../../character/spire-renders/apse_plate_base.wav plate time=4 damp=0.5
+```
+
+Then both against the dry hit (numpy, scipy, matplotlib):
+
+```text
+python apse/tools/compare_ir.py character/spire-renders/rv_dry_burst.wav character/spire-renders/rv_plate1_burst_base.wav character/spire-renders/apse_plate_base.wav --plot character/spire-renders/plate_base.png
+```
+
+It deconvolves each wet render by the dry hit into an impulse response and reports, per file:
+decay per octave (EDT, T20, T30, and the slope from -25 to -45 dB, which shows a bent tail) with
+each band's T30 against 1 kHz (a bass multiplier shows here); echo density over the first half
+second (how fast the tail fills in: the "thickness"); each octave's level in the first 80 ms and
+in the tail, per hertz so flat reads 0 dB; the tail's spectral centroid as it decays; L/R
+correlation and the onset. Checked on a synthetic tail (exponential noise, 3 s): every band reads
+3.0 s and flat.
+
+Apse's Plate today (Time 4 s, Damp 0.35): RT60 about 6 s through the mids, 1.1x at 125 Hz, 0.8x
+at 4 kHz, 0.6x at 8 kHz; fully mixed at about 96 ms; tail flat within a dB to 4 kHz, but the first
+80 ms carries much more low end (+13 dB at 125 Hz against 1 kHz) than the tail.

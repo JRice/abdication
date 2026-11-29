@@ -1,0 +1,10 @@
+[package]
+name = "mask-probe"
+version = "0.1.0"
+edition = "2021"
+default-run = "mask-probe"
+description = "Checks how the Kodamo Mask1EX talks over USB MIDI before building its editor plugin"
+
+[dependencies]
+midir = "0.11"
+peak-probe = { path = "../peak-probe" }

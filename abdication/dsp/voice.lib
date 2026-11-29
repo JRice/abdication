@@ -19,6 +19,7 @@ tl = library("translib.lib");
 te = library("texture.lib");
 ol = library("ortholib.lib");
 hl = library("harmlib.lib");
+rl = library("romplelib.lib");
 
 // ---- The parts of a voice --------------------------------------------------
 // The plugin runs each voice as four kinds of Faust DSP, all built from
@@ -171,6 +172,10 @@ parts(freq0, gain, gate, seed, glide, osc1In, osc2In) = environment {
     ortho2P(x) = hgroup("[3.4]Ortho 2", x);
     win1P(x)  = hgroup("[2.5]Windows 1", x);
     win2P(x)  = hgroup("[3.5]Windows 2", x);
+    spire1P(x) = hgroup("[2.6]Spire 1", x);
+    spire2P(x) = hgroup("[3.6]Spire 2", x);
+    romple1P(x) = hgroup("[2.7]Romple 1", x);
+    romple2P(x) = hgroup("[3.7]Romple 2", x);
     noiseP(x) = hgroup("[4]Noise", x);
     transP(x) = hgroup("[5]Transient", x);
     mixP(x)   = hgroup("[6]Mix", x);
@@ -219,17 +224,17 @@ parts(freq0, gain, gate, seed, glide, osc1In, osc2In) = environment {
     pitchSemis = 2 * bendTo(0) + 12 * bendTo(1) + vibrato + vintageCents / 100;
 
     // ---- The oscillators -------------------------------------------------------
-    // Each slot plays a Dual, a Wavetable, a Ray, an Orthogonal or a Windows (its Mode;
-    // only that one is computed), at its Pitch.
+    // Each slot plays a Dual, a Wavetable, a Ray, an Orthogonal, a Windows,
+    // a Spire or a Romple (its Mode; only that one is computed), at its Pitch.
     // Every function here takes its panels' groups (S the slot's, D its
     // Dual's, W its Wavetable's), so the two slots share one definition.
     // Each unison copy (its own DSP) calls each slot once.
-    // Modes Ray (2), Orthogonal (3) and Windows (4) are played by the plugin
-    // (ray/, ortho/ and windows/, in Rust): here the slot is silent, and
+    // Modes Ray (2), Orthogonal (3), Windows (4), Spire (5) and Romple (6) are played by
+    // the plugin (ray/, ortho/, windows/, spire/ and romple/, in Rust): here the slot is silent, and
     // `slotHz` tells the plugin the pitch to play it at.
     slot(S, D, W, M, mode0, freq, rst, off) = (dual(D, f, rst, off), wavetable(W, M, f, rst, off)) : ds.choose(2, slotMode(S, mode0))
     with { f = slotHz(S, freq); };
-    slotMode(S, mode0) = S(nentry("[0]Mode [style:menu{'Dual':0;'Wavetable':1;'Ray':2;'Orthogonal':3;'Windows':4}]", mode0, 0, 4, 1));
+    slotMode(S, mode0) = S(nentry("[0]Mode [style:menu{'Dual':0;'Wavetable':1;'Ray':2;'Orthogonal':3;'Windows':4;'Spire':5;'Romple':6}]", mode0, 0, 6, 1));
     slotHz(S, freq) = freq * ds.exp2(slotPitch(S) / 12);
     // The slot's Pitch: its knob's travel (-1..1) as semitones. Out from the
     // middle, each way: up to 99 cents (continuous, a cent per 0.4 %), then
@@ -282,6 +287,38 @@ parts(freq0, gain, gate, seed, glide, osc1In, osc2In) = environment {
           + W(hslider("Int %k Phase [unit:°]", 0, 0, 360, 0.1))
           + W(hslider("Int %k Len", 0.15, 0, 0.5, 0.001))
           + W(hslider("Int %k Pitch [style:ratio]", 0, -2, 6, 0.001));
+    };
+
+    // Spire: three of Reveal Sound's Spire's oscillator modes (HardFM, SawPWM,
+    // Vowel) over a library wave, with Spire's two multi-purpose knobs (A, B)
+    // and its Wt Mix, each doing what the type makes it. Read by the plugin,
+    // which plays it (spire/); summed here, as Windows', only so the compiler
+    // keeps them. B's middle: HardFM's ×2, SawPWM's square-ish width,
+    // Vowel's natural size.
+    spireControls(S) =
+        S(nentry("[1]Type [style:menu{'HardFM':0;'SawPWM':1;'Vowel':2}]", 0, 0, 2, 1))
+      + wl.spireWave(S)
+      + S(hslider("[3]A", 0.3, 0, 1, 0.001))
+      + S(hslider("[4]B", 0.5, 0, 1, 0.001))
+      + S(hslider("[5]Wt Mix", 0, 0, 1, 0.001));
+
+    // Romple: four rows, each a looped ROMpler wave (romplelib.lib) with its
+    // own Pitch (the slots' curve: cents, then semitones, then octaves; not
+    // modulatable), Gain (dB, off at the bottom), Pan (not modulatable) and a
+    // plain 2-pole low-pass and high-pass (cutoff and resonance each,
+    // resonant to whistling), summed before the voice's filter. Read by the plugin, which plays it
+    // (romple/); summed here, as Spire's, only so the compiler keeps them.
+    // Out of the box only row 1 sounds, both its filters open.
+    rompleControls(R) = sum(i, 4, row(i + 1))
+    with {
+        row(k) = rl.wave(R, k, ba.take(k, (16, 40, 30, 44)))
+          + R(hslider("Pitch %k [style:pitch]", 0, -1, 1, 0.001))
+          + R(hslider("Gain %k [style:gain]", ba.take(k, (0, -48, -48, -48)), -48, 6, 0.1))
+          + R(hslider("LP Cut %k [style:cutoff] [scale:log]", 20000, 20, 20000, 0.1))
+          + R(hslider("LP Res %k [style:percent]", 0, 0, 1, 0.001))
+          + R(hslider("HP Cut %k [style:cutoff] [scale:log]", 20, 20, 20000, 0.1))
+          + R(hslider("HP Res %k [style:percent]", 0, 0, 1, 0.001))
+          + R(hslider("Pan %k [style:pan]", 0, -1, 1, 0.01));
     };
 
     // The Harmonic EQ (after DS Thorn's Harmonic Filter): a shape over the
@@ -406,7 +443,7 @@ parts(freq0, gain, gate, seed, glide, osc1In, osc2In) = environment {
         decay = transP(hslider("[2]Decay [unit:ms]", 60, 5, 200, 1)) : ramped : /(1000);
         // Exactly 0 is off (the plugin holds a modulated level at 0 only
         // when its knob is there).
-        fader = transP(hslider("[3]Level", 0, 0, 1, 0.01));
+        fader = transP(hslider("[3]Level [skew:0.152] [style:level]", 0, 0, 1, 0.0001));
         lvl   = fader <: !=(0), ramped : *;
         pitch = transP(hslider("[5]Pitch [unit:st]", 0, -24, 24, 0.1)) : ramped;
         // FM's: how hard the modulators strike, and their ratio to the
@@ -434,7 +471,9 @@ parts(freq0, gain, gate, seed, glide, osc1In, osc2In) = environment {
     oscGain(2)  = sin(balance * ma.PI / 2);
     oscSounds(1) = balanceKnob < 0.9999;
     oscSounds(2) = balanceKnob > 0.0001;
-    noiseFader = vslider("[3]Noise", 0, 0, 1, 0.01);
+    // Noise and Trans: most of the travel for the quiet end (the top tenth
+    // covers what the top half did; [skew] is nih-plug's, plain = travel^(1/0.152)).
+    noiseFader = vslider("[3]Noise [skew:0.152] [style:level]", 0, 0, 1, 0.0001);
     sounds(fader) = mixP(fader) != 0;
 
     // ---- Unison ------------------------------------------------------------
@@ -473,6 +512,8 @@ parts(freq0, gain, gate, seed, glide, osc1In, osc2In) = environment {
               (slotHz(osc1P, f) : attach(_, rayControls(ray1P, 0) + rayControls(ray2P, 3)
                                             + orthoControls(ortho1P, 34, 39) + orthoControls(ortho2P, 52, 31)
                                             + windowsControls(win1P) + windowsControls(win2P)
+                                            + spireControls(spire1P) + spireControls(spire2P)
+                                            + rompleControls(romple1P) + rompleControls(romple2P)
                                             + orthoScatter + harmonicControls + unisonControls + modControls)),
               slotHz(osc2P, f),
               off, trig
@@ -543,7 +584,7 @@ parts(freq0, gain, gate, seed, glide, osc1In, osc2In) = environment {
     // plugin's filter_ab). Only the chosen one is computed. Resonance maps
     // its 0.5..6 onto the ladders' 0..1 (6, or a bend past it,
     // self-oscillates). Each takes the cutoff and the noise oscillator.
-    filterType = filtP(nentry("[0]Type [style:menu{'SVF':0;'Ladder':1;'101':2}]", 0, 0, 2, 1));
+    filterType = filtP(nentry("[0]Type [style:menu{'SVF':0;'Ladder':1;'101':2;'Peak':3}]", 0, 0, 3, 1));
     zdfRes     = (reso - 0.5) / 5.5;
     // SVF (morphing, 2- or 4-pole): A morphs LP -> notch -> HP, B blends
     // in the bandpass. 4-Pole is its own.
@@ -554,9 +595,15 @@ parts(freq0, gain, gate, seed, glide, osc1In, osc2In) = environment {
     ladderType(hz, n) = ds.ladderLP(noisyHz(hz, filterB, n), zdfRes, filterA);
     lp101Type(hz, n)  = ds.sh101LP(noisyHz(hz, filterB, n), zdfRes, filterA);
     noisyHz(hz, b, n) = hz * ds.exp2(2 * b * n);
+    // The Novation Peak's (ds.peakFilter, measured from Jeremy's): an SVF,
+    // 4-Pole its 24 dB slope; A morphs LP -> BP -> HP, B is its Overdrive.
+    // Resonance's 0.5..6 maps onto the Peak's 0..127 (it sings from 115,
+    // about 5.5 here; a bend pushes on past 127).
+    peakType(hz, n)   = ds.peakFilter(fourPole, hz, peakRes, filterA, filterB);
+    peakRes           = ds.clamp(0, 140, 127 * (reso - 0.5) / 5.5);
     // Whether the chosen type reads the noise oscillator (with B up): it's
     // computed then even with its fader down.
-    filterWantsNoise = (filterType > 0) & (filtP(hslider("[4]B", 0, 0, 1, 0.001)) > 0);
+    filterWantsNoise = ((filterType == 1) | (filterType == 2)) & (filtP(hslider("[4]B", 0, 0, 1, 0.001)) > 0);
     hpfFreq  = filtP(hslider("[8]HPF [unit:Hz] [scale:log] [style:hpf]", 10, 10, 8000, 1)) : ramped;
     // The HPF's resonance (ds.ms20HPF): 0 is the plain one-pole cleanup it
     // always was; from 0.85 it oscillates.
@@ -578,7 +625,7 @@ parts(freq0, gain, gate, seed, glide, osc1In, osc2In) = environment {
 
     ampEnv(gate) = ds.bowedAdsr(attack, decay, sustain, release, attackBow, drBow, drBow, gate);
 
-    filterStage(hz, n) = _ <: svfType(hz, n), ladderType(hz, n), lp101Type(hz, n) : ds.choose(3, filterType);
+    filterStage(hz, n) = _ <: svfType(hz, n), ladderType(hz, n), lp101Type(hz, n), peakType(hz, n) : ds.choose(4, filterType);
 
     // The cutoff the filter plays, with everything moving it (also shown on the panel).
     filterHz = cutoff * vintageCutoff * (1 + 0.5 * bendTo(2)) : ds.clamp(20, 18000);

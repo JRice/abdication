@@ -1,0 +1,39 @@
+mask-probe 0.1.0  (windows)
+
+== Ports ==
+Inputs:
+  [0] UMC1820 MIDI In
+  [1] COBALT8
+  [2] Mask1
+Outputs:
+  [0] Microsoft GS Wavetable Synth
+  [1] UMC1820 MIDI Out
+  [2] COBALT8
+  [3] Mask1
+Using input  "Mask1"
+Using output "Mask1", MIDI channel 1
+
+== Stored voice request ==
+Slot 0: sending F0 00 00 02 00 00 F7
+  reply, 132 bytes: F0 00 00 08 07 0D 04 05 04 07 04 01 04 0D 04 01 04 03 05 0B 04 0D 00 07 00 08 07 0F 0A 06 09 05 0A 0F 0A 0D 09 0A 0C 0B 0B 03 09 09 08 06 08 02 08 00 01 04 0F 02 00 0C 0F 04 00 07 00 0C 0D 0E 0F 0C 0F 04 00 09 00 03 00 09 00 02 00 0B 04 00 00 01 00 03 00 0E 01 04 01 00 00 0E 04 00 00 0D 00 0E 00 08 00 04 00 00 00 05 03 00 00 00 00 00 00 09 0A 01 05 05 00 00 00 00 00 07 06 06 00 01 0C 03 00 F7
+  header after F0: 00 00
+  name "MEGAMASK"  voice: 78 4D 45 47 41 4D 41 53 4B 0D 07 78 AF 96 A5 AF 9D CA BB 93 89 86 82 10 F4 02 FC 04 07 DC FE FC 04 09 03 09 02 4B 00 01 03 1E 14 00 4E 00 0D 0E 08 04 00 35 00 00 00 A9 51 05 00 00 67 06 C1 03
+Slot 384: sending F0 00 00 02 00 03 F7
+  reply, 132 bytes: F0 00 00 08 07 09 04 0E 04 09 04 04 05 00 00 00 00 00 00 00 00 0F 07 00 00 00 06 0F 00 04 01 00 06 0F 00 00 00 00 06 00 00 00 00 00 06 0F 00 00 00 07 00 08 0E 00 00 00 00 0C 00 07 00 08 0E 00 00 00 00 0C 00 0A 00 00 00 00 00 0A 00 00 00 00 00 00 00 0C 00 0C 03 01 00 00 00 0F 04 00 00 00 00 00 00 00 00 00 00 00 00 0F 00 00 00 04 02 00 00 00 0F 01 05 00 00 00 00 00 00 07 06 00 00 00 00 00 00 F7
+  header after F0: 00 00
+  name "INIT...."  voice: 78 49 4E 49 54 00 00 00 00 7F 00 60 0F 14 60 0F 00 60 00 00 60 0F 00 07 E8 00 00 0C 07 E8 00 00 0C 0A 00 00 0A 00 00 00 0C 3C 01 00 4F 00 00 00 00 00 00 0F 00 24 00 F0 51 00 00 00 67 00 00 00
+
+== Does the request see the edit buffer? ==
+Cutoff CC 20 =   0: identical to the stored voice
+Cutoff CC 20 = 127: identical to the stored voice
+Changed bytes mean the edit buffer is readable; "identical" means only stored voices are.
+
+== Banks ==
+Read 377 of 377 factory voices into mask-factory.m1b
+Read 72 of 200 user voices into mask-user.m1b
+
+== Listening for 45 s ==
+On the Mask1EX now: pick a section and turn Data slowly, press Param >>, change voice once,
+then play a note or move a mod wheel on anything routed through it.
+
+Done. The results are in mask-probe-report.txt, mask-factory.m1b and mask-user.m1b.

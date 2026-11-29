@@ -1217,7 +1217,9 @@ impl FaustDsp for MixDsp {
 		ui_interface.declare(Some(ParamIndex(11)), "unit", "ms");
 		ui_interface.add_horizontal_slider("Decay", ParamIndex(11), 6e+01, 5.0, 2e+02, 1.0);
 		ui_interface.declare(Some(ParamIndex(12)), "3", "");
-		ui_interface.add_horizontal_slider("Level", ParamIndex(12), 0.0, 0.0, 1.0, 0.01);
+		ui_interface.declare(Some(ParamIndex(12)), "skew", "0.152");
+		ui_interface.declare(Some(ParamIndex(12)), "style", "level");
+		ui_interface.add_horizontal_slider("Level", ParamIndex(12), 0.0, 0.0, 1.0, 0.0001);
 		ui_interface.declare(Some(ParamIndex(13)), "4", "");
 		ui_interface.declare(Some(ParamIndex(13)), "style", "menu{'Off':0;'On':1}");
 		ui_interface.add_num_entry("Post-Filter", ParamIndex(13), 1.0, 0.0, 1.0, 1.0);
@@ -1235,7 +1237,9 @@ impl FaustDsp for MixDsp {
 		ui_interface.declare(Some(ParamIndex(17)), "1", "");
 		ui_interface.add_horizontal_slider("Balance", ParamIndex(17), 0.0, 0.0, 1.0, 0.001);
 		ui_interface.declare(Some(ParamIndex(18)), "3", "");
-		ui_interface.add_vertical_slider("Noise", ParamIndex(18), 0.0, 0.0, 1.0, 0.01);
+		ui_interface.declare(Some(ParamIndex(18)), "skew", "0.152");
+		ui_interface.declare(Some(ParamIndex(18)), "style", "level");
+		ui_interface.add_vertical_slider("Noise", ParamIndex(18), 0.0, 0.0, 1.0, 0.0001);
 		ui_interface.close_box();
 		ui_interface.declare(None, "7", "");
 		ui_interface.open_horizontal_box("Drive");
@@ -1251,8 +1255,8 @@ impl FaustDsp for MixDsp {
 		ui_interface.declare(None, "8", "");
 		ui_interface.open_horizontal_box("Filter");
 		ui_interface.declare(Some(ParamIndex(22)), "0", "");
-		ui_interface.declare(Some(ParamIndex(22)), "style", "menu{'SVF':0;'Ladder':1;'101':2}");
-		ui_interface.add_num_entry("Type", ParamIndex(22), 0.0, 0.0, 2.0, 1.0);
+		ui_interface.declare(Some(ParamIndex(22)), "style", "menu{'SVF':0;'Ladder':1;'101':2;'Peak':3}");
+		ui_interface.add_num_entry("Type", ParamIndex(22), 0.0, 0.0, 3.0, 1.0);
 		ui_interface.declare(Some(ParamIndex(23)), "4", "");
 		ui_interface.add_horizontal_slider("B", ParamIndex(23), 0.0, 0.0, 1.0, 0.001);
 		ui_interface.close_box();
@@ -1359,145 +1363,146 @@ impl FaustDsp for MixDsp {
 		} else {
 			panic!("wrong number of outputs");
 		};
-		let mut fSlow0: F32 = self.fVslider0;
-		let mut iSlow1: i32 = (fSlow0 != 0.0) as i32;
-		let mut iSlow2: i32 = iSlow1 | (((self.fEntry0 > 0.0) as i32) & ((self.fHslider0 > 0.0) as i32));
-		let mut fSlow3: F32 = (iSlow2) as F32;
-		let mut iSlow4: i32 = (fSlow3 != 0.0) as i32;
-		let mut fSlow5: F32 = self.fButton0;
-		let mut fSlow6: F32 = self.fHslider1;
-		let mut fSlow7: F32 = self.fHslider2;
+		let mut fSlow0: F32 = self.fEntry0;
+		let mut fSlow1: F32 = self.fVslider0;
+		let mut iSlow2: i32 = (fSlow1 != 0.0) as i32;
+		let mut iSlow3: i32 = iSlow2 | ((((fSlow0 == 1.0) as i32) | ((fSlow0 == 2.0) as i32)) & ((self.fHslider0 > 0.0) as i32));
+		let mut fSlow4: F32 = (iSlow3) as F32;
+		let mut iSlow5: i32 = (fSlow4 != 0.0) as i32;
+		let mut fSlow6: F32 = self.fButton0;
+		let mut fSlow7: F32 = self.fHslider1;
+		let mut fSlow8: F32 = self.fHslider2;
 		let mut fTemp1: F32 = self.fTempPerm0;
 		let mut fTemp2: F32 = self.fTempPerm1;
-		let mut fSlow8: F32 = self.fEntry1;
-		let mut iSlow9: i32 = (fSlow8 == 4.0) as i32;
-		let mut fSlow10: F32 = (iSlow9) as F32;
-		let mut iSlow11: i32 = (fSlow10 != 0.0) as i32;
-		let mut fSlow12: F32 = self.fHslider3;
+		let mut fSlow9: F32 = self.fEntry1;
+		let mut iSlow10: i32 = (fSlow9 == 4.0) as i32;
+		let mut fSlow11: F32 = (iSlow10) as F32;
+		let mut iSlow12: i32 = (fSlow11 != 0.0) as i32;
+		let mut fSlow13: F32 = self.fHslider3;
 		let mut fTemp3: F32 = self.fTempPerm2;
-		let mut iSlow13: i32 = (fSlow8 == 1.0) as i32;
-		let mut fSlow14: F32 = (iSlow13) as F32;
-		let mut iSlow15: i32 = (fSlow14 != 0.0) as i32;
-		let mut iSlow16: i32 = (fSlow8 == 0.0) as i32;
-		let mut fSlow17: F32 = (iSlow16) as F32;
-		let mut iSlow18: i32 = (fSlow17 != 0.0) as i32;
-		let mut fSlow19: F32 = self.fHslider4;
-		let mut fSlow20: F32 = self.fHslider5;
+		let mut iSlow14: i32 = (fSlow9 == 1.0) as i32;
+		let mut fSlow15: F32 = (iSlow14) as F32;
+		let mut iSlow16: i32 = (fSlow15 != 0.0) as i32;
+		let mut iSlow17: i32 = (fSlow9 == 0.0) as i32;
+		let mut fSlow18: F32 = (iSlow17) as F32;
+		let mut iSlow19: i32 = (fSlow18 != 0.0) as i32;
+		let mut fSlow20: F32 = self.fHslider4;
+		let mut fSlow21: F32 = self.fHslider5;
 		let mut iTemp36: i32 = self.iTempPerm3;
 		let mut fTemp37: F32 = self.fTempPerm4;
-		let mut fSlow21: F32 = self.fHslider6;
-		let mut iSlow22: i32 = (fSlow21 != 0.0) as i32;
-		let mut fSlow23: F32 = (iSlow22) as F32;
-		let mut iSlow24: i32 = (fSlow23 != 0.0) as i32;
-		let mut fSlow25: F32 = self.fHslider7;
+		let mut fSlow22: F32 = self.fHslider6;
+		let mut iSlow23: i32 = (fSlow22 != 0.0) as i32;
+		let mut fSlow24: F32 = (iSlow23) as F32;
+		let mut iSlow25: i32 = (fSlow24 != 0.0) as i32;
+		let mut fSlow26: F32 = self.fHslider7;
 		let mut fTemp38: F32 = self.fTempPerm5;
-		let mut fSlow26: F32 = self.fEntry2;
-		let mut iSlow27: i32 = (fSlow26 == 3.0) as i32;
-		let mut fSlow28: F32 = (if iSlow27 != 0 {2} else {1}) as F32;
+		let mut fSlow27: F32 = self.fEntry2;
+		let mut iSlow28: i32 = (fSlow27 == 3.0) as i32;
+		let mut fSlow29: F32 = (if iSlow28 != 0 {2} else {1}) as F32;
 		let mut fTemp39: F32 = self.fTempPerm6;
 		let mut fTemp40: F32 = self.fTempPerm7;
 		let mut fTemp41: F32 = self.fTempPerm8;
 		let mut iTemp42: i32 = self.iTempPerm9;
 		let mut fTemp43: F32 = self.fTempPerm10;
-		let mut fSlow29: F32 = F32::min(fSlow26, 4.0);
-		let mut iSlow30: i32 = (fSlow29 == 4.0) as i32;
-		let mut fSlow31: F32 = (iSlow30) as F32;
-		let mut iSlow32: i32 = (fSlow31 != 0.0) as i32;
-		let mut iSlow33: i32 = (fSlow26 >= 5.0) as i32;
-		let mut iSlow34: i32 = (iSlow33 == 0) as i32;
-		let mut fSlow35: F32 = (iSlow34) as F32;
-		let mut iSlow36: i32 = (fSlow35 != 0.0) as i32;
-		let mut iSlow37: i32 = (fSlow29 == 1.0) as i32;
-		let mut fSlow38: F32 = (iSlow37) as F32;
-		let mut iSlow39: i32 = (fSlow38 != 0.0) as i32;
-		let mut fSlow40: F32 = self.fHslider8;
+		let mut fSlow30: F32 = F32::min(fSlow27, 4.0);
+		let mut iSlow31: i32 = (fSlow30 == 4.0) as i32;
+		let mut fSlow32: F32 = (iSlow31) as F32;
+		let mut iSlow33: i32 = (fSlow32 != 0.0) as i32;
+		let mut iSlow34: i32 = (fSlow27 >= 5.0) as i32;
+		let mut iSlow35: i32 = (iSlow34 == 0) as i32;
+		let mut fSlow36: F32 = (iSlow35) as F32;
+		let mut iSlow37: i32 = (fSlow36 != 0.0) as i32;
+		let mut iSlow38: i32 = (fSlow30 == 1.0) as i32;
+		let mut fSlow39: F32 = (iSlow38) as F32;
+		let mut iSlow40: i32 = (fSlow39 != 0.0) as i32;
+		let mut fSlow41: F32 = self.fHslider8;
 		let mut fTemp47: F32 = self.fTempPerm11;
 		let mut fTemp48: F32 = self.fTempPerm12;
 		let mut fTemp49: F32 = self.fTempPerm13;
 		let mut fTemp50: F32 = self.fTempPerm14;
-		let mut fSlow41: F32 = ((iSlow9 != 0) as i32) as u32 as F32;
-		let mut iSlow42: i32 = (fSlow8 == 3.0) as i32;
-		let mut fSlow43: F32 = (iSlow42) as F32;
-		let mut iSlow44: i32 = (fSlow43 != 0.0) as i32;
-		let mut iSlow45: i32 = (fSlow8 == 2.0) as i32;
-		let mut fSlow46: F32 = (iSlow45) as F32;
-		let mut iSlow47: i32 = (fSlow46 != 0.0) as i32;
-		let mut iSlow48: i32 = (fSlow29 == 2.0) as i32;
-		let mut fSlow49: F32 = (iSlow48) as F32;
-		let mut iSlow50: i32 = (fSlow49 != 0.0) as i32;
+		let mut fSlow42: F32 = ((iSlow10 != 0) as i32) as u32 as F32;
+		let mut iSlow43: i32 = (fSlow9 == 3.0) as i32;
+		let mut fSlow44: F32 = (iSlow43) as F32;
+		let mut iSlow45: i32 = (fSlow44 != 0.0) as i32;
+		let mut iSlow46: i32 = (fSlow9 == 2.0) as i32;
+		let mut fSlow47: F32 = (iSlow46) as F32;
+		let mut iSlow48: i32 = (fSlow47 != 0.0) as i32;
+		let mut iSlow49: i32 = (fSlow30 == 2.0) as i32;
+		let mut fSlow50: F32 = (iSlow49) as F32;
+		let mut iSlow51: i32 = (fSlow50 != 0.0) as i32;
 		let mut iTemp51: i32 = self.iTempPerm15;
 		let mut fTemp52: F32 = self.fTempPerm16;
-		let mut fSlow51: F32 = self.fHslider9;
-		let mut fSlow52: F32 = 12.9898 * fSlow51;
-		let mut fSlow53: F32 = 43758.547 * F32::sin(fSlow52 + 234.699);
-		let mut fSlow54: F32 = 43758.547 * F32::sin(fSlow52 + 7979.766);
-		let mut fSlow55: F32 = 2.0 * (fSlow54 - F32::floor(fSlow54)) + -1.0;
-		let mut fSlow56: F32 = self.fConst4 * (0.1 * F32::max(-1.0, F32::min(1.0, 0.70710677 * (fSlow55 + 2.0 * (fSlow53 - F32::floor(fSlow53)) + -1.0))) + 0.45);
+		let mut fSlow52: F32 = self.fHslider9;
+		let mut fSlow53: F32 = 12.9898 * fSlow52;
+		let mut fSlow54: F32 = 43758.547 * F32::sin(fSlow53 + 234.699);
+		let mut fSlow55: F32 = 43758.547 * F32::sin(fSlow53 + 7979.766);
+		let mut fSlow56: F32 = 2.0 * (fSlow55 - F32::floor(fSlow55)) + -1.0;
+		let mut fSlow57: F32 = self.fConst4 * (0.1 * F32::max(-1.0, F32::min(1.0, 0.70710677 * (fSlow56 + 2.0 * (fSlow54 - F32::floor(fSlow54)) + -1.0))) + 0.45);
 		let mut fTemp53: F32 = self.fTempPerm17;
-		let mut iSlow57: i32 = (409.0 * fSlow51 + 4e+03) as i32;
+		let mut iSlow58: i32 = (409.0 * fSlow52 + 4e+03) as i32;
 		let mut iTemp54: i32 = self.iTempPerm18;
-		let mut fSlow58: F32 = self.fHslider10;
-		let mut fSlow59: F32 = 43758.547 * F32::sin(fSlow52 + 156.466);
-		let mut fSlow60: F32 = 0.15 * F32::max(-1.0, F32::min(1.0, 1.2803688 * (0.6 * fSlow55 + 0.5 * (2.0 * (fSlow59 - F32::floor(fSlow59)) + -1.0)))) + 0.25;
-		let mut fSlow61: F32 = 1.0 / F32::tan(self.fConst15 * F32::max(1.0, fSlow60));
-		let mut fSlow62: F32 = 1.0 - fSlow61;
-		let mut fSlow63: F32 = self.fConst4 * F32::max(fSlow60, 0.0);
+		let mut fSlow59: F32 = self.fHslider10;
+		let mut fSlow60: F32 = 43758.547 * F32::sin(fSlow53 + 156.466);
+		let mut fSlow61: F32 = 0.15 * F32::max(-1.0, F32::min(1.0, 1.2803688 * (0.6 * fSlow56 + 0.5 * (2.0 * (fSlow60 - F32::floor(fSlow60)) + -1.0)))) + 0.25;
+		let mut fSlow62: F32 = 1.0 / F32::tan(self.fConst15 * F32::max(1.0, fSlow61));
+		let mut fSlow63: F32 = 1.0 - fSlow62;
+		let mut fSlow64: F32 = self.fConst4 * F32::max(fSlow61, 0.0);
 		let mut fTemp55: F32 = self.fTempPerm19;
 		let mut fTemp56: F32 = self.fTempPerm20;
-		let mut fSlow64: F32 = 1.0 / (fSlow61 + 1.0);
-		let mut fSlow65: F32 = 43758.547 * F32::sin(fSlow52 + 78.233);
-		let mut fSlow66: F32 = 43758.547 * F32::sin(fSlow52 + 7901.533);
-		let mut fSlow67: F32 = 8.0 * F32::max(-1.0, F32::min(1.0, 1.0976425 * (0.7 * (2.0 * (fSlow66 - F32::floor(fSlow66)) + -1.0) + 0.3 * fSlow55 + 0.5 * (2.0 * (fSlow65 - F32::floor(fSlow65)) + -1.0))));
+		let mut fSlow65: F32 = 1.0 / (fSlow62 + 1.0);
+		let mut fSlow66: F32 = 43758.547 * F32::sin(fSlow53 + 78.233);
+		let mut fSlow67: F32 = 43758.547 * F32::sin(fSlow53 + 7901.533);
+		let mut fSlow68: F32 = 8.0 * F32::max(-1.0, F32::min(1.0, 1.0976425 * (0.7 * (2.0 * (fSlow67 - F32::floor(fSlow67)) + -1.0) + 0.3 * fSlow56 + 0.5 * (2.0 * (fSlow66 - F32::floor(fSlow66)) + -1.0))));
 		let mut fTemp57: F32 = self.fTempPerm21;
-		let mut fSlow68: F32 = self.fHslider11;
-		let mut fSlow69: F32 = self.fEntry3;
-		let mut fSlow70: F32 = 2.0 * ((fSlow69 == 0.0) as i32) as u32 as F32 + 12.0 * ((fSlow69 == 1.0) as i32) as u32 as F32;
-		let mut fSlow71: F32 = self.fHslider12;
-		let mut fSlow72: F32 = 0.33333334 * F32::max(1e-05, self.fHslider13);
-		let mut iSlow73: i32 = (F32::abs(fSlow72) < 1.1920929e-07) as i32;
-		let mut fSlow74: F32 = if iSlow73 != 0 {0.0} else {F32::exp(-(self.fConst4 / if iSlow73 != 0 {1.0} else {fSlow72}))};
-		let mut fSlow75: F32 = F32::log(self.fHslider14, std::f32::consts::E) * (1.0 - fSlow74);
-		let mut fSlow76: F32 = F32::powf(2.0, self.fHslider15);
+		let mut fSlow69: F32 = self.fHslider11;
+		let mut fSlow70: F32 = self.fEntry3;
+		let mut fSlow71: F32 = 2.0 * ((fSlow70 == 0.0) as i32) as u32 as F32 + 12.0 * ((fSlow70 == 1.0) as i32) as u32 as F32;
+		let mut fSlow72: F32 = self.fHslider12;
+		let mut fSlow73: F32 = 0.33333334 * F32::max(1e-05, self.fHslider13);
+		let mut iSlow74: i32 = (F32::abs(fSlow73) < 1.1920929e-07) as i32;
+		let mut fSlow75: F32 = if iSlow74 != 0 {0.0} else {F32::exp(-(self.fConst4 / if iSlow74 != 0 {1.0} else {fSlow73}))};
+		let mut fSlow76: F32 = F32::log(self.fHslider14, std::f32::consts::E) * (1.0 - fSlow75);
+		let mut fSlow77: F32 = F32::powf(2.0, self.fHslider15);
 		let mut fTemp62: F32 = self.fTempPerm22;
 		let mut iTemp63: i32 = self.iTempPerm23;
 		let mut iTemp64: i32 = self.iTempPerm24;
 		let mut fTemp65: F32 = self.fTempPerm25;
-		let mut fSlow77: F32 = ((iSlow42 != 0) as i32) as u32 as F32;
+		let mut fSlow78: F32 = ((iSlow43 != 0) as i32) as u32 as F32;
 		let mut iTemp66: i32 = self.iTempPerm26;
 		let mut iTemp67: i32 = self.iTempPerm27;
 		let mut fTemp68: F32 = self.fTempPerm28;
-		let mut fSlow78: F32 = ((iSlow45 != 0) as i32) as u32 as F32;
-		let mut fSlow79: F32 = F32::exp(0.6931472 * (F32::max(1.0, F32::min(16.0, self.fHslider16)) + -1.0));
-		let mut fSlow80: F32 = fSlow14 / fSlow79;
+		let mut fSlow79: F32 = ((iSlow46 != 0) as i32) as u32 as F32;
+		let mut fSlow80: F32 = F32::exp(0.6931472 * (F32::max(1.0, F32::min(16.0, self.fHslider16)) + -1.0));
+		let mut fSlow81: F32 = fSlow15 / fSlow80;
 		let mut fTemp69: F32 = self.fTempPerm29;
-		let mut fSlow81: F32 = ((iSlow13 != 0) as i32) as u32 as F32;
-		let mut fSlow82: F32 = 4.656613e-10 * fSlow17;
+		let mut fSlow82: F32 = ((iSlow14 != 0) as i32) as u32 as F32;
+		let mut fSlow83: F32 = 4.656613e-10 * fSlow18;
 		let mut fTemp70: F32 = self.fTempPerm30;
-		let mut fSlow83: F32 = ((iSlow16 != 0) as i32) as u32 as F32;
+		let mut fSlow84: F32 = ((iSlow17 != 0) as i32) as u32 as F32;
 		let mut fTemp71: F32 = self.fTempPerm31;
 		let mut fTemp72: F32 = self.fTempPerm32;
 		let mut fTemp73: F32 = self.fTempPerm33;
-		let mut fSlow84: F32 = ((iSlow2 != 0) as i32) as u32 as F32;
-		let mut fSlow85: F32 = fSlow84 * (iSlow1) as F32;
-		let mut iSlow86: i32 = (self.fEntry4 == 1.0) as i32;
-		let mut iSlow87: i32 = (iSlow86 == 0) as i32;
-		let mut iSlow88: i32 = (self.fEntry5 == 1.0) as i32;
-		let mut iSlow89: i32 = (iSlow88 == 0) as i32;
-		let mut iSlow90: i32 = iSlow89 | iSlow87;
-		let mut fSlow91: F32 = (iSlow90) as F32;
-		let mut iSlow92: i32 = (fSlow91 != 0.0) as i32;
-		let mut iSlow93: i32 = iSlow88 | iSlow86;
-		let mut fSlow94: F32 = (iSlow93) as F32;
-		let mut iSlow95: i32 = (fSlow94 != 0.0) as i32;
-		let mut fSlow96: F32 = self.fHslider17;
+		let mut fSlow85: F32 = ((iSlow3 != 0) as i32) as u32 as F32;
+		let mut fSlow86: F32 = fSlow85 * (iSlow2) as F32;
+		let mut iSlow87: i32 = (self.fEntry4 == 1.0) as i32;
+		let mut iSlow88: i32 = (iSlow87 == 0) as i32;
+		let mut iSlow89: i32 = (self.fEntry5 == 1.0) as i32;
+		let mut iSlow90: i32 = (iSlow89 == 0) as i32;
+		let mut iSlow91: i32 = iSlow90 | iSlow88;
+		let mut fSlow92: F32 = (iSlow91) as F32;
+		let mut iSlow93: i32 = (fSlow92 != 0.0) as i32;
+		let mut iSlow94: i32 = iSlow89 | iSlow87;
+		let mut fSlow95: F32 = (iSlow94) as F32;
+		let mut iSlow96: i32 = (fSlow95 != 0.0) as i32;
+		let mut fSlow97: F32 = self.fHslider17;
 		let mut iTemp75: i32 = self.iTempPerm34;
-		let mut fSlow97: F32 = self.fHslider18;
+		let mut fSlow98: F32 = self.fHslider18;
 		let mut fTemp76: F32 = self.fTempPerm35;
 		let mut fTemp77: F32 = self.fTempPerm36;
 		let mut fTemp78: F32 = self.fTempPerm37;
-		let mut fSlow98: F32 = (iSlow87) as F32;
+		let mut fSlow99: F32 = (iSlow88) as F32;
 		let mut fTemp79: F32 = self.fTempPerm38;
-		let mut fSlow99: F32 = (iSlow89) as F32;
+		let mut fSlow100: F32 = (iSlow90) as F32;
 		let mut fTemp80: F32 = self.fTempPerm39;
 		let mut fTemp81: F32 = self.fTempPerm40;
 		let mut iTemp82: i32 = self.iTempPerm41;
@@ -1509,69 +1514,69 @@ impl FaustDsp for MixDsp {
 		let mut fTemp88: F32 = self.fTempPerm47;
 		let mut fTemp89: F32 = self.fTempPerm48;
 		let mut fTemp90: F32 = self.fTempPerm49;
-		let mut fSlow100: F32 = ((iSlow90 != 0) as i32) as u32 as F32;
+		let mut fSlow101: F32 = ((iSlow91 != 0) as i32) as u32 as F32;
 		let mut fTemp92: F32 = self.fTempPerm50;
 		let mut fTemp93: F32 = self.fTempPerm51;
 		let mut fTemp94: F32 = self.fTempPerm52;
 		let mut fTemp95: F32 = self.fTempPerm53;
 		let mut fTemp96: F32 = self.fTempPerm54;
 		let mut fTemp97: F32 = self.fTempPerm55;
-		let mut iSlow101: i32 = (iSlow33 == 1) as i32;
-		let mut fSlow102: F32 = (iSlow101) as F32;
-		let mut iSlow103: i32 = (fSlow102 != 0.0) as i32;
-		let mut iSlow104: i32 = (F32::max(0.0, fSlow26 + -5.0)) as i32;
-		let mut iSlow105: i32 = (fSlow29 == 3.0) as i32;
-		let mut fSlow106: F32 = (iSlow105) as F32;
-		let mut iSlow107: i32 = (fSlow106 != 0.0) as i32;
-		let mut iSlow108: i32 = (fSlow29 == 0.0) as i32;
-		let mut fSlow109: F32 = (iSlow108) as F32;
-		let mut iSlow110: i32 = (fSlow109 != 0.0) as i32;
-		let mut fSlow111: F32 = self.fHslider19;
+		let mut iSlow102: i32 = (iSlow34 == 1) as i32;
+		let mut fSlow103: F32 = (iSlow102) as F32;
+		let mut iSlow104: i32 = (fSlow103 != 0.0) as i32;
+		let mut iSlow105: i32 = (F32::max(0.0, fSlow27 + -5.0)) as i32;
+		let mut iSlow106: i32 = (fSlow30 == 3.0) as i32;
+		let mut fSlow107: F32 = (iSlow106) as F32;
+		let mut iSlow108: i32 = (fSlow107 != 0.0) as i32;
+		let mut iSlow109: i32 = (fSlow30 == 0.0) as i32;
+		let mut fSlow110: F32 = (iSlow109) as F32;
+		let mut iSlow111: i32 = (fSlow110 != 0.0) as i32;
+		let mut fSlow112: F32 = self.fHslider19;
 		let mut fTemp98: F32 = self.fTempPerm56;
 		let mut fTemp99: F32 = self.fTempPerm57;
 		let mut fTemp100: F32 = self.fTempPerm58;
 		let mut fTemp101: F32 = self.fTempPerm59;
-		let mut fSlow112: F32 = ((iSlow101 != 0) as i32) as u32 as F32;
+		let mut fSlow113: F32 = ((iSlow102 != 0) as i32) as u32 as F32;
 		let mut fTemp102: F32 = self.fTempPerm60;
 		let mut fTemp103: F32 = self.fTempPerm61;
 		let mut fTemp104: F32 = self.fTempPerm62;
-		let mut fSlow113: F32 = 0.03125 * fSlow31;
+		let mut fSlow114: F32 = 0.03125 * fSlow32;
 		let mut fTemp105: F32 = self.fTempPerm63;
-		let mut fSlow114: F32 = ((iSlow30 != 0) as i32) as u32 as F32;
+		let mut fSlow115: F32 = ((iSlow31 != 0) as i32) as u32 as F32;
 		let mut fTemp106: F32 = self.fTempPerm64;
-		let mut fSlow115: F32 = 0.25 * self.fEntry6 + 2.0;
-		let mut fSlow116: F32 = 1.0 / fSlow115;
+		let mut fSlow116: F32 = 0.25 * self.fEntry6 + 2.0;
+		let mut fSlow117: F32 = 1.0 / fSlow116;
 		let mut fTemp107: F32 = self.fTempPerm65;
-		let mut fSlow117: F32 = self.fHslider20;
+		let mut fSlow118: F32 = self.fHslider20;
 		let mut fTemp108: F32 = self.fTempPerm66;
 		let mut fTemp109: F32 = self.fTempPerm67;
-		let mut fSlow118: F32 = self.fConst4 * fSlow115;
+		let mut fSlow119: F32 = self.fConst4 * fSlow116;
 		let mut fTemp110: F32 = self.fTempPerm68;
 		let mut fTemp111: F32 = self.fTempPerm69;
 		let mut fTemp112: F32 = self.fTempPerm70;
 		let mut fTemp113: F32 = self.fTempPerm71;
-		let mut fSlow119: F32 = ((iSlow105 != 0) as i32) as u32 as F32;
+		let mut fSlow120: F32 = ((iSlow106 != 0) as i32) as u32 as F32;
 		let mut fTemp114: F32 = self.fTempPerm72;
 		let mut fTemp115: F32 = self.fTempPerm73;
-		let mut fSlow120: F32 = ((iSlow48 != 0) as i32) as u32 as F32;
+		let mut fSlow121: F32 = ((iSlow49 != 0) as i32) as u32 as F32;
 		let mut fTemp116: F32 = self.fTempPerm74;
 		let mut fTemp117: F32 = self.fTempPerm75;
 		let mut fTemp118: F32 = self.fTempPerm76;
 		let mut fTemp119: F32 = self.fTempPerm77;
 		let mut fTemp120: F32 = self.fTempPerm78;
-		let mut fSlow121: F32 = ((iSlow37 != 0) as i32) as u32 as F32;
+		let mut fSlow122: F32 = ((iSlow38 != 0) as i32) as u32 as F32;
 		let mut fTemp121: F32 = self.fTempPerm79;
-		let mut fSlow122: F32 = ((iSlow108 != 0) as i32) as u32 as F32;
+		let mut fSlow123: F32 = ((iSlow109 != 0) as i32) as u32 as F32;
 		let mut fTemp122: F32 = self.fTempPerm80;
-		let mut fSlow123: F32 = ((iSlow34 != 0) as i32) as u32 as F32;
+		let mut fSlow124: F32 = ((iSlow35 != 0) as i32) as u32 as F32;
 		let mut fTemp123: F32 = self.fTempPerm81;
 		let mut fTemp124: F32 = self.fTempPerm82;
 		let mut fTemp125: F32 = self.fTempPerm83;
-		let mut fSlow124: F32 = self.fEntry7;
-		let mut fSlow125: F32 = ((iSlow22 != 0) as i32) as u32 as F32;
-		let mut fSlow126: F32 = fSlow23 * fSlow125 * (1.0 - fSlow124);
-		let mut fSlow127: F32 = ((iSlow86 == 1) as i32) as u32 as F32;
-		let mut fSlow128: F32 = ((iSlow88 == 1) as i32) as u32 as F32;
+		let mut fSlow125: F32 = self.fEntry7;
+		let mut fSlow126: F32 = ((iSlow23 != 0) as i32) as u32 as F32;
+		let mut fSlow127: F32 = fSlow24 * fSlow126 * (1.0 - fSlow125);
+		let mut fSlow128: F32 = ((iSlow87 == 1) as i32) as u32 as F32;
+		let mut fSlow129: F32 = ((iSlow89 == 1) as i32) as u32 as F32;
 		let mut fTemp128: F32 = self.fTempPerm84;
 		let mut fTemp129: F32 = self.fTempPerm85;
 		let mut fTemp130: F32 = self.fTempPerm86;
@@ -1579,7 +1584,7 @@ impl FaustDsp for MixDsp {
 		let mut fTemp132: F32 = self.fTempPerm88;
 		let mut fTemp133: F32 = self.fTempPerm89;
 		let mut fTemp134: F32 = self.fTempPerm90;
-		let mut fSlow129: F32 = ((iSlow93 != 0) as i32) as u32 as F32;
+		let mut fSlow130: F32 = ((iSlow94 != 0) as i32) as u32 as F32;
 		let mut fTemp135: F32 = self.fTempPerm91;
 		let mut fTemp136: F32 = self.fTempPerm92;
 		let mut fTemp137: F32 = self.fTempPerm93;
@@ -1603,53 +1608,53 @@ impl FaustDsp for MixDsp {
 		let mut fTemp156: F32 = self.fTempPerm111;
 		let mut fTemp157: F32 = self.fTempPerm112;
 		let mut fTemp158: F32 = self.fTempPerm113;
-		let mut fSlow130: F32 = fSlow124 * fSlow23 * fSlow125;
+		let mut fSlow131: F32 = fSlow125 * fSlow24 * fSlow126;
 		let zipped_iterators = inputs0.zip(inputs1).zip(outputs0).zip(outputs1).zip(outputs2).zip(outputs3);
 		for (((((input0, input1), output0), output1), output2), output3) in zipped_iterators {
-			self.fVec0[0] = fSlow0;
-			self.fVec1[0] = fSlow5;
+			self.fVec0[0] = fSlow1;
+			self.fVec1[0] = fSlow6;
 			self.iVec2[0] = 1;
-			let mut iTemp0: i32 = (fSlow5 > self.fVec1[1]) as i32;
-			if iSlow4 != 0 {
-				self.fVec3[0] = fSlow6;
-				fTemp1 = if ((fSlow6 != self.fVec3[1]) as i32) | iTemp0 != 0 {fSlow7} else {self.fRec0[1] + -1.0};
+			let mut iTemp0: i32 = (fSlow6 > self.fVec1[1]) as i32;
+			if iSlow5 != 0 {
+				self.fVec3[0] = fSlow7;
+				fTemp1 = if ((fSlow7 != self.fVec3[1]) as i32) | iTemp0 != 0 {fSlow8} else {self.fRec0[1] + -1.0};
 				self.fRec0[0] = fTemp1;
-				self.fRec1[0] = if iTemp0 != 0 {fSlow6} else {if (fTemp1 > 0.0) as i32 != 0 {self.fRec1[1] + (fSlow6 - self.fRec1[1]) / F32::max(1.0, fTemp1)} else {fSlow6}};
+				self.fRec1[0] = if iTemp0 != 0 {fSlow7} else {if (fTemp1 > 0.0) as i32 != 0 {self.fRec1[1] + (fSlow7 - self.fRec1[1]) / F32::max(1.0, fTemp1)} else {fSlow7}};
 				fTemp2 = 0.025 * self.fRec1[0];
 			}
-				if iSlow4 & iSlow11 != 0 {
-					self.fVec4[0] = fSlow12;
-					fTemp3 = if ((fSlow12 != self.fVec4[1]) as i32) | iTemp0 != 0 {fSlow7} else {self.fRec6[1] + -1.0};
+				if iSlow5 & iSlow12 != 0 {
+					self.fVec4[0] = fSlow13;
+					fTemp3 = if ((fSlow13 != self.fVec4[1]) as i32) | iTemp0 != 0 {fSlow8} else {self.fRec6[1] + -1.0};
 					self.fRec6[0] = fTemp3;
-					self.fRec7[0] = if iTemp0 != 0 {fSlow12} else {if (fTemp3 > 0.0) as i32 != 0 {self.fRec7[1] + (fSlow12 - self.fRec7[1]) / F32::max(1.0, fTemp3)} else {fSlow12}};
+					self.fRec7[0] = if iTemp0 != 0 {fSlow13} else {if (fTemp3 > 0.0) as i32 != 0 {self.fRec7[1] + (fSlow13 - self.fRec7[1]) / F32::max(1.0, fTemp3)} else {fSlow13}};
 				}
-					self.fVec5[0] = fSlow19;
-					let mut fTemp4: F32 = if ((fSlow19 != self.fVec5[1]) as i32) | iTemp0 != 0 {fSlow7} else {self.fRec9[1] + -1.0};
+					self.fVec5[0] = fSlow20;
+					let mut fTemp4: F32 = if ((fSlow20 != self.fVec5[1]) as i32) | iTemp0 != 0 {fSlow8} else {self.fRec9[1] + -1.0};
 					self.fRec9[0] = fTemp4;
-					self.fRec10[0] = if iTemp0 != 0 {fSlow19} else {if (fTemp4 > 0.0) as i32 != 0 {self.fRec10[1] + (fSlow19 - self.fRec10[1]) / F32::max(1.0, fTemp4)} else {fSlow19}};
+					self.fRec10[0] = if iTemp0 != 0 {fSlow20} else {if (fTemp4 > 0.0) as i32 != 0 {self.fRec10[1] + (fSlow20 - self.fRec10[1]) / F32::max(1.0, fTemp4)} else {fSlow20}};
 					let mut fTemp5: F32 = F32::max(0.0, F32::min(1.0, self.fRec10[0]));
 					let mut fTemp6: F32 = 4.0 * fTemp5;
 					let mut fTemp7: F32 = F32::max(0.0, F32::min(2.0, F32::floor(fTemp6 + -0.5)));
 					let mut fTemp8: F32 = fTemp7 + 1.0;
-					let mut iTemp9: i32 = (fTemp8 == 1.0) as i32;
+					let mut iTemp9: i32 = (fTemp8 == 2.0) as i32;
 					let mut fTemp10: F32 = (iTemp9) as F32;
 					let mut iTemp11: i32 = (fTemp10 != 0.0) as i32;
 					let mut iTemp12: i32 = (fTemp8 == 0.0) as i32;
 					let mut fTemp13: F32 = (iTemp12) as F32;
 					let mut iTemp14: i32 = (fTemp13 != 0.0) as i32;
-					let mut iTemp15: i32 = (fTemp8 == 2.0) as i32;
+					let mut iTemp15: i32 = (fTemp8 == 1.0) as i32;
 					let mut fTemp16: F32 = (iTemp15) as F32;
 					let mut iTemp17: i32 = (fTemp16 != 0.0) as i32;
 					let mut iTemp18: i32 = (fTemp8 == 3.0) as i32;
 					let mut fTemp19: F32 = (iTemp18) as F32;
 					let mut iTemp20: i32 = (fTemp19 != 0.0) as i32;
-					let mut iTemp21: i32 = (fTemp7 == 1.0) as i32;
+					let mut iTemp21: i32 = (fTemp7 == 2.0) as i32;
 					let mut fTemp22: F32 = (iTemp21) as F32;
 					let mut iTemp23: i32 = (fTemp22 != 0.0) as i32;
 					let mut iTemp24: i32 = (fTemp7 == 0.0) as i32;
 					let mut fTemp25: F32 = (iTemp24) as F32;
 					let mut iTemp26: i32 = (fTemp25 != 0.0) as i32;
-					let mut iTemp27: i32 = (fTemp7 == 2.0) as i32;
+					let mut iTemp27: i32 = (fTemp7 == 1.0) as i32;
 					let mut fTemp28: F32 = (iTemp27) as F32;
 					let mut iTemp29: i32 = (fTemp28 != 0.0) as i32;
 					let mut iTemp30: i32 = (fTemp7 == 3.0) as i32;
@@ -1659,17 +1664,17 @@ impl FaustDsp for MixDsp {
 					let mut fTemp34: F32 = (iTemp33) as F32;
 					let mut fTemp35: F32 = 1.0 - self.fConst3 * fTemp34;
 					if iTemp32 | (iTemp29 | (iTemp26 | (iTemp23 | (iTemp20 | (iTemp17 | (iTemp14 | iTemp11)))))) != 0 {
-						self.fRec11[0] = fSlow20 * fTemp35 + self.fConst3 * fTemp34 * self.fRec11[1];
+						self.fRec11[0] = fSlow21 * fTemp35 + self.fConst3 * fTemp34 * self.fRec11[1];
 						iTemp36 = (self.fRec11[0] > 0.0) as i32;
 						fTemp37 = (iTemp36) as F32;
 					}
-						self.fVec6[0] = fSlow21;
-						if iSlow24 != 0 {
-							self.fVec7[0] = fSlow25;
-							fTemp38 = if ((fSlow25 != self.fVec7[1]) as i32) | iTemp0 != 0 {fSlow7} else {self.fRec12[1] + -1.0};
+						self.fVec6[0] = fSlow22;
+						if iSlow25 != 0 {
+							self.fVec7[0] = fSlow26;
+							fTemp38 = if ((fSlow26 != self.fVec7[1]) as i32) | iTemp0 != 0 {fSlow8} else {self.fRec12[1] + -1.0};
 							self.fRec12[0] = fTemp38;
-							self.fRec13[0] = if iTemp0 != 0 {fSlow25} else {if (fTemp38 > 0.0) as i32 != 0 {self.fRec13[1] + (fSlow25 - self.fRec13[1]) / F32::max(1.0, fTemp38)} else {fSlow25}};
-							fTemp39 = fSlow28 * F32::max(0.005, 0.001 * self.fRec13[0]);
+							self.fRec13[0] = if iTemp0 != 0 {fSlow26} else {if (fTemp38 > 0.0) as i32 != 0 {self.fRec13[1] + (fSlow26 - self.fRec13[1]) / F32::max(1.0, fTemp38)} else {fSlow26}};
+							fTemp39 = fSlow29 * F32::max(0.005, 0.001 * self.fRec13[0]);
 							self.iRec14[0] = i32::wrapping_mul(iTemp33, i32::wrapping_add(self.iRec14[1], 1));
 							fTemp40 = (self.iRec14[0]) as F32;
 							fTemp41 = self.fConst4 * fTemp40;
@@ -1677,112 +1682,112 @@ impl FaustDsp for MixDsp {
 							iTemp42 = i32::wrapping_mul(self.iRec15[0], (fTemp41 < (fTemp39 + 0.05)) as i32);
 							fTemp43 = (iTemp42) as F32;
 						}
-							self.fVec8[0] = fSlow40;
-							let mut fTemp44: F32 = if ((fSlow40 != self.fVec8[1]) as i32) | iTemp0 != 0 {fSlow7} else {self.fRec16[1] + -1.0};
+							self.fVec8[0] = fSlow41;
+							let mut fTemp44: F32 = if ((fSlow41 != self.fVec8[1]) as i32) | iTemp0 != 0 {fSlow8} else {self.fRec16[1] + -1.0};
 							self.fRec16[0] = fTemp44;
-							self.fRec17[0] = if iTemp0 != 0 {fSlow40} else {if (fTemp44 > 0.0) as i32 != 0 {self.fRec17[1] + (fSlow40 - self.fRec17[1]) / F32::max(1.0, fTemp44)} else {fSlow40}};
+							self.fRec17[0] = if iTemp0 != 0 {fSlow41} else {if (fTemp44 > 0.0) as i32 != 0 {self.fRec17[1] + (fSlow41 - self.fRec17[1]) / F32::max(1.0, fTemp44)} else {fSlow41}};
 							let mut iTemp45: i32 = (F32::abs(self.fRec17[0]) > 0.0001) as i32;
 							let mut fTemp46: F32 = (iTemp45) as F32;
-							if ((fTemp46 != 0.0) as i32) | ((((fTemp37 != 0.0) as i32) & iTemp32) | ((iSlow24 & (iSlow36 & (iSlow39 & ((fTemp43 != 0.0) as i32)))) | ((iSlow24 & (iSlow36 & (iSlow32 & ((fTemp43 != 0.0) as i32)))) | ((((fTemp37 != 0.0) as i32) & iTemp29) | ((((fTemp37 != 0.0) as i32) & iTemp26) | ((((fTemp37 != 0.0) as i32) & iTemp23) | ((((fTemp37 != 0.0) as i32) & iTemp20) | ((((fTemp37 != 0.0) as i32) & iTemp17) | ((((fTemp37 != 0.0) as i32) & iTemp14) | ((((fTemp37 != 0.0) as i32) & iTemp11) | ((iSlow4 & iSlow18) | ((iSlow4 & iSlow15) | (iSlow4 & iSlow11))))))))))))) != 0 {
+							if ((fTemp46 != 0.0) as i32) | ((((fTemp37 != 0.0) as i32) & iTemp32) | ((iSlow25 & (iSlow37 & (iSlow40 & ((fTemp43 != 0.0) as i32)))) | ((iSlow25 & (iSlow37 & (iSlow33 & ((fTemp43 != 0.0) as i32)))) | ((((fTemp37 != 0.0) as i32) & iTemp29) | ((((fTemp37 != 0.0) as i32) & iTemp26) | ((((fTemp37 != 0.0) as i32) & iTemp23) | ((((fTemp37 != 0.0) as i32) & iTemp20) | ((((fTemp37 != 0.0) as i32) & iTemp17) | ((((fTemp37 != 0.0) as i32) & iTemp14) | ((((fTemp37 != 0.0) as i32) & iTemp11) | ((iSlow5 & iSlow19) | ((iSlow5 & iSlow16) | (iSlow5 & iSlow12))))))))))))) != 0 {
 								self.iRec8[0] = i32::wrapping_add(i32::wrapping_mul(1103515245, self.iRec8[1]), 12345);
 								fTemp47 = (self.iRec8[0]) as F32;
 							}
-								if ((fTemp46 != 0.0) as i32) | ((((fTemp37 != 0.0) as i32) & iTemp32) | ((iSlow24 & (iSlow36 & (iSlow39 & ((fTemp43 != 0.0) as i32)))) | ((iSlow24 & (iSlow36 & (iSlow32 & ((fTemp43 != 0.0) as i32)))) | ((((fTemp37 != 0.0) as i32) & iTemp29) | ((((fTemp37 != 0.0) as i32) & iTemp26) | ((((fTemp37 != 0.0) as i32) & iTemp23) | ((((fTemp37 != 0.0) as i32) & iTemp20) | ((((fTemp37 != 0.0) as i32) & iTemp17) | ((((fTemp37 != 0.0) as i32) & iTemp14) | ((((fTemp37 != 0.0) as i32) & iTemp11) | ((iSlow4 & iSlow15) | (iSlow4 & iSlow11)))))))))))) != 0 {
+								if ((fTemp46 != 0.0) as i32) | ((((fTemp37 != 0.0) as i32) & iTemp32) | ((iSlow25 & (iSlow37 & (iSlow40 & ((fTemp43 != 0.0) as i32)))) | ((iSlow25 & (iSlow37 & (iSlow33 & ((fTemp43 != 0.0) as i32)))) | ((((fTemp37 != 0.0) as i32) & iTemp29) | ((((fTemp37 != 0.0) as i32) & iTemp26) | ((((fTemp37 != 0.0) as i32) & iTemp23) | ((((fTemp37 != 0.0) as i32) & iTemp20) | ((((fTemp37 != 0.0) as i32) & iTemp17) | ((((fTemp37 != 0.0) as i32) & iTemp14) | ((((fTemp37 != 0.0) as i32) & iTemp11) | ((iSlow5 & iSlow16) | (iSlow5 & iSlow12)))))))))))) != 0 {
 									fTemp48 = 4.656613e-10 * fTemp47;
 								}
-									if iSlow4 & iSlow11 != 0 {
+									if iSlow5 & iSlow12 != 0 {
 										fTemp49 = fTemp47 * ((F32::abs(fTemp48) > (1.0 - 0.002 * F32::max(0.0, F32::min(1.0, self.fRec7[0])))) as i32) as u32 as F32;
 										self.fVec9[0] = fTemp49;
 										self.fRec5[0] = self.fConst5 * (1.8626451e-09 * (fTemp49 + self.fVec9[1]) - self.fConst2 * self.fRec5[1]);
 										self.fRec4[0] = -(self.fConst8 * (self.fConst7 * self.fRec4[1] - self.fConst6 * (self.fRec5[0] - self.fRec5[1])));
-										fTemp50 = fSlow10 * self.fRec4[0];
+										fTemp50 = fSlow11 * self.fRec4[0];
 									}
-										if ((fTemp46 != 0.0) as i32) | ((((fTemp37 != 0.0) as i32) & iTemp32) | ((iSlow24 & (iSlow36 & (iSlow50 & ((fTemp43 != 0.0) as i32)))) | ((iSlow24 & (iSlow36 & (iSlow32 & ((fTemp43 != 0.0) as i32)))) | ((((fTemp37 != 0.0) as i32) & iTemp29) | ((((fTemp37 != 0.0) as i32) & iTemp26) | ((((fTemp37 != 0.0) as i32) & iTemp23) | ((((fTemp37 != 0.0) as i32) & iTemp20) | ((((fTemp37 != 0.0) as i32) & iTemp17) | ((((fTemp37 != 0.0) as i32) & iTemp14) | ((((fTemp37 != 0.0) as i32) & iTemp11) | ((iSlow4 & iSlow15) | ((iSlow4 & iSlow47) | (iSlow4 & iSlow44))))))))))))) != 0 {
+										if ((fTemp46 != 0.0) as i32) | ((((fTemp37 != 0.0) as i32) & iTemp32) | ((iSlow25 & (iSlow37 & (iSlow51 & ((fTemp43 != 0.0) as i32)))) | ((iSlow25 & (iSlow37 & (iSlow33 & ((fTemp43 != 0.0) as i32)))) | ((((fTemp37 != 0.0) as i32) & iTemp29) | ((((fTemp37 != 0.0) as i32) & iTemp26) | ((((fTemp37 != 0.0) as i32) & iTemp23) | ((((fTemp37 != 0.0) as i32) & iTemp20) | ((((fTemp37 != 0.0) as i32) & iTemp17) | ((((fTemp37 != 0.0) as i32) & iTemp14) | ((((fTemp37 != 0.0) as i32) & iTemp11) | ((iSlow5 & iSlow16) | ((iSlow5 & iSlow48) | (iSlow5 & iSlow45))))))))))))) != 0 {
 											iTemp51 = i32::wrapping_sub(1, self.iVec2[1]);
 										}
 											if (fTemp46 != 0.0) as i32 != 0 {
 												fTemp52 = if iTemp51 != 0 {0.0} else {self.fConst9 + self.fRec21[1]};
 												self.fRec21[0] = fTemp52 - F32::floor(fTemp52);
-												fTemp53 = if iTemp51 != 0 {0.0} else {fSlow56 + self.fRec22[1]};
+												fTemp53 = if iTemp51 != 0 {0.0} else {fSlow57 + self.fRec22[1]};
 												self.fRec22[0] = fTemp53 - F32::floor(fTemp53);
-												self.iRec24[0] = i32::wrapping_add(i32::wrapping_mul(1103515245, i32::wrapping_add(self.iRec24[1], i32::wrapping_mul(iSlow57, iTemp51))), 12345);
+												self.iRec24[0] = i32::wrapping_add(i32::wrapping_mul(1103515245, i32::wrapping_add(self.iRec24[1], i32::wrapping_mul(iSlow58, iTemp51))), 12345);
 												iTemp54 = i32::wrapping_mul(1664525, self.iRec24[0] ^ (self.iRec24[0] >> 15));
 												self.fRec23[0] = self.fConst11 * self.fRec23[1] + self.fConst13 * (i32::wrapping_mul(1013904223, iTemp54 ^ (iTemp54 >> 13))) as F32;
-												self.fRec25[0] = fSlow58 * fTemp35 + self.fConst3 * fTemp34 * self.fRec25[1];
-												fTemp55 = if iTemp51 != 0 {0.0} else {fSlow63 + self.fRec28[1]};
+												self.fRec25[0] = fSlow59 * fTemp35 + self.fConst3 * fTemp34 * self.fRec25[1];
+												fTemp55 = if iTemp51 != 0 {0.0} else {fSlow64 + self.fRec28[1]};
 												self.fRec28[0] = fTemp55 - F32::floor(fTemp55);
 												self.fRec27[0] = if (self.fRec28[0] < self.fRec28[1]) as i32 != 0 {fTemp48} else {self.fRec27[1]};
 												fTemp56 = F32::floor(32768.0 * self.fRec27[0] + 0.5);
 												self.fVec11[0] = fTemp56;
-												self.fRec26[0] = fSlow64 * (3.0517578e-05 * (fTemp56 + self.fVec11[1]) - fSlow62 * self.fRec26[1]);
-												fTemp57 = fTemp46 * (self.fRec17[0] * (fSlow67 + 2e+01 * self.fRec26[0] + self.fConst14 * self.fRec25[0] * self.fRec23[0]) + MixDsp_faustpower2_f(self.fRec17[0]) * (18.0 * unsafe { ftbl0MixDspSIG0[(std::cmp::max(0, std::cmp::min((65536.0 * self.fRec22[0]) as i32, 65535))) as usize] } + 2.0 * unsafe { ftbl0MixDspSIG0[(std::cmp::max(0, std::cmp::min((65536.0 * self.fRec21[0]) as i32, 65535))) as usize] }));
+												self.fRec26[0] = fSlow65 * (3.0517578e-05 * (fTemp56 + self.fVec11[1]) - fSlow63 * self.fRec26[1]);
+												fTemp57 = fTemp46 * (self.fRec17[0] * (fSlow68 + 2e+01 * self.fRec26[0] + self.fConst14 * self.fRec25[0] * self.fRec23[0]) + MixDsp_faustpower2_f(self.fRec17[0]) * (18.0 * unsafe { ftbl0MixDspSIG0[(std::cmp::max(0, std::cmp::min((65536.0 * self.fRec22[0]) as i32, 65535))) as usize] } + 2.0 * unsafe { ftbl0MixDspSIG0[(std::cmp::max(0, std::cmp::min((65536.0 * self.fRec21[0]) as i32, 65535))) as usize] }));
 											}
-												self.fRec29[0] = fSlow68 * fTemp35 + self.fConst3 * fTemp34 * self.fRec29[1];
-												self.fVec12[0] = fSlow71;
-												let mut fTemp58: F32 = if ((fSlow71 != self.fVec12[1]) as i32) | iTemp0 != 0 {fSlow7} else {self.fRec30[1] + -1.0};
+												self.fRec29[0] = fSlow69 * fTemp35 + self.fConst3 * fTemp34 * self.fRec29[1];
+												self.fVec12[0] = fSlow72;
+												let mut fTemp58: F32 = if ((fSlow72 != self.fVec12[1]) as i32) | iTemp0 != 0 {fSlow8} else {self.fRec30[1] + -1.0};
 												self.fRec30[0] = fTemp58;
-												self.fRec31[0] = if iTemp0 != 0 {fSlow71} else {if (fTemp58 > 0.0) as i32 != 0 {self.fRec31[1] + (fSlow71 - self.fRec31[1]) / F32::max(1.0, fTemp58)} else {fSlow71}};
-												let mut fTemp59: F32 = F32::exp(0.057762265 * (self.fRec31[0] + fSlow70 * self.fRec29[0] + 0.01 * ((iTemp45 != 0) as i32) as u32 as F32 * fTemp57));
-												self.fRec32[0] = fSlow75 + fSlow74 * self.fRec32[1];
+												self.fRec31[0] = if iTemp0 != 0 {fSlow72} else {if (fTemp58 > 0.0) as i32 != 0 {self.fRec31[1] + (fSlow72 - self.fRec31[1]) / F32::max(1.0, fTemp58)} else {fSlow72}};
+												let mut fTemp59: F32 = F32::exp(0.057762265 * (self.fRec31[0] + fSlow71 * self.fRec29[0] + 0.01 * ((iTemp45 != 0) as i32) as u32 as F32 * fTemp57));
+												self.fRec32[0] = fSlow76 + fSlow75 * self.fRec32[1];
 												let mut fTemp60: F32 = F32::exp(self.fRec32[0]);
 												let mut fTemp61: F32 = fTemp60 * fTemp59;
-												if (iSlow4 & iSlow15) | ((iSlow4 & iSlow47) | (iSlow4 & iSlow44)) != 0 {
-													fTemp62 = if iTemp51 != 0 {0.0} else {self.fRec19[1] + self.fConst4 * F32::max(fSlow76 * fTemp61, 0.0)};
+												if (iSlow5 & iSlow16) | ((iSlow5 & iSlow48) | (iSlow5 & iSlow45)) != 0 {
+													fTemp62 = if iTemp51 != 0 {0.0} else {self.fRec19[1] + self.fConst4 * F32::max(fSlow77 * fTemp61, 0.0)};
 													self.fRec19[0] = fTemp62 - F32::floor(fTemp62);
 													iTemp63 = (self.fRec19[0] < self.fRec19[1]) as i32;
 												}
-													if iSlow4 & iSlow44 != 0 {
+													if iSlow5 & iSlow45 != 0 {
 														iTemp64 = if (self.iRec18[1] == 0) as i32 != 0 {1} else {self.iRec18[1]};
 														self.iRec18[0] = if iTemp63 != 0 {(iTemp64 >> 1) | (((iTemp64 ^ (iTemp64 >> 6)) & 1) << 14)} else {iTemp64};
-														fTemp65 = fSlow43 * if self.iRec18[0] & 1 != 0 {1.0} else {-1.0};
+														fTemp65 = fSlow44 * if self.iRec18[0] & 1 != 0 {1.0} else {-1.0};
 													}
-														if iSlow4 & iSlow47 != 0 {
+														if iSlow5 & iSlow48 != 0 {
 															iTemp66 = if (self.iRec33[1] == 0) as i32 != 0 {1} else {self.iRec33[1]};
 															iTemp67 = iTemp66 >> 1;
 															self.iRec33[0] = if iTemp63 != 0 {iTemp67 | (((iTemp66 ^ iTemp67) & 1) << 14)} else {iTemp66};
-															fTemp68 = fSlow46 * if self.iRec33[0] & 1 != 0 {1.0} else {-1.0};
+															fTemp68 = fSlow47 * if self.iRec33[0] & 1 != 0 {1.0} else {-1.0};
 														}
-															if iSlow4 & iSlow15 != 0 {
+															if iSlow5 & iSlow16 != 0 {
 																self.fRec34[0] = if iTemp63 != 0 {fTemp48} else {self.fRec34[1]};
-																fTemp69 = fSlow80 * F32::floor(fSlow79 * self.fRec34[0] + 0.5);
+																fTemp69 = fSlow81 * F32::floor(fSlow80 * self.fRec34[0] + 0.5);
 															}
-																if iSlow4 & iSlow18 != 0 {
-																	fTemp70 = fSlow82 * fTemp47;
+																if iSlow5 & iSlow19 != 0 {
+																	fTemp70 = fSlow83 * fTemp47;
 																}
-																	if iSlow4 != 0 {
-																		fTemp71 = fSlow83 * fTemp70 + fSlow81 * fTemp69 + fSlow78 * fTemp68 + fSlow77 * fTemp65 + fSlow41 * fTemp50;
+																	if iSlow5 != 0 {
+																		fTemp71 = fSlow84 * fTemp70 + fSlow82 * fTemp69 + fSlow79 * fTemp68 + fSlow78 * fTemp65 + fSlow42 * fTemp50;
 																		self.fVec13[0] = fTemp71;
 																		self.fRec3[0] = -(self.fConst19 * (self.fConst18 * self.fRec3[1] - (fTemp71 + self.fVec13[1])));
 																		fTemp72 = fTemp71 + self.fRec3[0] * (F32::powf(1e+01, -fTemp2) + -1.0);
 																		self.fVec14[0] = fTemp72;
 																		self.fRec2[0] = -(self.fConst19 * (self.fConst18 * self.fRec2[1] - self.fConst17 * (fTemp72 - self.fVec14[1])));
-																		fTemp73 = fSlow3 * (self.fRec3[0] * (F32::powf(1e+01, -0.025 * self.fRec1[0]) + -1.0) + fTemp71 + self.fRec2[0] * (F32::powf(1e+01, fTemp2) + -1.0));
+																		fTemp73 = fSlow4 * (self.fRec3[0] * (F32::powf(1e+01, -0.025 * self.fRec1[0]) + -1.0) + fTemp71 + self.fRec2[0] * (F32::powf(1e+01, fTemp2) + -1.0));
 																	}
-																		let mut fTemp74: F32 = if ((fSlow0 != self.fVec0[1]) as i32) | iTemp0 != 0 {fSlow7} else {self.fRec35[1] + -1.0};
+																		let mut fTemp74: F32 = if ((fSlow1 != self.fVec0[1]) as i32) | iTemp0 != 0 {fSlow8} else {self.fRec35[1] + -1.0};
 																		self.fRec35[0] = fTemp74;
-																		self.fRec36[0] = if iTemp0 != 0 {fSlow0} else {if (fTemp74 > 0.0) as i32 != 0 {self.fRec36[1] + (fSlow0 - self.fRec36[1]) / F32::max(1.0, fTemp74)} else {fSlow0}};
-																		if (iSlow95 & iTemp32) | ((iSlow95 & iTemp29) | ((iSlow95 & iTemp26) | ((iSlow95 & iTemp23) | ((iSlow95 & iTemp20) | ((iSlow95 & iTemp17) | ((iSlow95 & iTemp14) | ((iSlow95 & iTemp11) | iSlow92))))))) != 0 {
-																			self.fRec37[0] = fSlow96 * fTemp35 + self.fConst3 * fTemp34 * self.fRec37[1];
+																		self.fRec36[0] = if iTemp0 != 0 {fSlow1} else {if (fTemp74 > 0.0) as i32 != 0 {self.fRec36[1] + (fSlow1 - self.fRec36[1]) / F32::max(1.0, fTemp74)} else {fSlow1}};
+																		if (iSlow96 & iTemp32) | ((iSlow96 & iTemp29) | ((iSlow96 & iTemp26) | ((iSlow96 & iTemp23) | ((iSlow96 & iTemp20) | ((iSlow96 & iTemp17) | ((iSlow96 & iTemp14) | ((iSlow96 & iTemp11) | iSlow93))))))) != 0 {
+																			self.fRec37[0] = fSlow97 * fTemp35 + self.fConst3 * fTemp34 * self.fRec37[1];
 																			iTemp75 = (self.fRec37[0] > 0.0) as i32;
-																			self.fVec15[0] = fSlow97;
-																			fTemp76 = if ((fSlow97 != self.fVec15[1]) as i32) | iTemp0 != 0 {fSlow7} else {self.fRec38[1] + -1.0};
+																			self.fVec15[0] = fSlow98;
+																			fTemp76 = if ((fSlow98 != self.fVec15[1]) as i32) | iTemp0 != 0 {fSlow8} else {self.fRec38[1] + -1.0};
 																			self.fRec38[0] = fTemp76;
-																			self.fRec39[0] = if iTemp0 != 0 {fSlow97} else {if (fTemp76 > 0.0) as i32 != 0 {self.fRec39[1] + (fSlow97 - self.fRec39[1]) / F32::max(1.0, fTemp76)} else {fSlow97}};
+																			self.fRec39[0] = if iTemp0 != 0 {fSlow98} else {if (fTemp76 > 0.0) as i32 != 0 {self.fRec39[1] + (fSlow98 - self.fRec39[1]) / F32::max(1.0, fTemp76)} else {fSlow98}};
 																			fTemp77 = 1.5707964 * self.fRec39[0];
 																			fTemp78 = *input1 * F32::sin(fTemp77);
 																			fTemp79 = *input0 * F32::cos(fTemp77);
 																		}
-																			if iSlow92 != 0 {
-																				fTemp80 = fSlow99 * fTemp79 + fSlow98 * fTemp78;
+																			if iSlow93 != 0 {
+																				fTemp80 = fSlow100 * fTemp79 + fSlow99 * fTemp78;
 																			}
-																				if (iSlow95 & iTemp32) | ((iSlow95 & iTemp29) | ((iSlow95 & iTemp26) | ((iSlow95 & iTemp23) | ((iSlow95 & iTemp20) | ((iSlow95 & iTemp17) | ((iSlow95 & iTemp14) | ((iSlow95 & iTemp11) | iSlow92))))))) != 0 {
+																				if (iSlow96 & iTemp32) | ((iSlow96 & iTemp29) | ((iSlow96 & iTemp26) | ((iSlow96 & iTemp23) | ((iSlow96 & iTemp20) | ((iSlow96 & iTemp17) | ((iSlow96 & iTemp14) | ((iSlow96 & iTemp11) | iSlow93))))))) != 0 {
 																					fTemp81 = (iTemp75) as F32;
 																					iTemp82 = (fTemp81 != 0.0) as i32;
 																				}
-																					if (iTemp82 & (iSlow95 & iTemp32)) | ((iTemp82 & (iSlow95 & iTemp29)) | ((iTemp82 & (iSlow95 & iTemp26)) | ((iTemp82 & (iSlow95 & iTemp23)) | ((iTemp82 & (iSlow95 & iTemp20)) | ((iTemp82 & (iSlow95 & iTemp17)) | ((iTemp82 & (iSlow95 & iTemp14)) | ((iTemp82 & (iSlow95 & iTemp11)) | (iSlow92 & iTemp82)))))))) != 0 {
+																					if (iTemp82 & (iSlow96 & iTemp32)) | ((iTemp82 & (iSlow96 & iTemp29)) | ((iTemp82 & (iSlow96 & iTemp26)) | ((iTemp82 & (iSlow96 & iTemp23)) | ((iTemp82 & (iSlow96 & iTemp20)) | ((iTemp82 & (iSlow96 & iTemp17)) | ((iTemp82 & (iSlow96 & iTemp14)) | ((iTemp82 & (iSlow96 & iTemp11)) | (iSlow93 & iTemp82)))))))) != 0 {
 																						fTemp83 = F32::max(self.fRec37[0], 0.001);
 																					}
-																						if iSlow92 & iTemp82 != 0 {
+																						if iSlow93 & iTemp82 != 0 {
 																							fTemp84 = fTemp83 * fTemp80;
 																							self.fVec16[0] = fTemp84;
 																							fTemp85 = 1.13003 * (fTemp84 + self.fVec16[1]);
@@ -1794,11 +1799,11 @@ impl FaustDsp for MixDsp {
 																							self.fRec40[0] = self.fConst36 * (self.fConst35 * self.fRec40[1] + 1.25 * (fTemp87 - self.fVec17[1]));
 																							fTemp88 = self.fRec40[0] * fTemp81;
 																						}
-																							if (iSlow95 & iTemp32) | ((iSlow95 & iTemp29) | ((iSlow95 & iTemp26) | ((iSlow95 & iTemp23) | ((iSlow95 & iTemp20) | ((iSlow95 & iTemp17) | ((iSlow95 & iTemp14) | ((iSlow95 & iTemp11) | iSlow92))))))) != 0 {
+																							if (iSlow96 & iTemp32) | ((iSlow96 & iTemp29) | ((iSlow96 & iTemp26) | ((iSlow96 & iTemp23) | ((iSlow96 & iTemp20) | ((iSlow96 & iTemp17) | ((iSlow96 & iTemp14) | ((iSlow96 & iTemp11) | iSlow93))))))) != 0 {
 																								fTemp89 = ((iTemp75 != 0) as i32) as u32 as F32;
 																							}
-																								if iSlow92 != 0 {
-																									fTemp90 = fSlow91 * if iTemp75 != 0 {fTemp89 * fTemp88} else {1.4125376 * fTemp80};
+																								if iSlow93 != 0 {
+																									fTemp90 = fSlow92 * if iTemp75 != 0 {fTemp89 * fTemp88} else {1.4125376 * fTemp80};
 																								}
 																									let mut fTemp91: F32 = F32::powf(1e+01, 0.6 * (fTemp5 + MixDsp_faustpower4_f(fTemp5)));
 																									if (((fTemp37 != 0.0) as i32) & iTemp32) | ((((fTemp37 != 0.0) as i32) & iTemp29) | ((((fTemp37 != 0.0) as i32) & iTemp26) | ((((fTemp37 != 0.0) as i32) & iTemp23) | ((((fTemp37 != 0.0) as i32) & iTemp20) | ((((fTemp37 != 0.0) as i32) & iTemp17) | ((((fTemp37 != 0.0) as i32) & iTemp14) | (((fTemp37 != 0.0) as i32) & iTemp11))))))) != 0 {
@@ -1814,87 +1819,87 @@ impl FaustDsp for MixDsp {
 																											fTemp95 = ((iTemp36 != 0) as i32) as u32 as F32 * fTemp94;
 																										}
 																											if iTemp23 | iTemp11 != 0 {
-																												fTemp96 = F32::max(-1.0, F32::min(1.0, fTemp95));
+																												fTemp96 = if (fTemp95 < 0.0) as i32 != 0 {1.6 * F32::tanh(0.625 * fTemp95)} else {F32::tanh(fTemp95)};
 																											}
 																												if iTemp11 != 0 {
 																													fTemp97 = fTemp96 * fTemp10;
 																												}
-																													if (iSlow24 & (iSlow36 & (iSlow110 & ((fTemp43 != 0.0) as i32)))) | ((iSlow24 & (iSlow36 & (iSlow39 & ((fTemp43 != 0.0) as i32)))) | ((iSlow24 & (iSlow36 & (iSlow50 & ((fTemp43 != 0.0) as i32)))) | ((iSlow24 & (iSlow36 & (iSlow107 & ((fTemp43 != 0.0) as i32)))) | ((iSlow24 & (iSlow36 & (iSlow32 & ((fTemp43 != 0.0) as i32)))) | (iSlow24 & (iSlow103 & ((fTemp43 != 0.0) as i32))))))) != 0 {
-																														self.fVec19[0] = fSlow111;
-																														fTemp98 = if ((fSlow111 != self.fVec19[1]) as i32) | iTemp0 != 0 {fSlow7} else {self.fRec48[1] + -1.0};
+																													if (iSlow25 & (iSlow37 & (iSlow111 & ((fTemp43 != 0.0) as i32)))) | ((iSlow25 & (iSlow37 & (iSlow40 & ((fTemp43 != 0.0) as i32)))) | ((iSlow25 & (iSlow37 & (iSlow51 & ((fTemp43 != 0.0) as i32)))) | ((iSlow25 & (iSlow37 & (iSlow108 & ((fTemp43 != 0.0) as i32)))) | ((iSlow25 & (iSlow37 & (iSlow33 & ((fTemp43 != 0.0) as i32)))) | (iSlow25 & (iSlow104 & ((fTemp43 != 0.0) as i32))))))) != 0 {
+																														self.fVec19[0] = fSlow112;
+																														fTemp98 = if ((fSlow112 != self.fVec19[1]) as i32) | iTemp0 != 0 {fSlow8} else {self.fRec48[1] + -1.0};
 																														self.fRec48[0] = fTemp98;
-																														self.fRec49[0] = if iTemp0 != 0 {fSlow111} else {if (fTemp98 > 0.0) as i32 != 0 {self.fRec49[1] + (fSlow111 - self.fRec49[1]) / F32::max(1.0, fTemp98)} else {fSlow111}};
+																														self.fRec49[0] = if iTemp0 != 0 {fSlow112} else {if (fTemp98 > 0.0) as i32 != 0 {self.fRec49[1] + (fSlow112 - self.fRec49[1]) / F32::max(1.0, fTemp98)} else {fSlow112}};
 																														fTemp99 = F32::exp(0.057762265 * self.fRec49[0]);
 																													}
-																														if (iSlow24 & (iSlow36 & (iSlow110 & ((fTemp43 != 0.0) as i32)))) | (iSlow24 & (iSlow103 & ((fTemp43 != 0.0) as i32))) != 0 {
+																														if (iSlow25 & (iSlow37 & (iSlow111 & ((fTemp43 != 0.0) as i32)))) | (iSlow25 & (iSlow104 & ((fTemp43 != 0.0) as i32))) != 0 {
 																															fTemp100 = fTemp40 * fTemp99;
 																														}
-																															if iSlow24 & (iSlow103 & ((fTemp43 != 0.0) as i32)) != 0 {
-																																fTemp101 = fSlow102 * tr_read(iSlow104, self.fConst41 * fTemp100) * F32::min(1.0, F32::max(0.0, 2.5 * ((fTemp39 - fTemp41) / fTemp39)));
+																															if iSlow25 & (iSlow104 & ((fTemp43 != 0.0) as i32)) != 0 {
+																																fTemp101 = fSlow103 * tr_read(iSlow105, self.fConst41 * fTemp100) * F32::min(1.0, F32::max(0.0, 2.5 * ((fTemp39 - fTemp41) / fTemp39)));
 																															}
-																																if iSlow24 & (iSlow36 & ((fTemp43 != 0.0) as i32)) != 0 {
+																																if iSlow25 & (iSlow37 & ((fTemp43 != 0.0) as i32)) != 0 {
 																																	fTemp102 = fTemp40 / fTemp39;
 																																}
-																																	if (iSlow24 & (iSlow36 & (iSlow50 & ((fTemp43 != 0.0) as i32)))) | ((iSlow24 & (iSlow36 & (iSlow107 & ((fTemp43 != 0.0) as i32)))) | (iSlow24 & (iSlow36 & (iSlow32 & ((fTemp43 != 0.0) as i32))))) != 0 {
+																																	if (iSlow25 & (iSlow37 & (iSlow51 & ((fTemp43 != 0.0) as i32)))) | ((iSlow25 & (iSlow37 & (iSlow108 & ((fTemp43 != 0.0) as i32)))) | (iSlow25 & (iSlow37 & (iSlow33 & ((fTemp43 != 0.0) as i32))))) != 0 {
 																																		fTemp103 = fTemp60 * fTemp99 * fTemp59;
 																																	}
-																																		if iSlow24 & (iSlow36 & (iSlow32 & ((fTemp43 != 0.0) as i32))) != 0 {
+																																		if iSlow25 & (iSlow37 & (iSlow33 & ((fTemp43 != 0.0) as i32))) != 0 {
 																																			fTemp104 = if iTemp51 != 0 {0.0} else {self.fRec51[1] + self.fConst4 * F32::max(4.0 * fTemp103, 0.0)};
 																																			self.fRec51[0] = fTemp104 - F32::floor(fTemp104);
 																																			self.fRec50[0] = if (self.fRec51[0] < self.fRec51[1]) as i32 != 0 {fTemp48} else {self.fRec50[1]};
-																																			fTemp105 = fSlow113 * F32::floor(32.0 * self.fRec50[0] + 0.5);
+																																			fTemp105 = fSlow114 * F32::floor(32.0 * self.fRec50[0] + 0.5);
 																																		}
-																																			if iSlow24 & (iSlow36 & (iSlow107 & ((fTemp43 != 0.0) as i32))) != 0 {
+																																			if iSlow25 & (iSlow37 & (iSlow108 & ((fTemp43 != 0.0) as i32))) != 0 {
 																																				fTemp106 = F32::max(0.0, 1.0 - self.fConst4 * fTemp102);
-																																				fTemp107 = F32::max(0.0, fSlow116 * ((self.fConst16 - fTemp103) / fTemp103) + -1.0);
-																																				self.fVec20[0] = fSlow117;
-																																				fTemp108 = if ((fSlow117 != self.fVec20[1]) as i32) | iTemp0 != 0 {fSlow7} else {self.fRec52[1] + -1.0};
+																																				fTemp107 = F32::max(0.0, fSlow117 * ((self.fConst16 - fTemp103) / fTemp103) + -1.0);
+																																				self.fVec20[0] = fSlow118;
+																																				fTemp108 = if ((fSlow118 != self.fVec20[1]) as i32) | iTemp0 != 0 {fSlow8} else {self.fRec52[1] + -1.0};
 																																				self.fRec52[0] = fTemp108;
-																																				self.fRec53[0] = if iTemp0 != 0 {fSlow117} else {if (fTemp108 > 0.0) as i32 != 0 {self.fRec53[1] + (fSlow117 - self.fRec53[1]) / F32::max(1.0, fTemp108)} else {fSlow117}};
+																																				self.fRec53[0] = if iTemp0 != 0 {fSlow118} else {if (fTemp108 > 0.0) as i32 != 0 {self.fRec53[1] + (fSlow118 - self.fRec53[1]) / F32::max(1.0, fTemp108)} else {fSlow118}};
 																																				fTemp109 = F32::min(fTemp107, 8.0 * F32::max(0.05, self.fRec53[0]) * MixDsp_faustpower3_f(fTemp106));
-																																				fTemp110 = fTemp34 * self.fRec54[1] + fSlow118 * fTemp103;
+																																				fTemp110 = fTemp34 * self.fRec54[1] + fSlow119 * fTemp103;
 																																				self.fRec54[0] = fTemp110 - F32::floor(fTemp110);
 																																				fTemp111 = 6.2831855 * self.fRec54[0];
 																																				fTemp112 = fTemp34 * self.fRec55[1] + self.fConst4 * fTemp103;
 																																				self.fRec55[0] = fTemp112 - F32::floor(fTemp112);
-																																				fTemp113 = fSlow106 * F32::sin(6.2831855 * self.fRec55[0] + fTemp109 * F32::sin(fTemp111 + F32::sin(fTemp111) * F32::min(F32::max(0.0, fTemp107 / F32::max(fTemp109, 1e-09) + -1.0), 8.0 * if (self.fRec53[0] < 0.25) as i32 != 0 {0.0} else {if (self.fRec53[0] < 0.75) as i32 != 0 {0.5 * (self.fRec53[0] + -0.25)} else {3.0 * (self.fRec53[0] + -0.75) + 0.25}} * MixDsp_faustpower4_f(fTemp106)))) * MixDsp_faustpower2_f(fTemp106);
+																																				fTemp113 = fSlow107 * F32::sin(6.2831855 * self.fRec55[0] + fTemp109 * F32::sin(fTemp111 + F32::sin(fTemp111) * F32::min(F32::max(0.0, fTemp107 / F32::max(fTemp109, 1e-09) + -1.0), 8.0 * if (self.fRec53[0] < 0.25) as i32 != 0 {0.0} else {if (self.fRec53[0] < 0.75) as i32 != 0 {0.5 * (self.fRec53[0] + -0.25)} else {3.0 * (self.fRec53[0] + -0.75) + 0.25}} * MixDsp_faustpower4_f(fTemp106)))) * MixDsp_faustpower2_f(fTemp106);
 																																			}
-																																				if iSlow24 & (iSlow36 & (iSlow50 & ((fTemp43 != 0.0) as i32))) != 0 {
+																																				if iSlow25 & (iSlow37 & (iSlow51 & ((fTemp43 != 0.0) as i32))) != 0 {
 																																					fTemp114 = if iTemp51 != 0 {0.0} else {self.fRec56[1] + self.fConst4 * fTemp103 * (7.0 * F32::exp(-(self.fConst43 * fTemp40)) + 1.0)};
 																																					self.fRec56[0] = fTemp114 - F32::floor(fTemp114);
-																																					fTemp115 = fSlow49 * unsafe { ftbl0MixDspSIG0[(std::cmp::max(0, std::cmp::min((65536.0 * self.fRec56[0]) as i32, 65535))) as usize] };
+																																					fTemp115 = fSlow50 * unsafe { ftbl0MixDspSIG0[(std::cmp::max(0, std::cmp::min((65536.0 * self.fRec56[0]) as i32, 65535))) as usize] };
 																																				}
-																																					if iSlow24 & (iSlow36 & (iSlow39 & ((fTemp43 != 0.0) as i32))) != 0 {
+																																					if iSlow25 & (iSlow37 & (iSlow40 & ((fTemp43 != 0.0) as i32))) != 0 {
 																																						fTemp116 = F32::tan(self.fConst15 * F32::min(8e+02 * fTemp99, self.fConst44));
 																																						fTemp117 = 1.0 / fTemp116;
 																																						fTemp118 = (fTemp117 + 1.4142135) / fTemp116 + 1.0;
 																																						fTemp119 = MixDsp_faustpower2_f(fTemp116);
 																																						self.fRec57[0] = fTemp48 - (self.fRec57[2] * ((fTemp117 + -1.4142135) / fTemp116 + 1.0) + 2.0 * self.fRec57[1] * (1.0 - 1.0 / fTemp119)) / fTemp118;
-																																						fTemp120 = fSlow38 * ((self.fRec57[2] + (self.fRec57[0] - 2.0 * self.fRec57[1])) / (fTemp119 * fTemp118));
+																																						fTemp120 = fSlow39 * ((self.fRec57[2] + (self.fRec57[0] - 2.0 * self.fRec57[1])) / (fTemp119 * fTemp118));
 																																					}
-																																						if iSlow24 & (iSlow36 & (iSlow110 & ((fTemp43 != 0.0) as i32))) != 0 {
-																																							fTemp121 = fSlow109 * F32::sin(self.fConst46 * fTemp100) * F32::exp(-(self.fConst45 * fTemp40));
+																																						if iSlow25 & (iSlow37 & (iSlow111 & ((fTemp43 != 0.0) as i32))) != 0 {
+																																							fTemp121 = fSlow110 * F32::sin(self.fConst46 * fTemp100) * F32::exp(-(self.fConst45 * fTemp40));
 																																						}
-																																							if iSlow24 & (iSlow36 & ((fTemp43 != 0.0) as i32)) != 0 {
-																																								fTemp122 = fSlow35 * (fSlow122 * fTemp121 + fSlow121 * fTemp120 + fSlow120 * fTemp115 + fSlow119 * fTemp113 + fSlow114 * fTemp105) * if iSlow27 != 0 {1.0} else {F32::exp(-(self.fConst42 * fTemp102)) * ((fTemp41 < fTemp39) as i32) as u32 as F32};
+																																							if iSlow25 & (iSlow37 & ((fTemp43 != 0.0) as i32)) != 0 {
+																																								fTemp122 = fSlow36 * (fSlow123 * fTemp121 + fSlow122 * fTemp120 + fSlow121 * fTemp115 + fSlow120 * fTemp113 + fSlow115 * fTemp105) * if iSlow28 != 0 {1.0} else {F32::exp(-(self.fConst42 * fTemp102)) * ((fTemp41 < fTemp39) as i32) as u32 as F32};
 																																							}
-																																								if iSlow24 & ((fTemp43 != 0.0) as i32) != 0 {
-																																									fTemp123 = (self.iRec15[0]) as F32 * (fSlow123 * fTemp122 + fSlow112 * fTemp101);
+																																								if iSlow25 & ((fTemp43 != 0.0) as i32) != 0 {
+																																									fTemp123 = (self.iRec15[0]) as F32 * (fSlow124 * fTemp122 + fSlow113 * fTemp101);
 																																									self.fVec21[0] = fTemp123;
 																																									self.fRec47[0] = 0.995 * self.fRec47[1] + fTemp123 - self.fVec21[1];
 																																									fTemp124 = self.fRec47[0] * fTemp43;
 																																								}
-																																									if iSlow24 != 0 {
-																																										fTemp125 = fSlow23 * fTemp124 * ((iTemp42 != 0) as i32) as u32 as F32;
+																																									if iSlow25 != 0 {
+																																										fTemp125 = fSlow24 * fTemp124 * ((iTemp42 != 0) as i32) as u32 as F32;
 																																									}
-																																										let mut fTemp126: F32 = if ((fSlow21 != self.fVec6[1]) as i32) | iTemp0 != 0 {fSlow7} else {self.fRec58[1] + -1.0};
+																																										let mut fTemp126: F32 = if ((fSlow22 != self.fVec6[1]) as i32) | iTemp0 != 0 {fSlow8} else {self.fRec58[1] + -1.0};
 																																										self.fRec58[0] = fTemp126;
-																																										self.fRec59[0] = if iTemp0 != 0 {fSlow21} else {if (fTemp126 > 0.0) as i32 != 0 {self.fRec59[1] + (fSlow21 - self.fRec59[1]) / F32::max(1.0, fTemp126)} else {fSlow21}};
+																																										self.fRec59[0] = if iTemp0 != 0 {fSlow22} else {if (fTemp126 > 0.0) as i32 != 0 {self.fRec59[1] + (fSlow22 - self.fRec59[1]) / F32::max(1.0, fTemp126)} else {fSlow22}};
 																																										let mut fTemp127: F32 = self.fRec59[0] * fTemp125;
-																																										if (iSlow95 & iTemp32) | ((iSlow95 & iTemp29) | ((iSlow95 & iTemp26) | ((iSlow95 & iTemp23) | ((iSlow95 & iTemp20) | ((iSlow95 & iTemp17) | ((iSlow95 & iTemp14) | (iSlow95 & iTemp11))))))) != 0 {
-																																											fTemp128 = fSlow128 * fTemp79 + fSlow127 * fTemp78;
+																																										if (iSlow96 & iTemp32) | ((iSlow96 & iTemp29) | ((iSlow96 & iTemp26) | ((iSlow96 & iTemp23) | ((iSlow96 & iTemp20) | ((iSlow96 & iTemp17) | ((iSlow96 & iTemp14) | (iSlow96 & iTemp11))))))) != 0 {
+																																											fTemp128 = fSlow129 * fTemp79 + fSlow128 * fTemp78;
 																																										}
-																																											if (iTemp82 & (iSlow95 & iTemp32)) | ((iTemp82 & (iSlow95 & iTemp29)) | ((iTemp82 & (iSlow95 & iTemp26)) | ((iTemp82 & (iSlow95 & iTemp23)) | ((iTemp82 & (iSlow95 & iTemp20)) | ((iTemp82 & (iSlow95 & iTemp17)) | ((iTemp82 & (iSlow95 & iTemp14)) | (iTemp82 & (iSlow95 & iTemp11)))))))) != 0 {
+																																											if (iTemp82 & (iSlow96 & iTemp32)) | ((iTemp82 & (iSlow96 & iTemp29)) | ((iTemp82 & (iSlow96 & iTemp26)) | ((iTemp82 & (iSlow96 & iTemp23)) | ((iTemp82 & (iSlow96 & iTemp20)) | ((iTemp82 & (iSlow96 & iTemp17)) | ((iTemp82 & (iSlow96 & iTemp14)) | (iTemp82 & (iSlow96 & iTemp11)))))))) != 0 {
 																																												fTemp129 = fTemp83 * fTemp128;
 																																												self.fVec22[0] = fTemp129;
 																																												fTemp130 = 1.13003 * (fTemp129 + self.fVec22[1]);
@@ -1906,14 +1911,14 @@ impl FaustDsp for MixDsp {
 																																												self.fRec60[0] = self.fConst36 * (self.fConst35 * self.fRec60[1] + 1.25 * (fTemp132 - self.fVec23[1]));
 																																												fTemp133 = self.fRec60[0] * fTemp81;
 																																											}
-																																												if (iSlow95 & iTemp32) | ((iSlow95 & iTemp29) | ((iSlow95 & iTemp26) | ((iSlow95 & iTemp23) | ((iSlow95 & iTemp20) | ((iSlow95 & iTemp17) | ((iSlow95 & iTemp14) | (iSlow95 & iTemp11))))))) != 0 {
-																																													fTemp134 = fSlow94 * if iTemp75 != 0 {fTemp89 * fTemp133} else {1.4125376 * fTemp128};
+																																												if (iSlow96 & iTemp32) | ((iSlow96 & iTemp29) | ((iSlow96 & iTemp26) | ((iSlow96 & iTemp23) | ((iSlow96 & iTemp20) | ((iSlow96 & iTemp17) | ((iSlow96 & iTemp14) | (iSlow96 & iTemp11))))))) != 0 {
+																																													fTemp134 = fSlow95 * if iTemp75 != 0 {fTemp89 * fTemp133} else {1.4125376 * fTemp128};
 																																												}
 																																													if iTemp32 | (iTemp29 | (iTemp26 | (iTemp23 | (iTemp20 | (iTemp17 | (iTemp14 | iTemp11)))))) != 0 {
-																																														fTemp135 = (fSlow129 * fTemp134 + fSlow126 * fTemp127) * fTemp91 + fTemp95;
+																																														fTemp135 = (fSlow130 * fTemp134 + fSlow127 * fTemp127) * fTemp91 + fTemp95;
 																																													}
 																																														if iTemp23 | iTemp11 != 0 {
-																																															fTemp136 = F32::max(-1.0, F32::min(1.0, fTemp135));
+																																															fTemp136 = if (fTemp135 < 0.0) as i32 != 0 {1.6 * F32::tanh(0.625 * fTemp135)} else {F32::tanh(fTemp135)};
 																																														}
 																																															if iTemp11 != 0 {
 																																																fTemp137 = fTemp136 * fTemp10;
@@ -1931,13 +1936,13 @@ impl FaustDsp for MixDsp {
 																																																				fTemp141 = 0.63661975 * fTemp140 * fTemp13;
 																																																			}
 																																																				if iTemp29 | iTemp17 != 0 {
-																																																					fTemp142 = if (fTemp95 < 0.0) as i32 != 0 {1.6 * F32::tanh(0.625 * fTemp95)} else {F32::tanh(fTemp95)};
+																																																					fTemp142 = F32::max(-1.0, F32::min(1.0, fTemp95));
 																																																				}
 																																																					if iTemp17 != 0 {
 																																																						fTemp143 = fTemp142 * fTemp16;
 																																																					}
 																																																						if iTemp29 | iTemp17 != 0 {
-																																																							fTemp144 = if (fTemp135 < 0.0) as i32 != 0 {1.6 * F32::tanh(0.625 * fTemp135)} else {F32::tanh(fTemp135)};
+																																																							fTemp144 = F32::max(-1.0, F32::min(1.0, fTemp135));
 																																																						}
 																																																							if iTemp17 != 0 {
 																																																								fTemp145 = fTemp144 * fTemp16;
@@ -1974,19 +1979,19 @@ impl FaustDsp for MixDsp {
 																																																																let mut fTemp159: F32 = ((1.0 - fTemp150) * (((iTemp30 != 0) as i32) as u32 as F32 * (fTemp158 - fTemp157) + ((iTemp27 != 0) as i32) as u32 as F32 * (fTemp156 - fTemp155) + ((iTemp24 != 0) as i32) as u32 as F32 * (fTemp154 - fTemp153) + ((iTemp21 != 0) as i32) as u32 as F32 * (fTemp152 - fTemp151)) + fTemp150 * (((iTemp18 != 0) as i32) as u32 as F32 * (fTemp149 - fTemp147) + ((iTemp15 != 0) as i32) as u32 as F32 * (fTemp145 - fTemp143) + ((iTemp12 != 0) as i32) as u32 as F32 * (fTemp141 - fTemp139) + ((iTemp9 != 0) as i32) as u32 as F32 * (fTemp137 - fTemp97))) / F32::tanh(0.35 * fTemp91);
 																																																																self.fVec24[0] = fTemp159;
 																																																																self.fRec43[0] = 0.995 * self.fRec43[1] + 0.35 * (fTemp159 - self.fVec24[1]);
-																																																																*output0 = self.fRec43[0] * F32::powf(1e+01, 0.125 * self.fRec10[0]) + fSlow100 * fTemp90 + fSlow85 * self.fRec36[0] * fTemp73;
-																																																																*output1 = fSlow130 * fTemp127;
+																																																																*output0 = self.fRec43[0] * F32::powf(1e+01, 0.125 * self.fRec10[0]) + fSlow101 * fTemp90 + fSlow86 * self.fRec36[0] * fTemp73;
+																																																																*output1 = fSlow131 * fTemp127;
 																																																																*output2 = fTemp61;
-																																																																*output3 = fSlow84 * fTemp73;
+																																																																*output3 = fSlow85 * fTemp73;
 																																																																self.fVec0[1] = self.fVec0[0];
 																																																																self.fVec1[1] = self.fVec1[0];
 																																																																self.iVec2[1] = self.iVec2[0];
-																																																																if iSlow4 != 0 {
+																																																																if iSlow5 != 0 {
 																																																																	self.fVec3[1] = self.fVec3[0];
 																																																																	self.fRec0[1] = self.fRec0[0];
 																																																																	self.fRec1[1] = self.fRec1[0];
 																																																																}
-																																																																	if iSlow4 & iSlow11 != 0 {
+																																																																	if iSlow5 & iSlow12 != 0 {
 																																																																		self.fVec4[1] = self.fVec4[0];
 																																																																		self.fRec6[1] = self.fRec6[0];
 																																																																		self.fRec7[1] = self.fRec7[0];
@@ -1998,7 +2003,7 @@ impl FaustDsp for MixDsp {
 																																																																			self.fRec11[1] = self.fRec11[0];
 																																																																		}
 																																																																			self.fVec6[1] = self.fVec6[0];
-																																																																			if iSlow24 != 0 {
+																																																																			if iSlow25 != 0 {
 																																																																				self.fVec7[1] = self.fVec7[0];
 																																																																				self.fRec12[1] = self.fRec12[0];
 																																																																				self.fRec13[1] = self.fRec13[0];
@@ -2008,10 +2013,10 @@ impl FaustDsp for MixDsp {
 																																																																				self.fVec8[1] = self.fVec8[0];
 																																																																				self.fRec16[1] = self.fRec16[0];
 																																																																				self.fRec17[1] = self.fRec17[0];
-																																																																				if ((fTemp46 != 0.0) as i32) | ((((fTemp37 != 0.0) as i32) & iTemp32) | ((iSlow24 & (iSlow36 & (iSlow39 & ((fTemp43 != 0.0) as i32)))) | ((iSlow24 & (iSlow36 & (iSlow32 & ((fTemp43 != 0.0) as i32)))) | ((((fTemp37 != 0.0) as i32) & iTemp29) | ((((fTemp37 != 0.0) as i32) & iTemp26) | ((((fTemp37 != 0.0) as i32) & iTemp23) | ((((fTemp37 != 0.0) as i32) & iTemp20) | ((((fTemp37 != 0.0) as i32) & iTemp17) | ((((fTemp37 != 0.0) as i32) & iTemp14) | ((((fTemp37 != 0.0) as i32) & iTemp11) | ((iSlow4 & iSlow18) | ((iSlow4 & iSlow15) | (iSlow4 & iSlow11))))))))))))) != 0 {
+																																																																				if ((fTemp46 != 0.0) as i32) | ((((fTemp37 != 0.0) as i32) & iTemp32) | ((iSlow25 & (iSlow37 & (iSlow40 & ((fTemp43 != 0.0) as i32)))) | ((iSlow25 & (iSlow37 & (iSlow33 & ((fTemp43 != 0.0) as i32)))) | ((((fTemp37 != 0.0) as i32) & iTemp29) | ((((fTemp37 != 0.0) as i32) & iTemp26) | ((((fTemp37 != 0.0) as i32) & iTemp23) | ((((fTemp37 != 0.0) as i32) & iTemp20) | ((((fTemp37 != 0.0) as i32) & iTemp17) | ((((fTemp37 != 0.0) as i32) & iTemp14) | ((((fTemp37 != 0.0) as i32) & iTemp11) | ((iSlow5 & iSlow19) | ((iSlow5 & iSlow16) | (iSlow5 & iSlow12))))))))))))) != 0 {
 																																																																					self.iRec8[1] = self.iRec8[0];
 																																																																				}
-																																																																					if iSlow4 & iSlow11 != 0 {
+																																																																					if iSlow5 & iSlow12 != 0 {
 																																																																						self.fVec9[1] = self.fVec9[0];
 																																																																						self.fRec5[1] = self.fRec5[0];
 																																																																						self.fRec4[1] = self.fRec4[0];
@@ -2032,19 +2037,19 @@ impl FaustDsp for MixDsp {
 																																																																							self.fRec30[1] = self.fRec30[0];
 																																																																							self.fRec31[1] = self.fRec31[0];
 																																																																							self.fRec32[1] = self.fRec32[0];
-																																																																							if (iSlow4 & iSlow15) | ((iSlow4 & iSlow47) | (iSlow4 & iSlow44)) != 0 {
+																																																																							if (iSlow5 & iSlow16) | ((iSlow5 & iSlow48) | (iSlow5 & iSlow45)) != 0 {
 																																																																								self.fRec19[1] = self.fRec19[0];
 																																																																							}
-																																																																								if iSlow4 & iSlow44 != 0 {
+																																																																								if iSlow5 & iSlow45 != 0 {
 																																																																									self.iRec18[1] = self.iRec18[0];
 																																																																								}
-																																																																									if iSlow4 & iSlow47 != 0 {
+																																																																									if iSlow5 & iSlow48 != 0 {
 																																																																										self.iRec33[1] = self.iRec33[0];
 																																																																									}
-																																																																										if iSlow4 & iSlow15 != 0 {
+																																																																										if iSlow5 & iSlow16 != 0 {
 																																																																											self.fRec34[1] = self.fRec34[0];
 																																																																										}
-																																																																											if iSlow4 != 0 {
+																																																																											if iSlow5 != 0 {
 																																																																												self.fVec13[1] = self.fVec13[0];
 																																																																												self.fRec3[1] = self.fRec3[0];
 																																																																												self.fVec14[1] = self.fVec14[0];
@@ -2052,13 +2057,13 @@ impl FaustDsp for MixDsp {
 																																																																											}
 																																																																												self.fRec35[1] = self.fRec35[0];
 																																																																												self.fRec36[1] = self.fRec36[0];
-																																																																												if (iSlow95 & iTemp32) | ((iSlow95 & iTemp29) | ((iSlow95 & iTemp26) | ((iSlow95 & iTemp23) | ((iSlow95 & iTemp20) | ((iSlow95 & iTemp17) | ((iSlow95 & iTemp14) | ((iSlow95 & iTemp11) | iSlow92))))))) != 0 {
+																																																																												if (iSlow96 & iTemp32) | ((iSlow96 & iTemp29) | ((iSlow96 & iTemp26) | ((iSlow96 & iTemp23) | ((iSlow96 & iTemp20) | ((iSlow96 & iTemp17) | ((iSlow96 & iTemp14) | ((iSlow96 & iTemp11) | iSlow93))))))) != 0 {
 																																																																													self.fRec37[1] = self.fRec37[0];
 																																																																													self.fVec15[1] = self.fVec15[0];
 																																																																													self.fRec38[1] = self.fRec38[0];
 																																																																													self.fRec39[1] = self.fRec39[0];
 																																																																												}
-																																																																													if iSlow92 & iTemp82 != 0 {
+																																																																													if iSlow93 & iTemp82 != 0 {
 																																																																														self.fVec16[1] = self.fVec16[0];
 																																																																														self.fRec41[1] = self.fRec41[0];
 																																																																														self.fRec42[1] = self.fRec42[0];
@@ -2071,36 +2076,36 @@ impl FaustDsp for MixDsp {
 																																																																															self.fVec18[1] = self.fVec18[0];
 																																																																															self.fRec44[1] = self.fRec44[0];
 																																																																														}
-																																																																															if (iSlow24 & (iSlow36 & (iSlow110 & ((fTemp43 != 0.0) as i32)))) | ((iSlow24 & (iSlow36 & (iSlow39 & ((fTemp43 != 0.0) as i32)))) | ((iSlow24 & (iSlow36 & (iSlow50 & ((fTemp43 != 0.0) as i32)))) | ((iSlow24 & (iSlow36 & (iSlow107 & ((fTemp43 != 0.0) as i32)))) | ((iSlow24 & (iSlow36 & (iSlow32 & ((fTemp43 != 0.0) as i32)))) | (iSlow24 & (iSlow103 & ((fTemp43 != 0.0) as i32))))))) != 0 {
+																																																																															if (iSlow25 & (iSlow37 & (iSlow111 & ((fTemp43 != 0.0) as i32)))) | ((iSlow25 & (iSlow37 & (iSlow40 & ((fTemp43 != 0.0) as i32)))) | ((iSlow25 & (iSlow37 & (iSlow51 & ((fTemp43 != 0.0) as i32)))) | ((iSlow25 & (iSlow37 & (iSlow108 & ((fTemp43 != 0.0) as i32)))) | ((iSlow25 & (iSlow37 & (iSlow33 & ((fTemp43 != 0.0) as i32)))) | (iSlow25 & (iSlow104 & ((fTemp43 != 0.0) as i32))))))) != 0 {
 																																																																																self.fVec19[1] = self.fVec19[0];
 																																																																																self.fRec48[1] = self.fRec48[0];
 																																																																																self.fRec49[1] = self.fRec49[0];
 																																																																															}
-																																																																																if iSlow24 & (iSlow36 & (iSlow32 & ((fTemp43 != 0.0) as i32))) != 0 {
+																																																																																if iSlow25 & (iSlow37 & (iSlow33 & ((fTemp43 != 0.0) as i32))) != 0 {
 																																																																																	self.fRec51[1] = self.fRec51[0];
 																																																																																	self.fRec50[1] = self.fRec50[0];
 																																																																																}
-																																																																																	if iSlow24 & (iSlow36 & (iSlow107 & ((fTemp43 != 0.0) as i32))) != 0 {
+																																																																																	if iSlow25 & (iSlow37 & (iSlow108 & ((fTemp43 != 0.0) as i32))) != 0 {
 																																																																																		self.fVec20[1] = self.fVec20[0];
 																																																																																		self.fRec52[1] = self.fRec52[0];
 																																																																																		self.fRec53[1] = self.fRec53[0];
 																																																																																		self.fRec54[1] = self.fRec54[0];
 																																																																																		self.fRec55[1] = self.fRec55[0];
 																																																																																	}
-																																																																																		if iSlow24 & (iSlow36 & (iSlow50 & ((fTemp43 != 0.0) as i32))) != 0 {
+																																																																																		if iSlow25 & (iSlow37 & (iSlow51 & ((fTemp43 != 0.0) as i32))) != 0 {
 																																																																																			self.fRec56[1] = self.fRec56[0];
 																																																																																		}
-																																																																																			if iSlow24 & (iSlow36 & (iSlow39 & ((fTemp43 != 0.0) as i32))) != 0 {
+																																																																																			if iSlow25 & (iSlow37 & (iSlow40 & ((fTemp43 != 0.0) as i32))) != 0 {
 																																																																																				self.fRec57[2] = self.fRec57[1];
 																																																																																				self.fRec57[1] = self.fRec57[0];
 																																																																																			}
-																																																																																				if iSlow24 & ((fTemp43 != 0.0) as i32) != 0 {
+																																																																																				if iSlow25 & ((fTemp43 != 0.0) as i32) != 0 {
 																																																																																					self.fVec21[1] = self.fVec21[0];
 																																																																																					self.fRec47[1] = self.fRec47[0];
 																																																																																				}
 																																																																																					self.fRec58[1] = self.fRec58[0];
 																																																																																					self.fRec59[1] = self.fRec59[0];
-																																																																																					if (iTemp82 & (iSlow95 & iTemp32)) | ((iTemp82 & (iSlow95 & iTemp29)) | ((iTemp82 & (iSlow95 & iTemp26)) | ((iTemp82 & (iSlow95 & iTemp23)) | ((iTemp82 & (iSlow95 & iTemp20)) | ((iTemp82 & (iSlow95 & iTemp17)) | ((iTemp82 & (iSlow95 & iTemp14)) | (iTemp82 & (iSlow95 & iTemp11)))))))) != 0 {
+																																																																																					if (iTemp82 & (iSlow96 & iTemp32)) | ((iTemp82 & (iSlow96 & iTemp29)) | ((iTemp82 & (iSlow96 & iTemp26)) | ((iTemp82 & (iSlow96 & iTemp23)) | ((iTemp82 & (iSlow96 & iTemp20)) | ((iTemp82 & (iSlow96 & iTemp17)) | ((iTemp82 & (iSlow96 & iTemp14)) | (iTemp82 & (iSlow96 & iTemp11)))))))) != 0 {
 																																																																																						self.fVec22[1] = self.fVec22[0];
 																																																																																						self.fRec61[1] = self.fRec61[0];
 																																																																																						self.fRec62[1] = self.fRec62[0];

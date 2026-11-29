@@ -5,9 +5,10 @@
 //! takes those as inputs and gives the voice up to its filter, and the rest
 //! of the voice (`VoiceDsp`). They're separate Faust programs for the
 //! compiler's sake (see dsp/voice.lib), and so the parts that aren't sounding
-//! cost nothing. With the copies spread, the voice is stereo: its Harmonic
-//! EQ, mixer and the rest run twice, once for each side's sum (they're
-//! nonlinear, so the copies can't share them and be panned after). The
+//! cost nothing. With the copies spread (or a Romple row panned), the voice
+//! is stereo: its Harmonic EQ, mixer and the rest run twice, once for each
+//! side's sum (they're nonlinear, so the copies can't share them and be
+//! panned after). The
 //! knobs' modulators are the engine's (modulation.rs); it sets each
 //! modulated control per voice before a block.
 
@@ -21,10 +22,15 @@ use std::sync::Arc;
 use crate::ortho::bank::{self, Bank};
 use crate::ortho::player::{OrthoPlayer, OrthoSettings};
 use crate::harmonic::{HarmonicEq, HarmonicSettings};
-use crate::params::{Dsp, Targets, VoiceSlots, HARMONIC_FIELDS, ORTHO_FIELDS, RAY_FIELDS, UNISON_FIELDS, WINDOWS_FIELDS};
+use crate::params::{Dsp, Targets, VoiceSlots, HARMONIC_FIELDS, ORTHO_FIELDS, RAY_FIELDS, ROMPLE_FIELDS, SPIRE_FIELDS,
+                    UNISON_FIELDS, WINDOWS_FIELDS};
 use crate::ray::player::{RayPlayer, RaySettings};
 use crate::windows::player::WindowsPlayer;
 use crate::windows::WindowsSettings;
+use crate::spire::player::SpirePlayer;
+use crate::spire::SpireSettings;
+use crate::romple::player::RomplePlayer;
+use crate::romple::RompleSettings;
 use crate::scope::{MOVING, OUTPUTS, RIGHT};
 use crate::unison::{self, Place, Snapshots};
 
@@ -33,7 +39,7 @@ pub const MAX_BLOCK: usize = 64;
 const COPIES: usize = 7;
 /// The copy that plays with Unison off (and feeds the scopes).
 const CENTRE: usize = 3;
-/// A copy's outputs: Osc 1 and Osc 2, then (for Ray, Orthogonal and Windows)
+/// A copy's outputs: Osc 1 and Osc 2, then (for Ray, Orthogonal, Windows, Spire and Romple)
 /// each slot's pitch, the copy's start phase and note-on.
 const COPY_OUTPUTS: usize = 6;
 const HZ: usize = 2;
@@ -172,6 +178,17 @@ pub struct VoiceUnit {
     /// controls live (params::WINDOWS_FIELDS).
     windows: WindowsPlayer,
     windows_fields: [[Targets; WINDOWS_FIELDS.len()]; 2],
+    /// The slots set to Spire, likewise; where their controls live
+    /// (params::SPIRE_FIELDS).
+    spires: SpirePlayer,
+    spire_fields: [[Targets; SPIRE_FIELDS.len()]; 2],
+    /// The slots set to Romple, likewise; where their controls live
+    /// (params::ROMPLE_FIELDS).
+    romples: RomplePlayer,
+    romple_fields: [[Targets; ROMPLE_FIELDS.len()]; 2],
+    /// Each slot's Romple had a side in the last block (a row off centre,
+    /// or on its way back): the voice stays stereo while it does.
+    romple_sided: [bool; 2],
     /// The gate (as the engine sets it), and whether it rose since the last block.
     gate: Targets,
     gated: bool,
@@ -222,6 +239,11 @@ impl Default for VoiceUnit {
             bank: bank::shared(),
             windows: WindowsPlayer::new(COPIES),
             windows_fields: Default::default(),
+            spires: SpirePlayer::new(COPIES),
+            spire_fields: Default::default(),
+            romples: RomplePlayer::new(COPIES),
+            romple_fields: std::array::from_fn(|_| std::array::from_fn(|_| Targets::default())),
+            romple_sided: [false; 2],
             gate: Targets::default(),
             gated: false,
             note_on: false,
@@ -265,6 +287,10 @@ impl VoiceUnit {
         self.orthos.init(sample_rate);
         self.windows_fields = slots.windows;
         self.windows.init(sample_rate);
+        self.spire_fields = slots.spire;
+        self.spires.init(sample_rate);
+        self.romple_fields = slots.romple;
+        self.romples.init(sample_rate);
         for (k, copy) in self.copies.iter_mut().enumerate() {
             copy.init(sample_rate as i32);
             for t in slots.copy.iter() {
@@ -282,6 +308,9 @@ impl VoiceUnit {
         self.rays.clear();
         self.orthos.clear();
         self.windows.clear();
+        self.spires.clear();
+        self.romples.clear();
+        self.romple_sided = [false; 2];
     }
 
     /// A control's value in the copies' DSP (as the engine set it for this voice).
@@ -312,6 +341,16 @@ impl VoiceUnit {
     /// Slot `s`'s Windows settings, as this voice has them now.
     fn windows_settings(&self, s: usize) -> WindowsSettings {
         WindowsSettings::from_values(self.slot_values(self.windows_fields[s], s))
+    }
+
+    /// Slot `s`'s Spire settings, as this voice has them now.
+    fn spire_settings(&self, s: usize) -> SpireSettings {
+        SpireSettings::from_values(self.slot_values(self.spire_fields[s], s))
+    }
+
+    /// Slot `s`'s Romple settings, as this voice has them now.
+    fn romple_settings(&self, s: usize) -> RompleSettings {
+        RompleSettings::from_values(self.slot_values(self.romple_fields[s], s))
     }
 
     /// Slot `s`'s Orthogonal settings, as this voice has them now.
@@ -383,13 +422,17 @@ impl VoiceUnit {
             _ => layout.places,
         };
         self.last = Some((layout.places, layout.count));
-        let stereo = layout.stereo() || from[..layout.count].iter().any(|p| p.left != p.right);
+        let romples = [0, 1].map(|s| self.romple_settings(s));
+        let stereo = layout.stereo() || from[..layout.count].iter().any(|p| p.left != p.right)
+                     || (0..2).any(|s| romples[s].panned() || self.romple_sided[s]);
+        let mut romple_sided = [false; 2];
         let eco = eco > 0.5 && self.unison != Unison::Off;
 
         let rays = [0, 1].map(|s| self.ray_settings(s));
         let keys = [0, 1].map(|s| rays[s].playing().then(|| self.rays.prepare(s, &rays[s])));
         let orthos = [0, 1].map(|s| self.ortho_settings(s));
         let windows = [0, 1].map(|s| self.windows_settings(s));
+        let spires = [0, 1].map(|s| self.spire_settings(s));
         let sounding = [0, 1].map(|s| orthos[s].fader != 0.0);
         // Eco's side copies start each note (or Eco) at their phases: random
         // per note and copy with Random Phase, as the copies' own (voice.lib).
@@ -449,6 +492,24 @@ impl VoiceUnit {
                 self.windows.render(k, s, w, hz, phase, note_on, &mut wave[..n]);
                 self.copy_out[s][..n].copy_from_slice(&wave[..n]);
             }
+            // A slot on Spire: likewise.
+            for (s, sp) in spires.iter().enumerate().filter(|(_, sp)| sp.playing()) {
+                let (hz, phase) = (self.copy_out[HZ + s][n - 1], self.copy_out[PHASE][n - 1]);
+                let mut wave = [0.0; MAX_BLOCK];
+                self.spires.render(k, s, sp, hz, phase, note_on, &mut wave[..n]);
+                self.copy_out[s][..n].copy_from_slice(&wave[..n]);
+            }
+            // A slot on Romple: likewise, as mid (what the slot's output
+            // carries, so the scope and Eco see the rows mixed) and side.
+            let mut sides = [[0.0; MAX_BLOCK]; 2];
+            let mut sided = [false; 2];
+            for (s, r) in romples.iter().enumerate().filter(|(_, r)| r.playing()) {
+                let hz = self.copy_out[HZ + s][n - 1];
+                let mut wave = [0.0; MAX_BLOCK];
+                sided[s] = self.romples.render(k, s, r, hz, note_on, &mut wave[..n], &mut sides[s][..n]);
+                self.copy_out[s][..n].copy_from_slice(&wave[..n]);
+                romple_sided[s] |= sided[s];
+            }
             if k == CENTRE {
                 self.slot_hz = [self.copy_out[HZ][n - 1], self.copy_out[HZ + 1][n - 1]];
                 outputs[1].copy_from_slice(&self.copy_out[0][..n]);
@@ -461,8 +522,9 @@ impl VoiceUnit {
             for s in 0..2 {
                 for (j, x) in self.copy_out[s][..n].iter().enumerate() {
                     let t = (j as f32 + 1.0) * ramp;
-                    left[s][j] += x * (was.left + (place.left - was.left) * t);
-                    right[s][j] += x * (was.right + (place.right - was.right) * t);
+                    let side = if sided[s] { sides[s][j] } else { 0.0 };
+                    left[s][j] += (x + side) * (was.left + (place.left - was.left) * t);
+                    right[s][j] += (x - side) * (was.right + (place.right - was.right) * t);
                 }
             }
             // On Eco, the side copies from snapshots of this one.
@@ -477,6 +539,7 @@ impl VoiceUnit {
         if self.silent_oscillators {
             self.sums.iter_mut().flatten().for_each(|s| s.fill(0.0));
         }
+        self.romple_sided = romple_sided;
         // The right side takes over from the left when the copies spread.
         if stereo && !self.stereo {
             let [left, right] = &mut self.chains;
@@ -616,6 +679,137 @@ mod profile {
             println!("{name:14} rms {r:6.1} peak {p:6.1}  {us:5.1} us/block");
             let (_, _, us) = run(&[sets, &[("unison.mode", 2.0)]].concat());
             println!("{name:14} U7                      {us:5.1} us/block");
+        }
+    }
+
+    /// Osc 1's level (RMS and peak, dB, over the second half of 2 s at
+    /// 110 Hz) and the µs per block of a voice with `sets` applied.
+    fn osc_level_and_cost(sets: &[(&str, f32)]) -> (f32, f32, f64) {
+        let params = SynthParams::from_faust();
+        let slots = params.slots();
+        let mut v = VoiceUnit::default();
+        v.init(48_000.0, &slots);
+        for (t, value) in params.faust_values() {
+            v.set(t, value);
+        }
+        for (id, x) in sets {
+            v.set(params.faust_index(id).unwrap(), *x);
+            if *id == "unison.mode" {
+                v.unison = Unison::from_value(*x);
+            }
+        }
+        v.set(slots.freq, 110.0);
+        v.set(slots.gain, 0.8);
+        v.set(slots.gate, 1.0);
+        let mut chunks = [[0.0f32; MAX_BLOCK]; OUTPUTS];
+        let mut osc = Vec::new();
+        let t = Instant::now();
+        for _ in 0..1500 {
+            v.compute(&mut chunks.each_mut().map(|c| &mut c[..]));
+            osc.extend_from_slice(&chunks[1]);
+        }
+        let us = t.elapsed().as_secs_f64() * 1e6 / 1500.0;
+        let tail = &osc[48_000..];
+        let rms = (tail.iter().map(|x| x * x).sum::<f32>() / tail.len() as f32).sqrt();
+        let peak = tail.iter().fold(0.0f32, |m, x| m.max(x.abs()));
+        (20.0 * rms.log10(), 20.0 * peak.log10(), us)
+    }
+
+    /// Osc 1's level and cost on Spire's types against a Dual saw, alone and U7:
+    /// `cargo test --release spire_levels -- --ignored --nocapture`
+    #[test]
+    #[ignore]
+    fn spire_levels() {
+        let spire = |kind: f32, wave: f32, a: f32, b: f32, mix: f32| {
+            vec![("osc_1.mode", 5.0), ("spire_1.type", kind), ("spire_1.wave", wave), ("spire_1.a", a),
+                 ("spire_1.b", b), ("spire_1.wt_mix", mix)]
+        };
+        let cases: [(&str, Vec<(&str, f32)>); 9] = [
+            ("dual saw", vec![]),
+            ("hardfm saw", spire(0.0, 2.0, 0.3, 0.5, 0.0)),
+            ("hardfm deep", spire(0.0, 2.0, 0.8, 0.5, 0.0)),
+            ("hardfm sub", spire(0.0, 2.0, 0.3, 0.5, 0.6)),
+            ("sawpwm gap", spire(1.0, 2.0, 0.0, 0.3, 0.0)),
+            ("sawpwm twin", spire(1.0, 2.0, 1.0 / 3.0, 0.5, 0.0)),
+            ("sawpwm flip", spire(1.0, 2.0, 1.0, 0.7, 0.0)),
+            ("vowel a", spire(2.0, 2.0, 0.0, 0.5, 0.0)),
+            ("vowel u", spire(2.0, 2.0, 1.0, 0.5, 0.0)),
+        ];
+        for (name, sets) in cases {
+            let (r, p, us) = osc_level_and_cost(&sets);
+            let (_, _, u7) = osc_level_and_cost(&[&sets[..], &[("unison.mode", 2.0)]].concat());
+            println!("{name:12} rms {r:6.1} peak {p:6.1}  {us:5.1} us/block, U7 {u7:5.1}");
+        }
+    }
+
+    /// A Romple with its rows centred keeps the voice mono (both sides the
+    /// same, bit for bit); panning a row turns it stereo, the row louder on
+    /// its own side; brought back to the centre, it's mono again.
+    #[test]
+    fn romple_pans() {
+        let params = SynthParams::from_faust();
+        let slots = params.slots();
+        let mut v = VoiceUnit::default();
+        v.init(48_000.0, &slots);
+        for (t, value) in params.faust_values() {
+            v.set(t, value);
+        }
+        let set = |v: &mut VoiceUnit, id: &str, x: f32| v.set(params.faust_index(id).unwrap(), x);
+        set(&mut v, "osc_1.mode", 6.0);
+        set(&mut v, "romple_1.gain_2", 0.0);
+        v.set(slots.freq, 110.0);
+        v.set(slots.gain, 0.8);
+        v.set(slots.gate, 1.0);
+        let mut chunks = [[0.0f32; MAX_BLOCK]; OUTPUTS];
+        let mut sides = |v: &mut VoiceUnit, blocks: usize| {
+            let (mut l, mut r) = (0.0f32, 0.0f32);
+            let mut same = true;
+            for _ in 0..blocks {
+                v.compute(&mut chunks.each_mut().map(|c| &mut c[..]));
+                l += chunks[0].iter().map(|x| x * x).sum::<f32>();
+                r += chunks[RIGHT].iter().map(|x| x * x).sum::<f32>();
+                same &= chunks[0] == chunks[RIGHT];
+            }
+            (l, r, same)
+        };
+        let (l, _, same) = sides(&mut v, 200);
+        assert!(same && l > 0.0);
+        set(&mut v, "romple_1.pan_2", -0.8);
+        let (l, r, same) = sides(&mut v, 200);
+        assert!(!same && l > 1.5 * r, "{l} {r}");
+        set(&mut v, "romple_1.pan_2", 0.0);
+        sides(&mut v, 2);
+        let (_, _, same) = sides(&mut v, 50);
+        assert!(same);
+    }
+
+    /// Osc 1's level and cost on Romple against a Dual saw, alone and U7:
+    /// `cargo test --release romple_levels -- --ignored --nocapture`
+    #[test]
+    #[ignore]
+    fn romple_levels() {
+        let rows = |n: usize, lp: f32, res: f32| -> Vec<(String, f32)> {
+            let mut v = vec![("osc_1.mode".to_string(), 6.0)];
+            for (r, wave) in [(1, 16.0), (2, 40.0), (3, 30.0), (4, 44.0)] {
+                v.push((format!("romple_1.wave_{r}"), wave));
+                v.push((format!("romple_1.gain_{r}"), if r <= n { 0.0 } else { -48.0 }));
+                v.push((format!("romple_1.lp_cut_{r}"), lp));
+                v.push((format!("romple_1.lp_res_{r}"), res));
+            }
+            v
+        };
+        let cases: [(&str, Vec<(String, f32)>); 5] = [
+            ("dual saw", vec![]),
+            ("1 row", rows(1, 20_000.0, 0.0)),
+            ("4 rows", rows(4, 20_000.0, 0.0)),
+            ("4 filtered", rows(4, 1500.0, 0.5)),
+            ("4 whistling", rows(4, 1500.0, 1.0)),
+        ];
+        for (name, sets) in cases {
+            let sets: Vec<(&str, f32)> = sets.iter().map(|(id, v)| (id.as_str(), *v)).collect();
+            let (r, p, us) = osc_level_and_cost(&sets);
+            let (_, _, u7) = osc_level_and_cost(&[&sets[..], &[("unison.mode", 2.0)]].concat());
+            println!("{name:12} rms {r:6.1} peak {p:6.1}  {us:5.1} us/block, U7 {u7:5.1}");
         }
     }
 

@@ -16,21 +16,22 @@ pub fn sample(index: i32) -> f32 {
     f32::from_le_bytes([DATA[i], DATA[i + 1], DATA[i + 2], DATA[i + 3]])
 }
 
-/// Basic shape `shape` (0 sine, 1 triangle, 2 saw, 3 square) at `phase`
-/// (any value; only its fraction counts), from the copy whose harmonics
-/// fit below ~20 kHz (or 0.45 x the sample rate) for a cycle playing at
-/// `hz`. Linear interpolation, like the Faust wavetable reader. A negative
-/// shape means "not needed" (the Dual's unselected algorithms): 0.
+/// The band-limited copy of a wave to read for a cycle playing at `hz`: the
+/// first whose harmonics all fit below ~20 kHz (or 0.45 x the sample rate).
 #[inline(always)]
-pub fn basic(shape: i32, hz: f32, sample_rate: f32, phase: f32) -> f32 {
-    if shape < 0 {
-        return 0.0;
-    }
+pub fn level(hz: f32, sample_rate: f32) -> usize {
     let limit = 20_000f32.min(0.45 * sample_rate);
     let top = LEVEL_SIZES.len() - 1;
-    let level = (0..top).take_while(|&k| LEVEL_HARMONICS[k] as f32 * hz > limit).count();
+    (0..top).take_while(|&k| LEVEL_HARMONICS[k] as f32 * hz > limit).count()
+}
+
+/// Library wave `wave` at `phase` (only its fraction counts) from its
+/// band-limited copy `level` (see `level`). Linear interpolation, like the
+/// Faust wavetable reader.
+#[inline(always)]
+pub fn read(wave: usize, level: usize, phase: f32) -> f32 {
     let size = LEVEL_SIZES[level];
-    let base = (BASIC_BASE + shape.min(3) as usize) * WAVE_STRIDE + LEVEL_OFFSETS[level];
+    let base = wave.min(WAVE_COUNT - 1) * WAVE_STRIDE + LEVEL_OFFSETS[level];
     let x = (phase - phase.floor()) * size as f32;
     let i = (x as usize).min(size - 1);
     let frac = x - i as f32;
@@ -38,16 +39,42 @@ pub fn basic(shape: i32, hz: f32, sample_rate: f32, phase: f32) -> f32 {
     a + (b - a) * frac
 }
 
+/// The steepest a wave's band-limited copy `level` gets, in its own height
+/// per cycle (a sine's is 2 pi): how far a wave used as a phase modulator
+/// can swing what it modulates. Measured from the table the first time it's
+/// asked for.
+pub fn steepest(wave: usize, level: usize) -> f32 {
+    static SLOPES: std::sync::OnceLock<Vec<[f32; LEVEL_SIZES.len()]>> = std::sync::OnceLock::new();
+    let slopes = SLOPES.get_or_init(|| {
+        (0..WAVE_COUNT)
+            .map(|w| {
+                std::array::from_fn(|l| {
+                    let (size, base) = (LEVEL_SIZES[l], w * WAVE_STRIDE + LEVEL_OFFSETS[l]);
+                    (0..size)
+                        .map(|i| (sample((base + (i + 1) % size) as i32) - sample((base + i) as i32)).abs() * size as f32)
+                        .fold(0.0, f32::max)
+                })
+            })
+            .collect()
+    });
+    slopes[wave.min(WAVE_COUNT - 1)][level.min(LEVEL_SIZES.len() - 1)]
+}
+
+/// Basic shape `shape` (0 sine, 1 triangle, 2 saw, 3 square) at `phase`,
+/// band-limited for a cycle playing at `hz`. A negative shape means "not
+/// needed" (the Dual's unselected algorithms): 0.
+#[inline(always)]
+pub fn basic(shape: i32, hz: f32, sample_rate: f32, phase: f32) -> f32 {
+    if shape < 0 {
+        return 0.0;
+    }
+    read(BASIC_BASE + shape.min(3) as usize, level(hz, sample_rate), phase)
+}
+
 /// Library wave `wave` at `phase` (only its fraction counts), from its
 /// full-band copy: for the LFOs, which play waves far below audio rates.
 pub fn wave(wave: usize, phase: f32) -> f32 {
-    let size = LEVEL_SIZES[0];
-    let base = wave.min(WAVE_COUNT - 1) * WAVE_STRIDE + LEVEL_OFFSETS[0];
-    let x = (phase - phase.floor()) * size as f32;
-    let i = (x as usize).min(size - 1);
-    let frac = x - i as f32;
-    let (a, b) = (sample((base + i) as i32), sample((base + (i + 1) % size) as i32));
-    a + (b - a) * frac
+    read(wave, 0, phase)
 }
 
 #[cfg(test)]

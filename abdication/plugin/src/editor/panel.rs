@@ -207,6 +207,12 @@ impl Panel {
 
     fn text(&self, i: usize) -> String {
         let p = self.ptr(i);
+        // A Spire's B on HardFM reads as its ratio.
+        if let Some((k, 1)) = spire_knob(self.layout.controls[i].id) {
+            if self.spire_kind(k) == crate::spire::Kind::HardFm {
+                return crate::spire::ratio_text(unsafe { p.unmodulated_plain_value() });
+            }
+        }
         unsafe { p.normalized_value_to_string(p.unmodulated_normalized_value(), true) }
     }
 
@@ -355,7 +361,8 @@ impl Panel {
             sections.push(("LFO only", 4..4 + only));
         }
         for ((lo, end), name) in wavelib::WAVE_SETS.iter().zip(["A8 · Argon8 images", "M8 · bitmask, 8 slices",
-                                                                 "M16 · bitmask, 16 slices"]) {
+                                                                 "M16 · bitmask, 16 slices",
+                                                                 "ROM · single cycles from Jade, Triton, XV"]) {
             sections.push((name, *lo as usize + only..*end as usize + only));
         }
         let count = sections.last().map_or(0, |s| s.1.end);
@@ -480,18 +487,30 @@ impl Panel {
 
     fn start_naming(&mut self, cx: &mut EventContext, slot: usize, button: Rect) {
         let engine = self.slot_mode(slot);
-        let text = match &self.preset_names[slot] {
+        // Never the name of one already saved: the last loaded or saved (or
+        // the engine's name), counted up past those taken.
+        let base = match &self.preset_names[slot] {
             Some((mode, name)) if *mode == engine => name.clone(),
-            _ => format!("{} {}", ENGINES[engine], presets::list(ENGINES[engine]).len() + 1),
+            _ => ENGINES[engine].to_string(),
         };
+        let text = presets::unique_name(ENGINES[engine], &base);
         let rect = Rect::new(button.right() - 320.0, button.bottom() + 6.0, 320.0, 106.0);
         self.naming = Some(Naming { slot, engine, text, fresh: true, rect });
         self.menu = None;
         cx.focus();
+        keyfocus::take("Abdication");
+    }
+
+    /// Closes the name entry without saving, handing the keyboard back to the host.
+    fn cancel_naming(&mut self) {
+        if self.naming.take().is_some() {
+            keyfocus::give_back();
+        }
     }
 
     fn save_preset(&mut self) {
         let Some(n) = self.naming.take() else { return };
+        keyfocus::give_back();
         let prefix = Self::preset_prefix(n.slot, n.engine);
         let values: Vec<(String, f32)> = self.params.ids()
             .filter_map(|id| id.strip_prefix(&prefix).map(|key| (key.to_string(), self.plain(id))))
@@ -540,7 +559,7 @@ impl Panel {
             if n.save().contains(x, y) {
                 self.save_preset();
             } else if n.cancel().contains(x, y) || !n.rect.contains(x, y) {
-                self.naming = None;
+                self.cancel_naming();
             }
             return;
         }
@@ -620,15 +639,24 @@ impl Panel {
         Marks { pips, assign, moved }
     }
 
-    /// Control `i`'s label: the filter's A and B say what the type makes them.
+    /// Control `i`'s label: the filter's A and B, and a Spire's A, B and Wt
+    /// Mix, say what the type makes them.
     fn label(&self, i: usize) -> &'static str {
         let c = &self.layout.controls[i];
-        let ladder = self.plain("filter.type") > 0.5;
+        let kind = self.plain("filter.type").round() as u8;
         match c.id {
-            "filter.a" => if ladder { "A · Spread" } else { "A · Morph" },
-            "filter.b" => if ladder { "B · Noise FM" } else { "B · BP Mix" },
-            _ => c.label,
+            "filter.a" | "filter.b" => filter_ab(kind)[(c.id == "filter.b") as usize],
+            id => match spire_knob(id) {
+                Some((k, knob)) => self.spire_kind(k).labels()[knob],
+                None => c.label,
+            },
         }
+    }
+
+    /// Slot `k`'s (1 or 2) Spire type.
+    fn spire_kind(&self, k: usize) -> crate::spire::Kind {
+        let i = (self.plain(&format!("spire_{k}.type")).max(0.0).round() as usize).min(2);
+        crate::spire::Kind::ALL[i]
     }
 
     /// One control, dimmed if it does nothing with the current settings
@@ -960,7 +988,7 @@ impl Panel {
                 n.fresh = false;
             }
             Code::Enter | Code::NumpadEnter => self.save_preset(),
-            Code::Escape => self.naming = None,
+            Code::Escape => self.cancel_naming(),
             _ => return false,
         }
         true
@@ -1100,8 +1128,8 @@ fn applies(params: &SynthParams, id: &str) -> bool {
         "transient.depth" | "transient.ratio" => value("transient.type") == crate::translib::FM as f32,
         "unison.detune" | "unison.spread" | "unison.eco" => value("unison.mode") > 0.5,
         "settings.vintage_noise" => value("vintage.amount") > 0.0,
-        // The SVF's own switch, with a ladder chosen.
-        "filter.4_pole" => value("filter.type") == 0.0,
+        // The SVF's and the Peak's own switch (its 24 dB), with a ladder chosen.
+        "filter.4_pole" => matches!(value("filter.type") as u8, 0 | 3),
         // The Harmonic EQ's shape knobs, with no shape.
         "harmonic.shift" | "harmonic.depth" => value("harmonic.shape") > 0.0,
         // A Ray's orbit rate, with no orbit.
@@ -1257,6 +1285,23 @@ impl View for Panel {
         }
         canvas.restore();
     }
+}
+
+/// What the filter's A and B do, by type (voice.lib's svfType, ladderType,
+/// lp101Type, peakType).
+fn filter_ab(kind: u8) -> [&'static str; 2] {
+    match kind {
+        1 | 2 => ["A · Spread", "B · Noise FM"],
+        3 => ["A · Shape", "B · Overdrive"],
+        _ => ["A · Morph", "B · BP Mix"],
+    }
+}
+
+/// A Spire's knob: its slot (1 or 2) and which (0 A, 1 B, 2 Wt Mix).
+fn spire_knob(id: &str) -> Option<(usize, usize)> {
+    let (slot, knob) = id.strip_prefix("spire_")?.split_once('.')?;
+    let knob = ["a", "b", "wt_mix"].iter().position(|k| *k == knob)?;
+    Some((slot.parse().ok()?, knob))
 }
 
 /// Which interrupt row (0..3) a Windows control is on: "windows_1.int_2_x"

@@ -157,6 +157,10 @@ pub struct VoiceSlots {
     pub ortho: [[Targets; ORTHO_FIELDS.len()]; 2],
     /// Each oscillator slot's controls that the plugin's Windows reads (WINDOWS_FIELDS).
     pub windows: [[Targets; WINDOWS_FIELDS.len()]; 2],
+    /// Each oscillator slot's controls that the plugin's Spire reads (SPIRE_FIELDS).
+    pub spire: [[Targets; SPIRE_FIELDS.len()]; 2],
+    /// Each oscillator slot's controls that the plugin's Romple reads (ROMPLE_FIELDS).
+    pub romple: [[Targets; ROMPLE_FIELDS.len()]; 2],
     /// The Harmonic EQ's controls (HARMONIC_FIELDS).
     pub harmonic: [Targets; HARMONIC_FIELDS.len()],
 }
@@ -192,6 +196,25 @@ pub const WINDOWS_FIELDS: [&str; 21] = ["osc_N.mode", "mix.balance", "windows_N.
     "windows_N.int_2_pitch",
     "windows_N.int_3_on", "windows_N.int_3_shape", "windows_N.int_3_x", "windows_N.int_3_phase", "windows_N.int_3_len",
     "windows_N.int_3_pitch"];
+
+/// What the plugin's Spire reads of slot N, in this order
+/// (spire::SpireSettings::from_values): the mode, the fader, the type, the
+/// wave, A, B and Wt Mix.
+pub const SPIRE_FIELDS: [&str; 7] = ["osc_N.mode", "mix.balance", "spire_N.type", "spire_N.wave", "spire_N.a",
+                                      "spire_N.b", "spire_N.wt_mix"];
+
+/// What the plugin's Romple reads of slot N, in this order
+/// (romple::RompleSettings::from_values): the mode, the fader, then each
+/// row's wave, Pitch, Gain, LP Cut, LP Res, HP Cut, HP Res and Pan.
+pub const ROMPLE_FIELDS: [&str; 2 + 4 * 8] = ["osc_N.mode", "mix.balance",
+    "romple_N.wave_1", "romple_N.pitch_1", "romple_N.gain_1", "romple_N.lp_cut_1",
+    "romple_N.lp_res_1", "romple_N.hp_cut_1", "romple_N.hp_res_1", "romple_N.pan_1",
+    "romple_N.wave_2", "romple_N.pitch_2", "romple_N.gain_2", "romple_N.lp_cut_2",
+    "romple_N.lp_res_2", "romple_N.hp_cut_2", "romple_N.hp_res_2", "romple_N.pan_2",
+    "romple_N.wave_3", "romple_N.pitch_3", "romple_N.gain_3", "romple_N.lp_cut_3",
+    "romple_N.lp_res_3", "romple_N.hp_cut_3", "romple_N.hp_res_3", "romple_N.pan_3",
+    "romple_N.wave_4", "romple_N.pitch_4", "romple_N.gain_4", "romple_N.lp_cut_4",
+    "romple_N.lp_res_4", "romple_N.hp_cut_4", "romple_N.hp_res_4", "romple_N.pan_4"];
 
 pub struct SynthParams {
     entries: Vec<Entry>,
@@ -286,6 +309,12 @@ impl SynthParams {
             }),
             windows: std::array::from_fn(|slot| {
                 std::array::from_fn(|f| host(&WINDOWS_FIELDS[f].replace('N', &(slot + 1).to_string())))
+            }),
+            spire: std::array::from_fn(|slot| {
+                std::array::from_fn(|f| host(&SPIRE_FIELDS[f].replace('N', &(slot + 1).to_string())))
+            }),
+            romple: std::array::from_fn(|slot| {
+                std::array::from_fn(|f| host(&ROMPLE_FIELDS[f].replace('N', &(slot + 1).to_string())))
             }),
             harmonic: std::array::from_fn(|f| host(HARMONIC_FIELDS[f])),
         };
@@ -525,6 +554,34 @@ impl Collector {
                 if hz < 10.5 { "Off".into() } else if hz < 1000.0 { format!("{hz:.0} Hz") } else { format!("{:.2} kHz", hz / 1000.0) }
             }));
         }
+        // [style:cutoff]: a frequency, short enough for a small knob ("820 Hz", "2.4 kHz", "12 kHz").
+        if self.meta(param, "style") == Some("cutoff") {
+            p = p.with_value_to_string(Arc::new(|hz| match hz {
+                hz if hz < 1000.0 => format!("{hz:.0} Hz"),
+                hz if hz < 9950.0 => format!("{:.1} kHz", hz / 1000.0),
+                hz => format!("{:.0} kHz", hz / 1000.0),
+            }));
+        }
+        // [style:gain]: a level in dB, off at the bottom of its travel.
+        if self.meta(param, "style") == Some("gain") {
+            p = p.with_value_to_string(Arc::new(move |db| if db <= min + 0.01 { "Off".into() } else { format!("{db:.1} dB") }));
+        }
+        // [style:level]: a 0..1 gain, read in dB ("Off" at 0).
+        if self.meta(param, "style") == Some("level") {
+            p = p.with_value_to_string(Arc::new(|v| if v <= 0.0 { "Off".into() } else { format!("{:.1} dB", 20.0 * v.log10()) }));
+        }
+        // [style:pan]: -1..1 as L100 .. C .. R100.
+        if self.meta(param, "style") == Some("pan") {
+            p = p.with_value_to_string(Arc::new(|v| match (v * 100.0).round() as i32 {
+                0 => "C".into(),
+                n if n < 0 => format!("L{}", -n),
+                n => format!("R{n}"),
+            }));
+        }
+        // [style:percent]: 0..1 as a percentage.
+        if self.meta(param, "style") == Some("percent") {
+            p = p.with_value_to_string(Arc::new(|v| format!("{:.0}%", v * 100.0)));
+        }
         // [style:ratio]: octaves shown as the frequency ratio they make (×0.25..×64).
         if self.meta(param, "style") == Some("ratio") {
             p = p.with_value_to_string(Arc::new(pitch::ratio_name)).with_string_to_value(Arc::new(pitch::parse_ratio));
@@ -642,6 +699,19 @@ fn parse_menu(style: &str) -> Option<Vec<String>> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Noise and Trans give the quiet end most of their travel: what the top half
+    /// of the fader used to cover, the top tenth does now; and they read in dB.
+    #[test]
+    fn level_faders_favour_the_quiet_end() {
+        let params = SynthParams::from_faust();
+        for id in ["mix.noise", "transient.level"] {
+            let p = params.ptr(id).unwrap();
+            let travel = unsafe { p.preview_normalized(0.5) };
+            assert!((travel - 0.9).abs() < 0.01, "{id}: half level at {travel:.3} of the travel");
+            assert_eq!(unsafe { p.normalized_value_to_string(p.preview_normalized(0.5), true) }, "-6.0 dB");
+        }
+    }
 
     #[test]
     fn slugs() {

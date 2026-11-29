@@ -43,6 +43,39 @@ pub fn file_name(name: &str) -> String {
     if cleaned.is_empty() { "Untitled".into() } else { cleaned }
 }
 
+/// A name for a new preset of `engine` that won't replace one: `base`'s last
+/// number counted up ("Windows 1" -> "Windows 2", "Pad 3 warm" -> "Pad 4
+/// warm"), or " 1" added if it has none, until no preset has it.
+pub fn unique_name(engine: &str, base: &str) -> String {
+    let taken: Vec<String> = list(engine).into_iter().map(|(n, _)| n).collect();
+    next_free(base, &taken)
+}
+
+fn next_free(base: &str, taken: &[String]) -> String {
+    // Windows' files ignore case, so names do too.
+    let free = |name: &str| !taken.iter().any(|t| t.eq_ignore_ascii_case(&file_name(name)));
+    let mut name = base.trim().to_string();
+    loop {
+        name = count_up(&name);
+        if free(&name) {
+            return name;
+        }
+    }
+}
+
+/// `name` with its last run of digits one higher, or " 1" added.
+fn count_up(name: &str) -> String {
+    let bytes = name.as_bytes();
+    let Some(end) = bytes.iter().rposition(u8::is_ascii_digit).map(|i| i + 1) else {
+        return if name.is_empty() { "1".into() } else { format!("{name} 1") };
+    };
+    let start = bytes[..end].iter().rposition(|b| !b.is_ascii_digit()).map_or(0, |i| i + 1);
+    match name[start..end].parse::<u64>() {
+        Ok(n) => format!("{}{}{}", &name[..start], n + 1, &name[end..]),
+        Err(_) => format!("{name} 1"),
+    }
+}
+
 /// Save `values` (each control's id without its slot's prefix, and its plain
 /// value) as preset `name` of `engine`, replacing one of that name.
 pub fn save(engine: &str, name: &str, values: &[(String, f32)]) -> std::io::Result<PathBuf> {
@@ -86,5 +119,16 @@ mod tests {
         assert_eq!(names, ["another", "Glass- Choir-"]);
         std::fs::remove_dir_all(&dir).unwrap();
         assert_eq!(file_name("  "), "Untitled");
+    }
+
+    #[test]
+    fn new_names_count_up_past_taken_ones() {
+        let taken = |names: &[&str]| names.iter().map(|n| n.to_string()).collect::<Vec<_>>();
+        assert_eq!(next_free("Windows 1", &taken(&["Windows 1"])), "Windows 2");
+        assert_eq!(next_free("Windows 1", &taken(&["Windows 1", "windows 2", "Windows 3"])), "Windows 4");
+        assert_eq!(next_free("Bright pad", &taken(&["Bright pad"])), "Bright pad 1");
+        assert_eq!(next_free("Pad 3 warm", &taken(&[])), "Pad 4 warm");
+        assert_eq!(next_free("Spire", &taken(&["Spire 1"])), "Spire 2");
+        assert_eq!(next_free("Take 09", &taken(&[])), "Take 10");
     }
 }

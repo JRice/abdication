@@ -4,6 +4,12 @@ Code generated with Faust 2.70.3 (https://faust.grame.fr)
 Compilation options: -lang rust -ct 1 -cn VoiceDsp -es 1 -mcd 16 -mdd 1024 -mdy 33 -single -ftz 0
 ------------------------------------------------------------ */
 
+fn VoiceDsp_faustpower3_f(value: F32) -> F32 {
+	return value * value * value;
+}
+fn VoiceDsp_faustpower4_f(value: F32) -> F32 {
+	return value * value * value * value;
+}
 fn VoiceDsp_faustpower2_f(value: F32) -> F32 {
 	return value * value;
 }
@@ -57,62 +63,67 @@ pub struct VoiceDsp {
 	fHslider8: F32,
 	fRec20: [F32;2],
 	fEntry0: F32,
-	fTempPerm3: F32,
-	fConst8: F32,
+	fCheckbox0: F32,
 	fHslider9: F32,
 	fVec5: [F32;2],
-	fRec35: [F32;2],
-	fRec36: [F32;2],
-	fTempPerm4: F32,
-	fTempPerm5: F32,
+	fRec21: [F32;2],
+	fRec22: [F32;2],
+	fTempPerm3: F32,
+	iTempPerm4: i32,
 	fHslider10: F32,
-	fRec37: [F32;2],
+	fRec28: [F32;2],
 	fEntry1: F32,
 	fHslider11: F32,
 	fVec6: [F32;2],
-	fRec38: [F32;2],
-	fRec39: [F32;2],
+	fRec29: [F32;2],
+	fRec30: [F32;2],
+	fTempPerm5: F32,
 	fTempPerm6: F32,
-	fRec42: [F32;2],
-	fRec41: [F32;2],
+	fConst8: F32,
 	fTempPerm7: F32,
-	fVec7: [F32;2],
-	fRec40: [F32;2],
+	fRec33: [F32;2],
+	fRec32: [F32;2],
 	fTempPerm8: F32,
+	fVec7: [F32;2],
+	fRec31: [F32;2],
+	fTempPerm9: F32,
 	fHslider12: F32,
 	fVec8: [F32;2],
-	fRec43: [F32;2],
-	fRec44: [F32;2],
-	fTempPerm9: F32,
+	fRec34: [F32;2],
+	fRec35: [F32;2],
 	fTempPerm10: F32,
 	fTempPerm11: F32,
 	fTempPerm12: F32,
 	fTempPerm13: F32,
 	fTempPerm14: F32,
 	fTempPerm15: F32,
+	fHslider13: F32,
+	fVec9: [F32;2],
+	fRec36: [F32;2],
+	fRec37: [F32;2],
 	fTempPerm16: F32,
 	fTempPerm17: F32,
 	fTempPerm18: F32,
 	fTempPerm19: F32,
 	fTempPerm20: F32,
+	fRec23: [F32;2],
 	fTempPerm21: F32,
 	fTempPerm22: F32,
+	fRec24: [F32;2],
 	fTempPerm23: F32,
 	fTempPerm24: F32,
 	fTempPerm25: F32,
 	fTempPerm26: F32,
-	fHslider13: F32,
-	fVec9: [F32;2],
-	fRec45: [F32;2],
-	fRec46: [F32;2],
 	fTempPerm27: F32,
 	fTempPerm28: F32,
 	fTempPerm29: F32,
 	fTempPerm30: F32,
 	fTempPerm31: F32,
 	fTempPerm32: F32,
+	fRec38: [F32;2],
 	fTempPerm33: F32,
 	fTempPerm34: F32,
+	fRec39: [F32;2],
 	fTempPerm35: F32,
 	fTempPerm36: F32,
 	fTempPerm37: F32,
@@ -121,136 +132,157 @@ pub struct VoiceDsp {
 	fTempPerm40: F32,
 	fTempPerm41: F32,
 	fTempPerm42: F32,
-	fRec21: [F32;2],
 	fTempPerm43: F32,
 	fTempPerm44: F32,
-	fRec22: [F32;2],
 	fTempPerm45: F32,
 	fTempPerm46: F32,
-	fRec23: [F32;2],
 	fTempPerm47: F32,
 	fTempPerm48: F32,
-	fRec24: [F32;2],
 	fTempPerm49: F32,
 	fTempPerm50: F32,
 	fTempPerm51: F32,
 	fTempPerm52: F32,
-	fRec25: [F32;2],
 	fTempPerm53: F32,
 	fTempPerm54: F32,
 	fTempPerm55: F32,
 	fTempPerm56: F32,
-	fRec26: [F32;2],
 	fTempPerm57: F32,
 	fTempPerm58: F32,
 	fTempPerm59: F32,
 	fTempPerm60: F32,
-	fRec27: [F32;2],
 	fTempPerm61: F32,
 	fTempPerm62: F32,
 	fTempPerm63: F32,
 	fTempPerm64: F32,
-	fRec28: [F32;2],
-	fRec29: [F32;2],
-	fRec30: [F32;2],
-	fRec31: [F32;2],
-	fRec32: [F32;2],
 	fTempPerm65: F32,
 	fTempPerm66: F32,
-	fRec33: [F32;2],
 	fTempPerm67: F32,
 	fTempPerm68: F32,
 	fTempPerm69: F32,
 	fTempPerm70: F32,
 	fTempPerm71: F32,
+	fRec43: [F32;2],
 	fTempPerm72: F32,
 	fTempPerm73: F32,
+	fRec44: [F32;2],
 	fTempPerm74: F32,
 	fTempPerm75: F32,
+	fRec45: [F32;2],
 	fTempPerm76: F32,
 	fTempPerm77: F32,
+	fRec46: [F32;2],
 	fTempPerm78: F32,
 	fTempPerm79: F32,
 	fTempPerm80: F32,
 	fTempPerm81: F32,
+	fRec47: [F32;2],
 	fTempPerm82: F32,
 	fTempPerm83: F32,
 	fTempPerm84: F32,
 	fTempPerm85: F32,
+	fRec48: [F32;2],
 	fTempPerm86: F32,
 	fTempPerm87: F32,
 	fTempPerm88: F32,
 	fTempPerm89: F32,
+	fRec49: [F32;2],
 	fTempPerm90: F32,
-	fRec47: [F32;2],
 	fTempPerm91: F32,
 	fTempPerm92: F32,
-	fRec48: [F32;2],
 	fTempPerm93: F32,
-	fTempPerm94: F32,
-	fRec49: [F32;2],
-	fTempPerm95: F32,
-	fTempPerm96: F32,
 	fRec50: [F32;2],
+	fRec51: [F32;2],
+	fRec52: [F32;2],
+	fRec53: [F32;2],
+	fRec54: [F32;2],
+	fTempPerm94: F32,
+	fTempPerm95: F32,
+	fRec55: [F32;2],
+	fTempPerm96: F32,
 	fTempPerm97: F32,
 	fTempPerm98: F32,
-	fRec51: [F32;2],
 	fTempPerm99: F32,
 	fTempPerm100: F32,
 	fTempPerm101: F32,
-	fRec52: [F32;2],
 	fTempPerm102: F32,
 	fTempPerm103: F32,
 	fTempPerm104: F32,
-	fRec53: [F32;2],
 	fTempPerm105: F32,
 	fTempPerm106: F32,
 	fTempPerm107: F32,
-	fRec54: [F32;2],
-	fRec55: [F32;2],
-	fRec56: [F32;2],
-	fRec57: [F32;2],
 	fTempPerm108: F32,
 	fTempPerm109: F32,
-	fRec58: [F32;2],
-	fRec59: [F32;2],
 	fTempPerm110: F32,
-	fCheckbox0: F32,
 	fTempPerm111: F32,
 	fTempPerm112: F32,
 	fTempPerm113: F32,
 	fTempPerm114: F32,
-	fConst9: F32,
 	fTempPerm115: F32,
-	fConst10: F32,
 	fTempPerm116: F32,
 	fTempPerm117: F32,
 	fTempPerm118: F32,
-	fRec61: [F32;2],
 	fTempPerm119: F32,
+	fRec57: [F32;2],
 	fTempPerm120: F32,
-	fRec62: [F32;2],
-	iTempPerm121: i32,
+	fTempPerm121: F32,
+	fRec58: [F32;2],
 	fTempPerm122: F32,
 	fTempPerm123: F32,
+	fRec59: [F32;2],
 	fTempPerm124: F32,
 	fTempPerm125: F32,
+	fRec60: [F32;2],
 	fTempPerm126: F32,
 	fTempPerm127: F32,
+	fRec61: [F32;2],
 	fTempPerm128: F32,
 	fTempPerm129: F32,
 	fTempPerm130: F32,
+	fRec62: [F32;2],
 	fTempPerm131: F32,
 	fTempPerm132: F32,
-	fRec66: [F32;2],
 	fTempPerm133: F32,
+	fRec63: [F32;2],
 	fTempPerm134: F32,
-	fRec67: [F32;2],
 	fTempPerm135: F32,
 	fTempPerm136: F32,
+	fRec64: [F32;2],
+	fRec65: [F32;2],
+	fRec66: [F32;2],
+	fRec67: [F32;2],
 	fTempPerm137: F32,
 	fTempPerm138: F32,
+	fRec68: [F32;2],
+	fRec69: [F32;2],
 	fTempPerm139: F32,
+	fTempPerm140: F32,
+	fTempPerm141: F32,
+	fConst9: F32,
+	fTempPerm142: F32,
+	fConst10: F32,
+	fTempPerm143: F32,
+	fTempPerm144: F32,
+	fTempPerm145: F32,
+	fRec71: [F32;2],
+	fTempPerm146: F32,
+	fTempPerm147: F32,
+	fRec72: [F32;2],
+	fTempPerm148: F32,
+	fTempPerm149: F32,
+	fTempPerm150: F32,
+	fTempPerm151: F32,
+	fTempPerm152: F32,
+	fTempPerm153: F32,
+	fTempPerm154: F32,
+	fRec76: [F32;2],
+	fTempPerm155: F32,
+	fTempPerm156: F32,
+	fRec77: [F32;2],
+	fTempPerm157: F32,
+	fTempPerm158: F32,
+	fTempPerm159: F32,
+	fTempPerm160: F32,
+	fTempPerm161: F32,
 	fRec10: [F32;2],
 	fRec11: [F32;2],
 	fRec12: [F32;2],
@@ -309,62 +341,67 @@ impl FaustDsp for VoiceDsp {
 			fHslider8: 0.0,
 			fRec20: [0.0;2],
 			fEntry0: 0.0,
-			fTempPerm3: 0.0,
-			fConst8: 0.0,
+			fCheckbox0: 0.0,
 			fHslider9: 0.0,
 			fVec5: [0.0;2],
-			fRec35: [0.0;2],
-			fRec36: [0.0;2],
-			fTempPerm4: 0.0,
-			fTempPerm5: 0.0,
+			fRec21: [0.0;2],
+			fRec22: [0.0;2],
+			fTempPerm3: 0.0,
+			iTempPerm4: 0,
 			fHslider10: 0.0,
-			fRec37: [0.0;2],
+			fRec28: [0.0;2],
 			fEntry1: 0.0,
 			fHslider11: 0.0,
 			fVec6: [0.0;2],
-			fRec38: [0.0;2],
-			fRec39: [0.0;2],
+			fRec29: [0.0;2],
+			fRec30: [0.0;2],
+			fTempPerm5: 0.0,
 			fTempPerm6: 0.0,
-			fRec42: [0.0;2],
-			fRec41: [0.0;2],
+			fConst8: 0.0,
 			fTempPerm7: 0.0,
-			fVec7: [0.0;2],
-			fRec40: [0.0;2],
+			fRec33: [0.0;2],
+			fRec32: [0.0;2],
 			fTempPerm8: 0.0,
+			fVec7: [0.0;2],
+			fRec31: [0.0;2],
+			fTempPerm9: 0.0,
 			fHslider12: 0.0,
 			fVec8: [0.0;2],
-			fRec43: [0.0;2],
-			fRec44: [0.0;2],
-			fTempPerm9: 0.0,
+			fRec34: [0.0;2],
+			fRec35: [0.0;2],
 			fTempPerm10: 0.0,
 			fTempPerm11: 0.0,
 			fTempPerm12: 0.0,
 			fTempPerm13: 0.0,
 			fTempPerm14: 0.0,
 			fTempPerm15: 0.0,
+			fHslider13: 0.0,
+			fVec9: [0.0;2],
+			fRec36: [0.0;2],
+			fRec37: [0.0;2],
 			fTempPerm16: 0.0,
 			fTempPerm17: 0.0,
 			fTempPerm18: 0.0,
 			fTempPerm19: 0.0,
 			fTempPerm20: 0.0,
+			fRec23: [0.0;2],
 			fTempPerm21: 0.0,
 			fTempPerm22: 0.0,
+			fRec24: [0.0;2],
 			fTempPerm23: 0.0,
 			fTempPerm24: 0.0,
 			fTempPerm25: 0.0,
 			fTempPerm26: 0.0,
-			fHslider13: 0.0,
-			fVec9: [0.0;2],
-			fRec45: [0.0;2],
-			fRec46: [0.0;2],
 			fTempPerm27: 0.0,
 			fTempPerm28: 0.0,
 			fTempPerm29: 0.0,
 			fTempPerm30: 0.0,
 			fTempPerm31: 0.0,
 			fTempPerm32: 0.0,
+			fRec38: [0.0;2],
 			fTempPerm33: 0.0,
 			fTempPerm34: 0.0,
+			fRec39: [0.0;2],
 			fTempPerm35: 0.0,
 			fTempPerm36: 0.0,
 			fTempPerm37: 0.0,
@@ -373,136 +410,157 @@ impl FaustDsp for VoiceDsp {
 			fTempPerm40: 0.0,
 			fTempPerm41: 0.0,
 			fTempPerm42: 0.0,
-			fRec21: [0.0;2],
 			fTempPerm43: 0.0,
 			fTempPerm44: 0.0,
-			fRec22: [0.0;2],
 			fTempPerm45: 0.0,
 			fTempPerm46: 0.0,
-			fRec23: [0.0;2],
 			fTempPerm47: 0.0,
 			fTempPerm48: 0.0,
-			fRec24: [0.0;2],
 			fTempPerm49: 0.0,
 			fTempPerm50: 0.0,
 			fTempPerm51: 0.0,
 			fTempPerm52: 0.0,
-			fRec25: [0.0;2],
 			fTempPerm53: 0.0,
 			fTempPerm54: 0.0,
 			fTempPerm55: 0.0,
 			fTempPerm56: 0.0,
-			fRec26: [0.0;2],
 			fTempPerm57: 0.0,
 			fTempPerm58: 0.0,
 			fTempPerm59: 0.0,
 			fTempPerm60: 0.0,
-			fRec27: [0.0;2],
 			fTempPerm61: 0.0,
 			fTempPerm62: 0.0,
 			fTempPerm63: 0.0,
 			fTempPerm64: 0.0,
-			fRec28: [0.0;2],
-			fRec29: [0.0;2],
-			fRec30: [0.0;2],
-			fRec31: [0.0;2],
-			fRec32: [0.0;2],
 			fTempPerm65: 0.0,
 			fTempPerm66: 0.0,
-			fRec33: [0.0;2],
 			fTempPerm67: 0.0,
 			fTempPerm68: 0.0,
 			fTempPerm69: 0.0,
 			fTempPerm70: 0.0,
 			fTempPerm71: 0.0,
+			fRec43: [0.0;2],
 			fTempPerm72: 0.0,
 			fTempPerm73: 0.0,
+			fRec44: [0.0;2],
 			fTempPerm74: 0.0,
 			fTempPerm75: 0.0,
+			fRec45: [0.0;2],
 			fTempPerm76: 0.0,
 			fTempPerm77: 0.0,
+			fRec46: [0.0;2],
 			fTempPerm78: 0.0,
 			fTempPerm79: 0.0,
 			fTempPerm80: 0.0,
 			fTempPerm81: 0.0,
+			fRec47: [0.0;2],
 			fTempPerm82: 0.0,
 			fTempPerm83: 0.0,
 			fTempPerm84: 0.0,
 			fTempPerm85: 0.0,
+			fRec48: [0.0;2],
 			fTempPerm86: 0.0,
 			fTempPerm87: 0.0,
 			fTempPerm88: 0.0,
 			fTempPerm89: 0.0,
+			fRec49: [0.0;2],
 			fTempPerm90: 0.0,
-			fRec47: [0.0;2],
 			fTempPerm91: 0.0,
 			fTempPerm92: 0.0,
-			fRec48: [0.0;2],
 			fTempPerm93: 0.0,
-			fTempPerm94: 0.0,
-			fRec49: [0.0;2],
-			fTempPerm95: 0.0,
-			fTempPerm96: 0.0,
 			fRec50: [0.0;2],
+			fRec51: [0.0;2],
+			fRec52: [0.0;2],
+			fRec53: [0.0;2],
+			fRec54: [0.0;2],
+			fTempPerm94: 0.0,
+			fTempPerm95: 0.0,
+			fRec55: [0.0;2],
+			fTempPerm96: 0.0,
 			fTempPerm97: 0.0,
 			fTempPerm98: 0.0,
-			fRec51: [0.0;2],
 			fTempPerm99: 0.0,
 			fTempPerm100: 0.0,
 			fTempPerm101: 0.0,
-			fRec52: [0.0;2],
 			fTempPerm102: 0.0,
 			fTempPerm103: 0.0,
 			fTempPerm104: 0.0,
-			fRec53: [0.0;2],
 			fTempPerm105: 0.0,
 			fTempPerm106: 0.0,
 			fTempPerm107: 0.0,
-			fRec54: [0.0;2],
-			fRec55: [0.0;2],
-			fRec56: [0.0;2],
-			fRec57: [0.0;2],
 			fTempPerm108: 0.0,
 			fTempPerm109: 0.0,
-			fRec58: [0.0;2],
-			fRec59: [0.0;2],
 			fTempPerm110: 0.0,
-			fCheckbox0: 0.0,
 			fTempPerm111: 0.0,
 			fTempPerm112: 0.0,
 			fTempPerm113: 0.0,
 			fTempPerm114: 0.0,
-			fConst9: 0.0,
 			fTempPerm115: 0.0,
-			fConst10: 0.0,
 			fTempPerm116: 0.0,
 			fTempPerm117: 0.0,
 			fTempPerm118: 0.0,
-			fRec61: [0.0;2],
 			fTempPerm119: 0.0,
+			fRec57: [0.0;2],
 			fTempPerm120: 0.0,
-			fRec62: [0.0;2],
-			iTempPerm121: 0,
+			fTempPerm121: 0.0,
+			fRec58: [0.0;2],
 			fTempPerm122: 0.0,
 			fTempPerm123: 0.0,
+			fRec59: [0.0;2],
 			fTempPerm124: 0.0,
 			fTempPerm125: 0.0,
+			fRec60: [0.0;2],
 			fTempPerm126: 0.0,
 			fTempPerm127: 0.0,
+			fRec61: [0.0;2],
 			fTempPerm128: 0.0,
 			fTempPerm129: 0.0,
 			fTempPerm130: 0.0,
+			fRec62: [0.0;2],
 			fTempPerm131: 0.0,
 			fTempPerm132: 0.0,
-			fRec66: [0.0;2],
 			fTempPerm133: 0.0,
+			fRec63: [0.0;2],
 			fTempPerm134: 0.0,
-			fRec67: [0.0;2],
 			fTempPerm135: 0.0,
 			fTempPerm136: 0.0,
+			fRec64: [0.0;2],
+			fRec65: [0.0;2],
+			fRec66: [0.0;2],
+			fRec67: [0.0;2],
 			fTempPerm137: 0.0,
 			fTempPerm138: 0.0,
+			fRec68: [0.0;2],
+			fRec69: [0.0;2],
 			fTempPerm139: 0.0,
+			fTempPerm140: 0.0,
+			fTempPerm141: 0.0,
+			fConst9: 0.0,
+			fTempPerm142: 0.0,
+			fConst10: 0.0,
+			fTempPerm143: 0.0,
+			fTempPerm144: 0.0,
+			fTempPerm145: 0.0,
+			fRec71: [0.0;2],
+			fTempPerm146: 0.0,
+			fTempPerm147: 0.0,
+			fRec72: [0.0;2],
+			fTempPerm148: 0.0,
+			fTempPerm149: 0.0,
+			fTempPerm150: 0.0,
+			fTempPerm151: 0.0,
+			fTempPerm152: 0.0,
+			fTempPerm153: 0.0,
+			fTempPerm154: 0.0,
+			fRec76: [0.0;2],
+			fTempPerm155: 0.0,
+			fTempPerm156: 0.0,
+			fRec77: [0.0;2],
+			fTempPerm157: 0.0,
+			fTempPerm158: 0.0,
+			fTempPerm159: 0.0,
+			fTempPerm160: 0.0,
+			fTempPerm161: 0.0,
 			fRec10: [0.0;2],
 			fRec11: [0.0;2],
 			fRec12: [0.0;2],
@@ -581,13 +639,13 @@ impl FaustDsp for VoiceDsp {
 		self.fHslider7 = 0.0;
 		self.fHslider8 = 1.0;
 		self.fEntry0 = 0.0;
+		self.fCheckbox0 = 0.0;
 		self.fHslider9 = 0.0;
 		self.fHslider10 = 0.0;
 		self.fEntry1 = 0.0;
-		self.fHslider11 = 0.0;
+		self.fHslider11 = 0.8;
 		self.fHslider12 = 1.2e+03;
-		self.fHslider13 = 0.8;
-		self.fCheckbox0 = 0.0;
+		self.fHslider13 = 0.0;
 		self.fHslider14 = 0.8;
 	}
 	fn instance_clear(&mut self) {
@@ -657,89 +715,101 @@ impl FaustDsp for VoiceDsp {
 		for l20 in 0..2 {
 			self.fRec20[l20 as usize] = 0.0;
 		}
-		self.fTempPerm3 = 0.0;
 		for l21 in 0..2 {
 			self.fVec5[l21 as usize] = 0.0;
 		}
 		for l22 in 0..2 {
-			self.fRec35[l22 as usize] = 0.0;
+			self.fRec21[l22 as usize] = 0.0;
 		}
 		for l23 in 0..2 {
-			self.fRec36[l23 as usize] = 0.0;
+			self.fRec22[l23 as usize] = 0.0;
 		}
-		self.fTempPerm4 = 0.0;
-		self.fTempPerm5 = 0.0;
+		self.fTempPerm3 = 0.0;
+		self.iTempPerm4 = 0;
 		for l24 in 0..2 {
-			self.fRec37[l24 as usize] = 0.0;
+			self.fRec28[l24 as usize] = 0.0;
 		}
 		for l25 in 0..2 {
 			self.fVec6[l25 as usize] = 0.0;
 		}
 		for l26 in 0..2 {
-			self.fRec38[l26 as usize] = 0.0;
+			self.fRec29[l26 as usize] = 0.0;
 		}
 		for l27 in 0..2 {
-			self.fRec39[l27 as usize] = 0.0;
+			self.fRec30[l27 as usize] = 0.0;
 		}
+		self.fTempPerm5 = 0.0;
 		self.fTempPerm6 = 0.0;
+		self.fTempPerm7 = 0.0;
 		for l28 in 0..2 {
-			self.fRec42[l28 as usize] = 0.0;
+			self.fRec33[l28 as usize] = 0.0;
 		}
 		for l29 in 0..2 {
-			self.fRec41[l29 as usize] = 0.0;
+			self.fRec32[l29 as usize] = 0.0;
 		}
-		self.fTempPerm7 = 0.0;
+		self.fTempPerm8 = 0.0;
 		for l30 in 0..2 {
 			self.fVec7[l30 as usize] = 0.0;
 		}
 		for l31 in 0..2 {
-			self.fRec40[l31 as usize] = 0.0;
+			self.fRec31[l31 as usize] = 0.0;
 		}
-		self.fTempPerm8 = 0.0;
+		self.fTempPerm9 = 0.0;
 		for l32 in 0..2 {
 			self.fVec8[l32 as usize] = 0.0;
 		}
 		for l33 in 0..2 {
-			self.fRec43[l33 as usize] = 0.0;
+			self.fRec34[l33 as usize] = 0.0;
 		}
 		for l34 in 0..2 {
-			self.fRec44[l34 as usize] = 0.0;
+			self.fRec35[l34 as usize] = 0.0;
 		}
-		self.fTempPerm9 = 0.0;
 		self.fTempPerm10 = 0.0;
 		self.fTempPerm11 = 0.0;
 		self.fTempPerm12 = 0.0;
 		self.fTempPerm13 = 0.0;
 		self.fTempPerm14 = 0.0;
 		self.fTempPerm15 = 0.0;
+		for l35 in 0..2 {
+			self.fVec9[l35 as usize] = 0.0;
+		}
+		for l36 in 0..2 {
+			self.fRec36[l36 as usize] = 0.0;
+		}
+		for l37 in 0..2 {
+			self.fRec37[l37 as usize] = 0.0;
+		}
 		self.fTempPerm16 = 0.0;
 		self.fTempPerm17 = 0.0;
 		self.fTempPerm18 = 0.0;
 		self.fTempPerm19 = 0.0;
 		self.fTempPerm20 = 0.0;
+		for l38 in 0..2 {
+			self.fRec23[l38 as usize] = 0.0;
+		}
 		self.fTempPerm21 = 0.0;
 		self.fTempPerm22 = 0.0;
+		for l39 in 0..2 {
+			self.fRec24[l39 as usize] = 0.0;
+		}
 		self.fTempPerm23 = 0.0;
 		self.fTempPerm24 = 0.0;
 		self.fTempPerm25 = 0.0;
 		self.fTempPerm26 = 0.0;
-		for l35 in 0..2 {
-			self.fVec9[l35 as usize] = 0.0;
-		}
-		for l36 in 0..2 {
-			self.fRec45[l36 as usize] = 0.0;
-		}
-		for l37 in 0..2 {
-			self.fRec46[l37 as usize] = 0.0;
-		}
 		self.fTempPerm27 = 0.0;
 		self.fTempPerm28 = 0.0;
 		self.fTempPerm29 = 0.0;
 		self.fTempPerm30 = 0.0;
 		self.fTempPerm31 = 0.0;
 		self.fTempPerm32 = 0.0;
+		for l40 in 0..2 {
+			self.fRec38[l40 as usize] = 0.0;
+		}
 		self.fTempPerm33 = 0.0;
 		self.fTempPerm34 = 0.0;
+		for l41 in 0..2 {
+			self.fRec39[l41 as usize] = 0.0;
+		}
 		self.fTempPerm35 = 0.0;
 		self.fTempPerm36 = 0.0;
 		self.fTempPerm37 = 0.0;
@@ -748,151 +818,112 @@ impl FaustDsp for VoiceDsp {
 		self.fTempPerm40 = 0.0;
 		self.fTempPerm41 = 0.0;
 		self.fTempPerm42 = 0.0;
-		for l38 in 0..2 {
-			self.fRec21[l38 as usize] = 0.0;
-		}
 		self.fTempPerm43 = 0.0;
 		self.fTempPerm44 = 0.0;
-		for l39 in 0..2 {
-			self.fRec22[l39 as usize] = 0.0;
-		}
 		self.fTempPerm45 = 0.0;
 		self.fTempPerm46 = 0.0;
-		for l40 in 0..2 {
-			self.fRec23[l40 as usize] = 0.0;
-		}
 		self.fTempPerm47 = 0.0;
 		self.fTempPerm48 = 0.0;
-		for l41 in 0..2 {
-			self.fRec24[l41 as usize] = 0.0;
-		}
 		self.fTempPerm49 = 0.0;
 		self.fTempPerm50 = 0.0;
 		self.fTempPerm51 = 0.0;
 		self.fTempPerm52 = 0.0;
-		for l42 in 0..2 {
-			self.fRec25[l42 as usize] = 0.0;
-		}
 		self.fTempPerm53 = 0.0;
 		self.fTempPerm54 = 0.0;
 		self.fTempPerm55 = 0.0;
 		self.fTempPerm56 = 0.0;
-		for l43 in 0..2 {
-			self.fRec26[l43 as usize] = 0.0;
-		}
 		self.fTempPerm57 = 0.0;
 		self.fTempPerm58 = 0.0;
 		self.fTempPerm59 = 0.0;
 		self.fTempPerm60 = 0.0;
-		for l44 in 0..2 {
-			self.fRec27[l44 as usize] = 0.0;
-		}
 		self.fTempPerm61 = 0.0;
 		self.fTempPerm62 = 0.0;
 		self.fTempPerm63 = 0.0;
 		self.fTempPerm64 = 0.0;
-		for l45 in 0..2 {
-			self.fRec28[l45 as usize] = 0.0;
-		}
-		for l46 in 0..2 {
-			self.fRec29[l46 as usize] = 0.0;
-		}
-		for l47 in 0..2 {
-			self.fRec30[l47 as usize] = 0.0;
-		}
-		for l48 in 0..2 {
-			self.fRec31[l48 as usize] = 0.0;
-		}
-		for l49 in 0..2 {
-			self.fRec32[l49 as usize] = 0.0;
-		}
 		self.fTempPerm65 = 0.0;
 		self.fTempPerm66 = 0.0;
-		for l50 in 0..2 {
-			self.fRec33[l50 as usize] = 0.0;
-		}
 		self.fTempPerm67 = 0.0;
 		self.fTempPerm68 = 0.0;
 		self.fTempPerm69 = 0.0;
 		self.fTempPerm70 = 0.0;
 		self.fTempPerm71 = 0.0;
+		for l42 in 0..2 {
+			self.fRec43[l42 as usize] = 0.0;
+		}
 		self.fTempPerm72 = 0.0;
 		self.fTempPerm73 = 0.0;
+		for l43 in 0..2 {
+			self.fRec44[l43 as usize] = 0.0;
+		}
 		self.fTempPerm74 = 0.0;
 		self.fTempPerm75 = 0.0;
+		for l44 in 0..2 {
+			self.fRec45[l44 as usize] = 0.0;
+		}
 		self.fTempPerm76 = 0.0;
 		self.fTempPerm77 = 0.0;
+		for l45 in 0..2 {
+			self.fRec46[l45 as usize] = 0.0;
+		}
 		self.fTempPerm78 = 0.0;
 		self.fTempPerm79 = 0.0;
 		self.fTempPerm80 = 0.0;
 		self.fTempPerm81 = 0.0;
+		for l46 in 0..2 {
+			self.fRec47[l46 as usize] = 0.0;
+		}
 		self.fTempPerm82 = 0.0;
 		self.fTempPerm83 = 0.0;
 		self.fTempPerm84 = 0.0;
 		self.fTempPerm85 = 0.0;
+		for l47 in 0..2 {
+			self.fRec48[l47 as usize] = 0.0;
+		}
 		self.fTempPerm86 = 0.0;
 		self.fTempPerm87 = 0.0;
 		self.fTempPerm88 = 0.0;
 		self.fTempPerm89 = 0.0;
-		self.fTempPerm90 = 0.0;
-		for l51 in 0..2 {
-			self.fRec47[l51 as usize] = 0.0;
+		for l48 in 0..2 {
+			self.fRec49[l48 as usize] = 0.0;
 		}
+		self.fTempPerm90 = 0.0;
 		self.fTempPerm91 = 0.0;
 		self.fTempPerm92 = 0.0;
-		for l52 in 0..2 {
-			self.fRec48[l52 as usize] = 0.0;
-		}
 		self.fTempPerm93 = 0.0;
-		self.fTempPerm94 = 0.0;
+		for l49 in 0..2 {
+			self.fRec50[l49 as usize] = 0.0;
+		}
+		for l50 in 0..2 {
+			self.fRec51[l50 as usize] = 0.0;
+		}
+		for l51 in 0..2 {
+			self.fRec52[l51 as usize] = 0.0;
+		}
+		for l52 in 0..2 {
+			self.fRec53[l52 as usize] = 0.0;
+		}
 		for l53 in 0..2 {
-			self.fRec49[l53 as usize] = 0.0;
+			self.fRec54[l53 as usize] = 0.0;
 		}
+		self.fTempPerm94 = 0.0;
 		self.fTempPerm95 = 0.0;
-		self.fTempPerm96 = 0.0;
 		for l54 in 0..2 {
-			self.fRec50[l54 as usize] = 0.0;
+			self.fRec55[l54 as usize] = 0.0;
 		}
+		self.fTempPerm96 = 0.0;
 		self.fTempPerm97 = 0.0;
 		self.fTempPerm98 = 0.0;
-		for l55 in 0..2 {
-			self.fRec51[l55 as usize] = 0.0;
-		}
 		self.fTempPerm99 = 0.0;
 		self.fTempPerm100 = 0.0;
 		self.fTempPerm101 = 0.0;
-		for l56 in 0..2 {
-			self.fRec52[l56 as usize] = 0.0;
-		}
 		self.fTempPerm102 = 0.0;
 		self.fTempPerm103 = 0.0;
 		self.fTempPerm104 = 0.0;
-		for l57 in 0..2 {
-			self.fRec53[l57 as usize] = 0.0;
-		}
 		self.fTempPerm105 = 0.0;
 		self.fTempPerm106 = 0.0;
 		self.fTempPerm107 = 0.0;
-		for l58 in 0..2 {
-			self.fRec54[l58 as usize] = 0.0;
-		}
-		for l59 in 0..2 {
-			self.fRec55[l59 as usize] = 0.0;
-		}
-		for l60 in 0..2 {
-			self.fRec56[l60 as usize] = 0.0;
-		}
-		for l61 in 0..2 {
-			self.fRec57[l61 as usize] = 0.0;
-		}
 		self.fTempPerm108 = 0.0;
 		self.fTempPerm109 = 0.0;
-		for l62 in 0..2 {
-			self.fRec58[l62 as usize] = 0.0;
-		}
-		for l63 in 0..2 {
-			self.fRec59[l63 as usize] = 0.0;
-		}
 		self.fTempPerm110 = 0.0;
 		self.fTempPerm111 = 0.0;
 		self.fTempPerm112 = 0.0;
@@ -902,50 +933,111 @@ impl FaustDsp for VoiceDsp {
 		self.fTempPerm116 = 0.0;
 		self.fTempPerm117 = 0.0;
 		self.fTempPerm118 = 0.0;
-		for l64 in 0..2 {
-			self.fRec61[l64 as usize] = 0.0;
-		}
 		self.fTempPerm119 = 0.0;
-		self.fTempPerm120 = 0.0;
-		for l65 in 0..2 {
-			self.fRec62[l65 as usize] = 0.0;
+		for l55 in 0..2 {
+			self.fRec57[l55 as usize] = 0.0;
 		}
-		self.iTempPerm121 = 0;
+		self.fTempPerm120 = 0.0;
+		self.fTempPerm121 = 0.0;
+		for l56 in 0..2 {
+			self.fRec58[l56 as usize] = 0.0;
+		}
 		self.fTempPerm122 = 0.0;
 		self.fTempPerm123 = 0.0;
+		for l57 in 0..2 {
+			self.fRec59[l57 as usize] = 0.0;
+		}
 		self.fTempPerm124 = 0.0;
 		self.fTempPerm125 = 0.0;
+		for l58 in 0..2 {
+			self.fRec60[l58 as usize] = 0.0;
+		}
 		self.fTempPerm126 = 0.0;
 		self.fTempPerm127 = 0.0;
+		for l59 in 0..2 {
+			self.fRec61[l59 as usize] = 0.0;
+		}
 		self.fTempPerm128 = 0.0;
 		self.fTempPerm129 = 0.0;
 		self.fTempPerm130 = 0.0;
+		for l60 in 0..2 {
+			self.fRec62[l60 as usize] = 0.0;
+		}
 		self.fTempPerm131 = 0.0;
 		self.fTempPerm132 = 0.0;
-		for l66 in 0..2 {
-			self.fRec66[l66 as usize] = 0.0;
-		}
 		self.fTempPerm133 = 0.0;
-		self.fTempPerm134 = 0.0;
-		for l67 in 0..2 {
-			self.fRec67[l67 as usize] = 0.0;
+		for l61 in 0..2 {
+			self.fRec63[l61 as usize] = 0.0;
 		}
+		self.fTempPerm134 = 0.0;
 		self.fTempPerm135 = 0.0;
 		self.fTempPerm136 = 0.0;
+		for l62 in 0..2 {
+			self.fRec64[l62 as usize] = 0.0;
+		}
+		for l63 in 0..2 {
+			self.fRec65[l63 as usize] = 0.0;
+		}
+		for l64 in 0..2 {
+			self.fRec66[l64 as usize] = 0.0;
+		}
+		for l65 in 0..2 {
+			self.fRec67[l65 as usize] = 0.0;
+		}
 		self.fTempPerm137 = 0.0;
 		self.fTempPerm138 = 0.0;
+		for l66 in 0..2 {
+			self.fRec68[l66 as usize] = 0.0;
+		}
+		for l67 in 0..2 {
+			self.fRec69[l67 as usize] = 0.0;
+		}
 		self.fTempPerm139 = 0.0;
+		self.fTempPerm140 = 0.0;
+		self.fTempPerm141 = 0.0;
+		self.fTempPerm142 = 0.0;
+		self.fTempPerm143 = 0.0;
+		self.fTempPerm144 = 0.0;
+		self.fTempPerm145 = 0.0;
 		for l68 in 0..2 {
-			self.fRec10[l68 as usize] = 0.0;
+			self.fRec71[l68 as usize] = 0.0;
 		}
+		self.fTempPerm146 = 0.0;
+		self.fTempPerm147 = 0.0;
 		for l69 in 0..2 {
-			self.fRec11[l69 as usize] = 0.0;
+			self.fRec72[l69 as usize] = 0.0;
 		}
+		self.fTempPerm148 = 0.0;
+		self.fTempPerm149 = 0.0;
+		self.fTempPerm150 = 0.0;
+		self.fTempPerm151 = 0.0;
+		self.fTempPerm152 = 0.0;
+		self.fTempPerm153 = 0.0;
+		self.fTempPerm154 = 0.0;
 		for l70 in 0..2 {
-			self.fRec12[l70 as usize] = 0.0;
+			self.fRec76[l70 as usize] = 0.0;
 		}
+		self.fTempPerm155 = 0.0;
+		self.fTempPerm156 = 0.0;
 		for l71 in 0..2 {
-			self.fRec13[l71 as usize] = 0.0;
+			self.fRec77[l71 as usize] = 0.0;
+		}
+		self.fTempPerm157 = 0.0;
+		self.fTempPerm158 = 0.0;
+		self.fTempPerm159 = 0.0;
+		self.fTempPerm160 = 0.0;
+		self.fTempPerm161 = 0.0;
+		for l72 in 0..2 {
+			self.fRec10[l72 as usize] = 0.0;
+		}
+		for l73 in 0..2 {
+			self.fRec11[l73 as usize] = 0.0;
+		}
+		for l74 in 0..2 {
+			self.fRec12[l74 as usize] = 0.0;
+		}
+		for l75 in 0..2 {
+			self.fRec13[l75 as usize] = 0.0;
 		}
 	}
 	fn instance_constants(&mut self, sample_rate: i32) {
@@ -999,8 +1091,8 @@ impl FaustDsp for VoiceDsp {
 		ui_interface.declare(None, "8", "");
 		ui_interface.open_horizontal_box("Filter");
 		ui_interface.declare(Some(ParamIndex(4)), "0", "");
-		ui_interface.declare(Some(ParamIndex(4)), "style", "menu{'SVF':0;'Ladder':1;'101':2}");
-		ui_interface.add_num_entry("Type", ParamIndex(4), 0.0, 0.0, 2.0, 1.0);
+		ui_interface.declare(Some(ParamIndex(4)), "style", "menu{'SVF':0;'Ladder':1;'101':2;'Peak':3}");
+		ui_interface.add_num_entry("Type", ParamIndex(4), 0.0, 0.0, 3.0, 1.0);
 		ui_interface.declare(Some(ParamIndex(5)), "1", "");
 		ui_interface.declare(Some(ParamIndex(5)), "scale", "log");
 		ui_interface.declare(Some(ParamIndex(5)), "unit", "Hz");
@@ -1061,9 +1153,9 @@ impl FaustDsp for VoiceDsp {
 			0 => Some(self.fHslider0),
 			21 => Some(self.fHslider1),
 			18 => Some(self.fHslider10),
-			8 => Some(self.fHslider11),
+			6 => Some(self.fHslider11),
 			5 => Some(self.fHslider12),
-			6 => Some(self.fHslider13),
+			8 => Some(self.fHslider13),
 			19 => Some(self.fHslider14),
 			22 => Some(self.fHslider2),
 			2 => Some(self.fHslider3),
@@ -1090,9 +1182,9 @@ impl FaustDsp for VoiceDsp {
 			0 => { self.fHslider0 = value }
 			21 => { self.fHslider1 = value }
 			18 => { self.fHslider10 = value }
-			8 => { self.fHslider11 = value }
+			6 => { self.fHslider11 = value }
 			5 => { self.fHslider12 = value }
-			6 => { self.fHslider13 = value }
+			8 => { self.fHslider13 = value }
 			19 => { self.fHslider14 = value }
 			22 => { self.fHslider2 = value }
 			2 => { self.fHslider3 = value }
@@ -1170,57 +1262,63 @@ impl FaustDsp for VoiceDsp {
 		let mut fSlow32: F32 = self.fHslider7;
 		let mut fSlow33: F32 = self.fHslider8;
 		let mut fSlow34: F32 = self.fEntry0;
-		let mut iSlow35: i32 = (fSlow34 == 2.0) as i32;
+		let mut iSlow35: i32 = (fSlow34 == 3.0) as i32;
 		let mut fSlow36: F32 = (iSlow35) as F32;
 		let mut iSlow37: i32 = (fSlow36 != 0.0) as i32;
-		let mut fTemp32: F32 = self.fTempPerm3;
-		let mut fSlow38: F32 = self.fHslider9;
-		let mut iSlow39: i32 = (fSlow34 == 0.0) as i32;
-		let mut fSlow40: F32 = (iSlow39) as F32;
-		let mut iSlow41: i32 = (fSlow40 != 0.0) as i32;
-		let mut iSlow42: i32 = (fSlow34 == 1.0) as i32;
-		let mut fSlow43: F32 = (iSlow42) as F32;
-		let mut iSlow44: i32 = (fSlow43 != 0.0) as i32;
-		let mut fTemp34: F32 = self.fTempPerm4;
-		let mut fTemp35: F32 = self.fTempPerm5;
-		let mut fSlow45: F32 = self.fHslider10;
-		let mut fSlow46: F32 = self.fEntry1;
-		let mut fSlow47: F32 = 0.5 * ((fSlow46 == 4.0) as i32) as u32 as F32;
-		let mut fSlow48: F32 = self.fHslider11;
-		let mut fSlow49: F32 = 0.5 * ((fSlow46 == 2.0) as i32) as u32 as F32;
-		let mut fSlow50: F32 = 43758.547 * F32::sin(fSlow8 + 391.165);
-		let mut fSlow51: F32 = 0.1 * F32::max(-1.0, F32::min(1.0, 1.7149858 * (0.3 * fSlow14 + 0.5 * (2.0 * (fSlow50 - F32::floor(fSlow50)) + -1.0)))) + 0.2;
-		let mut fSlow52: F32 = 1.0 / F32::tan(self.fConst7 * F32::max(1.0, fSlow51));
-		let mut fSlow53: F32 = 1.0 - fSlow52;
-		let mut fSlow54: F32 = self.fConst6 * F32::max(fSlow51, 0.0);
+		let mut fSlow38: F32 = self.fCheckbox0;
+		let mut iSlow39: i32 = (fSlow38) as i32;
+		let mut fSlow40: F32 = self.fHslider9;
+		let mut iSlow41: i32 = (fSlow34 == 0.0) as i32;
+		let mut fSlow42: F32 = (iSlow41) as F32;
+		let mut iSlow43: i32 = (fSlow42 != 0.0) as i32;
+		let mut iSlow44: i32 = (fSlow34 == 2.0) as i32;
+		let mut fSlow45: F32 = (iSlow44) as F32;
+		let mut iSlow46: i32 = (fSlow45 != 0.0) as i32;
+		let mut iSlow47: i32 = (fSlow34 == 1.0) as i32;
+		let mut fSlow48: F32 = (iSlow47) as F32;
+		let mut iSlow49: i32 = (fSlow48 != 0.0) as i32;
+		let mut fTemp33: F32 = self.fTempPerm3;
+		let mut iTemp34: i32 = self.iTempPerm4;
+		let mut fSlow50: F32 = self.fHslider10;
+		let mut fSlow51: F32 = self.fEntry1;
+		let mut fSlow52: F32 = 0.5 * ((fSlow51 == 3.0) as i32) as u32 as F32;
+		let mut fSlow53: F32 = self.fHslider11;
+		let mut fTemp37: F32 = self.fTempPerm5;
 		let mut fTemp38: F32 = self.fTempPerm6;
+		let mut fSlow54: F32 = 0.5 * ((fSlow51 == 2.0) as i32) as u32 as F32;
+		let mut fSlow55: F32 = 43758.547 * F32::sin(fSlow8 + 391.165);
+		let mut fSlow56: F32 = 0.1 * F32::max(-1.0, F32::min(1.0, 1.7149858 * (0.3 * fSlow14 + 0.5 * (2.0 * (fSlow55 - F32::floor(fSlow55)) + -1.0)))) + 0.2;
+		let mut fSlow57: F32 = 1.0 / F32::tan(self.fConst7 * F32::max(1.0, fSlow56));
+		let mut fSlow58: F32 = 1.0 - fSlow57;
+		let mut fSlow59: F32 = self.fConst6 * F32::max(fSlow56, 0.0);
 		let mut fTemp39: F32 = self.fTempPerm7;
-		let mut fSlow55: F32 = 1.0 / (fSlow52 + 1.0);
-		let mut fSlow56: F32 = 43758.547 * F32::sin(fSlow8 + 312.932);
-		let mut fSlow57: F32 = 0.25 * F32::max(-1.0, F32::min(1.0, 1.1396058 * (0.6 * fSlow10 + 0.5 * (2.0 * (fSlow56 - F32::floor(fSlow56)) + -1.0) - 0.4 * fSlow14)));
 		let mut fTemp40: F32 = self.fTempPerm8;
-		let mut fSlow58: F32 = self.fHslider12;
-		let mut fTemp43: F32 = self.fTempPerm9;
+		let mut fSlow60: F32 = 1.0 / (fSlow57 + 1.0);
+		let mut fSlow61: F32 = 43758.547 * F32::sin(fSlow8 + 312.932);
+		let mut fSlow62: F32 = 0.25 * F32::max(-1.0, F32::min(1.0, 1.1396058 * (0.6 * fSlow10 + 0.5 * (2.0 * (fSlow61 - F32::floor(fSlow61)) + -1.0) - 0.4 * fSlow14)));
+		let mut fTemp41: F32 = self.fTempPerm9;
+		let mut fSlow63: F32 = self.fHslider12;
 		let mut fTemp44: F32 = self.fTempPerm10;
 		let mut fTemp45: F32 = self.fTempPerm11;
 		let mut fTemp46: F32 = self.fTempPerm12;
 		let mut fTemp47: F32 = self.fTempPerm13;
 		let mut fTemp48: F32 = self.fTempPerm14;
 		let mut fTemp49: F32 = self.fTempPerm15;
-		let mut fTemp50: F32 = self.fTempPerm16;
-		let mut fTemp51: F32 = self.fTempPerm17;
-		let mut fTemp52: F32 = self.fTempPerm18;
-		let mut fTemp53: F32 = self.fTempPerm19;
-		let mut fTemp54: F32 = self.fTempPerm20;
-		let mut fTemp55: F32 = self.fTempPerm21;
-		let mut fTemp56: F32 = self.fTempPerm22;
-		let mut fTemp57: F32 = self.fTempPerm23;
-		let mut fTemp58: F32 = self.fTempPerm24;
-		let mut fTemp59: F32 = self.fTempPerm25;
-		let mut fTemp60: F32 = self.fTempPerm26;
-		let mut fSlow59: F32 = 0.5 * ((fSlow46 == 3.0) as i32) as u32 as F32;
-		let mut fSlow60: F32 = self.fHslider13;
+		let mut fSlow64: F32 = 0.5 * ((fSlow51 == 4.0) as i32) as u32 as F32;
+		let mut fSlow65: F32 = self.fHslider13;
+		let mut fTemp52: F32 = self.fTempPerm16;
+		let mut fTemp53: F32 = self.fTempPerm17;
+		let mut fTemp54: F32 = self.fTempPerm18;
+		let mut fTemp55: F32 = self.fTempPerm19;
+		let mut fTemp56: F32 = self.fTempPerm20;
+		let mut fTemp57: F32 = self.fTempPerm21;
+		let mut fTemp58: F32 = self.fTempPerm22;
+		let mut fTemp59: F32 = self.fTempPerm23;
+		let mut fTemp60: F32 = self.fTempPerm24;
+		let mut fTemp61: F32 = self.fTempPerm25;
+		let mut fTemp62: F32 = self.fTempPerm26;
 		let mut fTemp63: F32 = self.fTempPerm27;
+		let mut iSlow66: i32 = (fSlow38 != 0.0) as i32;
 		let mut fTemp64: F32 = self.fTempPerm28;
 		let mut fTemp65: F32 = self.fTempPerm29;
 		let mut fTemp66: F32 = self.fTempPerm30;
@@ -1229,7 +1327,9 @@ impl FaustDsp for VoiceDsp {
 		let mut fTemp69: F32 = self.fTempPerm33;
 		let mut fTemp70: F32 = self.fTempPerm34;
 		let mut fTemp71: F32 = self.fTempPerm35;
+		let mut fSlow67: F32 = (iSlow66) as F32;
 		let mut fTemp72: F32 = self.fTempPerm36;
+		let mut fSlow68: F32 = ((iSlow35 != 0) as i32) as u32 as F32;
 		let mut fTemp73: F32 = self.fTempPerm37;
 		let mut fTemp74: F32 = self.fTempPerm38;
 		let mut fTemp75: F32 = self.fTempPerm39;
@@ -1260,9 +1360,7 @@ impl FaustDsp for VoiceDsp {
 		let mut fTemp100: F32 = self.fTempPerm64;
 		let mut fTemp101: F32 = self.fTempPerm65;
 		let mut fTemp102: F32 = self.fTempPerm66;
-		let mut fSlow61: F32 = 2.0 * fSlow36;
 		let mut fTemp103: F32 = self.fTempPerm67;
-		let mut fSlow62: F32 = ((iSlow35 != 0) as i32) as u32 as F32;
 		let mut fTemp104: F32 = self.fTempPerm68;
 		let mut fTemp105: F32 = self.fTempPerm69;
 		let mut fTemp106: F32 = self.fTempPerm70;
@@ -1291,7 +1389,9 @@ impl FaustDsp for VoiceDsp {
 		let mut fTemp129: F32 = self.fTempPerm93;
 		let mut fTemp130: F32 = self.fTempPerm94;
 		let mut fTemp131: F32 = self.fTempPerm95;
+		let mut fSlow69: F32 = 2.0 * fSlow45;
 		let mut fTemp132: F32 = self.fTempPerm96;
+		let mut fSlow70: F32 = ((iSlow44 != 0) as i32) as u32 as F32;
 		let mut fTemp133: F32 = self.fTempPerm97;
 		let mut fTemp134: F32 = self.fTempPerm98;
 		let mut fTemp135: F32 = self.fTempPerm99;
@@ -1305,11 +1405,7 @@ impl FaustDsp for VoiceDsp {
 		let mut fTemp143: F32 = self.fTempPerm107;
 		let mut fTemp144: F32 = self.fTempPerm108;
 		let mut fTemp145: F32 = self.fTempPerm109;
-		let mut fSlow63: F32 = 2.0 * fSlow43;
 		let mut fTemp146: F32 = self.fTempPerm110;
-		let mut fSlow64: F32 = ((iSlow42 != 0) as i32) as u32 as F32;
-		let mut fSlow65: F32 = self.fCheckbox0;
-		let mut iSlow66: i32 = (fSlow65) as i32;
 		let mut fTemp147: F32 = self.fTempPerm111;
 		let mut fTemp148: F32 = self.fTempPerm112;
 		let mut fTemp149: F32 = self.fTempPerm113;
@@ -1320,7 +1416,7 @@ impl FaustDsp for VoiceDsp {
 		let mut fTemp154: F32 = self.fTempPerm118;
 		let mut fTemp155: F32 = self.fTempPerm119;
 		let mut fTemp156: F32 = self.fTempPerm120;
-		let mut iTemp157: i32 = self.iTempPerm121;
+		let mut fTemp157: F32 = self.fTempPerm121;
 		let mut fTemp158: F32 = self.fTempPerm122;
 		let mut fTemp159: F32 = self.fTempPerm123;
 		let mut fTemp160: F32 = self.fTempPerm124;
@@ -1328,7 +1424,6 @@ impl FaustDsp for VoiceDsp {
 		let mut fTemp162: F32 = self.fTempPerm126;
 		let mut fTemp163: F32 = self.fTempPerm127;
 		let mut fTemp164: F32 = self.fTempPerm128;
-		let mut iSlow67: i32 = (fSlow65 != 0.0) as i32;
 		let mut fTemp165: F32 = self.fTempPerm129;
 		let mut fTemp166: F32 = self.fTempPerm130;
 		let mut fTemp167: F32 = self.fTempPerm131;
@@ -1337,22 +1432,51 @@ impl FaustDsp for VoiceDsp {
 		let mut fTemp170: F32 = self.fTempPerm134;
 		let mut fTemp171: F32 = self.fTempPerm135;
 		let mut fTemp172: F32 = self.fTempPerm136;
-		let mut fSlow68: F32 = (iSlow67) as F32;
 		let mut fTemp173: F32 = self.fTempPerm137;
-		let mut fSlow69: F32 = ((iSlow39 != 0) as i32) as u32 as F32;
-		let mut fTemp176: F32 = self.fTempPerm138;
-		let mut fTemp177: F32 = self.fTempPerm139;
-		let mut fSlow70: F32 = 0.9 * self.fHslider14;
+		let mut fTemp174: F32 = self.fTempPerm138;
+		let mut fSlow71: F32 = 2.0 * fSlow48;
+		let mut fTemp175: F32 = self.fTempPerm139;
+		let mut fSlow72: F32 = ((iSlow47 != 0) as i32) as u32 as F32;
+		let mut fTemp176: F32 = self.fTempPerm140;
+		let mut fTemp177: F32 = self.fTempPerm141;
+		let mut fTemp178: F32 = self.fTempPerm142;
+		let mut fTemp179: F32 = self.fTempPerm143;
+		let mut fTemp180: F32 = self.fTempPerm144;
+		let mut fTemp181: F32 = self.fTempPerm145;
+		let mut fTemp182: F32 = self.fTempPerm146;
+		let mut fTemp183: F32 = self.fTempPerm147;
+		let mut fTemp184: F32 = self.fTempPerm148;
+		let mut fTemp185: F32 = self.fTempPerm149;
+		let mut fTemp186: F32 = self.fTempPerm150;
+		let mut fTemp187: F32 = self.fTempPerm151;
+		let mut fTemp188: F32 = self.fTempPerm152;
+		let mut fTemp189: F32 = self.fTempPerm153;
+		let mut fTemp190: F32 = self.fTempPerm154;
+		let mut fTemp191: F32 = self.fTempPerm155;
+		let mut fTemp192: F32 = self.fTempPerm156;
+		let mut fTemp193: F32 = self.fTempPerm157;
+		let mut fTemp194: F32 = self.fTempPerm158;
+		let mut fTemp195: F32 = self.fTempPerm159;
+		let mut fSlow73: F32 = ((iSlow41 != 0) as i32) as u32 as F32;
+		let mut fTemp198: F32 = self.fTempPerm160;
+		let mut fTemp199: F32 = self.fTempPerm161;
+		let mut fSlow74: F32 = 0.9 * self.fHslider14;
 		let zipped_iterators = inputs0.zip(inputs1).zip(inputs2).zip(inputs3).zip(outputs0).zip(outputs1).zip(outputs2).zip(outputs3).zip(outputs4).zip(outputs5).zip(outputs6);
 		for ((((((((((input0, input1), input2), input3), output0), output1), output2), output3), output4), output5), output6) in zipped_iterators {
-			let mut fRec34: F32 = 0.0;
-			let mut fRec60: F32 = 0.0;
-			let mut fRec63: F32 = 0.0;
-			let mut fRec64: F32 = 0.0;
-			let mut fRec65: F32 = 0.0;
-			let mut fRec68: F32 = 0.0;
-			let mut fRec69: F32 = 0.0;
+			let mut fRec25: F32 = 0.0;
+			let mut fRec26: F32 = 0.0;
+			let mut fRec27: F32 = 0.0;
+			let mut fRec40: F32 = 0.0;
+			let mut fRec41: F32 = 0.0;
+			let mut fRec42: F32 = 0.0;
+			let mut fRec56: F32 = 0.0;
 			let mut fRec70: F32 = 0.0;
+			let mut fRec73: F32 = 0.0;
+			let mut fRec74: F32 = 0.0;
+			let mut fRec75: F32 = 0.0;
+			let mut fRec78: F32 = 0.0;
+			let mut fRec79: F32 = 0.0;
+			let mut fRec80: F32 = 0.0;
 			self.fVec0[0] = fSlow0;
 			self.iVec1[0] = 1;
 			let mut iTemp0: i32 = (fSlow0 > self.fVec0[1]) as i32;
@@ -1410,501 +1534,581 @@ impl FaustDsp for VoiceDsp {
 					let mut fTemp30: F32 = (self.iRec19[0]) as F32;
 					self.fRec20[0] = fSlow33 * fTemp8 + self.fConst4 * fTemp7 * self.fRec20[1];
 					let mut iTemp31: i32 = (self.fRec20[0] > 0.0) as i32;
-					if iSlow37 != 0 {
-						fTemp32 = 1.0 - self.fRec29[1];
+					self.fVec5[0] = fSlow40;
+					let mut fTemp32: F32 = if ((fSlow40 != self.fVec5[1]) as i32) | iTemp0 != 0 {fSlow2} else {self.fRec21[1] + -1.0};
+					self.fRec21[0] = fTemp32;
+					self.fRec22[0] = if iTemp0 != 0 {fSlow40} else {if (fTemp32 > 0.0) as i32 != 0 {self.fRec22[1] + (fSlow40 - self.fRec22[1]) / F32::max(1.0, fTemp32)} else {fSlow40}};
+					if iSlow49 | (iSlow46 | (iSlow37 | iSlow43)) != 0 {
+						fTemp33 = F32::max(0.0, F32::min(1.0, self.fRec22[0]));
 					}
-						self.fVec5[0] = fSlow38;
-						let mut fTemp33: F32 = if ((fSlow38 != self.fVec5[1]) as i32) | iTemp0 != 0 {fSlow2} else {self.fRec35[1] + -1.0};
-						self.fRec35[0] = fTemp33;
-						self.fRec36[0] = if iTemp0 != 0 {fSlow38} else {if (fTemp33 > 0.0) as i32 != 0 {self.fRec36[1] + (fSlow38 - self.fRec36[1]) / F32::max(1.0, fTemp33)} else {fSlow38}};
-						if iSlow44 | (iSlow37 | iSlow41) != 0 {
-							fTemp34 = F32::max(0.0, F32::min(1.0, self.fRec36[0]));
+						if iSlow37 | iSlow43 != 0 {
+							iTemp34 = (fTemp33 > 0.5) as i32;
 						}
-							if iSlow44 | iSlow37 != 0 {
-								fTemp35 = 0.3465736 * fTemp34;
+							self.fRec28[0] = fSlow50 * fTemp8 + self.fConst4 * fTemp7 * self.fRec28[1];
+							self.fVec6[0] = fSlow53;
+							let mut fTemp35: F32 = if ((fSlow53 != self.fVec6[1]) as i32) | iTemp0 != 0 {fSlow2} else {self.fRec29[1] + -1.0};
+							self.fRec29[0] = fTemp35;
+							self.fRec30[0] = if iTemp0 != 0 {fSlow53} else {if (fTemp35 > 0.0) as i32 != 0 {self.fRec30[1] + (fSlow53 - self.fRec30[1]) / F32::max(1.0, fTemp35)} else {fSlow53}};
+							let mut fTemp36: F32 = F32::max(0.5, F32::min(8.0, self.fRec30[0] * (fSlow52 * self.fRec28[0] + 1.0)));
+							if iSlow49 | (iSlow46 | iSlow37) != 0 {
+								fTemp37 = fTemp36 + -0.5;
 							}
-								self.fRec37[0] = fSlow45 * fTemp8 + self.fConst4 * fTemp7 * self.fRec37[1];
-								self.fVec6[0] = fSlow48;
-								let mut fTemp36: F32 = if ((fSlow48 != self.fVec6[1]) as i32) | iTemp0 != 0 {fSlow2} else {self.fRec38[1] + -1.0};
-								self.fRec38[0] = fTemp36;
-								self.fRec39[0] = if iTemp0 != 0 {fSlow48} else {if (fTemp36 > 0.0) as i32 != 0 {self.fRec39[1] + (fSlow48 - self.fRec39[1]) / F32::max(1.0, fTemp36)} else {fSlow48}};
-								let mut fTemp37: F32 = F32::max(0.0, F32::min(1.0, self.fRec39[0] + fSlow47 * self.fRec37[0]));
-								if iTemp4 != 0 {
-									fTemp38 = if iTemp5 != 0 {0.0} else {fSlow54 + self.fRec42[1]};
-									self.fRec42[0] = fTemp38 - F32::floor(fTemp38);
-									self.fRec41[0] = if (self.fRec42[0] < self.fRec42[1]) as i32 != 0 {4.656613e-10 * fTemp30} else {self.fRec41[1]};
-									fTemp39 = F32::floor(32768.0 * self.fRec41[0] + 0.5);
-									self.fVec7[0] = fTemp39;
-									self.fRec40[0] = fSlow55 * (3.0517578e-05 * (fTemp39 + self.fVec7[1]) - fSlow53 * self.fRec40[1]);
-									fTemp40 = self.fRec1[0] * fTemp3 * (fSlow57 + 0.1 * self.fRec40[0]);
+								if iSlow37 != 0 {
+									fTemp38 = 1.72 * (1.0 - 0.008695652 * F32::max(0.0, F32::min(1.4e+02, 23.09091 * fTemp37)));
 								}
-									self.fVec8[0] = fSlow58;
-									let mut fTemp41: F32 = if ((fSlow58 != self.fVec8[1]) as i32) | iTemp0 != 0 {fSlow2} else {self.fRec43[1] + -1.0};
-									self.fRec43[0] = fTemp41;
-									self.fRec44[0] = if iTemp0 != 0 {fSlow58} else {if (fTemp41 > 0.0) as i32 != 0 {self.fRec44[1] + (fSlow58 - self.fRec44[1]) / F32::max(1.0, fTemp41)} else {fSlow58}};
-									let mut fTemp42: F32 = F32::max(2e+01, F32::min(1.8e+04, self.fRec44[0] * F32::exp(0.6931472 * fTemp10 * fTemp40) * (fSlow49 * self.fRec37[0] + 1.0)));
-									if iSlow44 | iSlow37 != 0 {
-										fTemp43 = fTemp42 * F32::exp(1.3862944 * *input3 * fTemp37);
-										fTemp44 = F32::tan(self.fConst7 * F32::max(1e+01, F32::min(self.fConst8, fTemp43 * F32::exp(-fTemp35))));
+									if iTemp4 != 0 {
+										fTemp39 = if iTemp5 != 0 {0.0} else {fSlow59 + self.fRec33[1]};
+										self.fRec33[0] = fTemp39 - F32::floor(fTemp39);
+										self.fRec32[0] = if (self.fRec33[0] < self.fRec33[1]) as i32 != 0 {4.656613e-10 * fTemp30} else {self.fRec32[1]};
+										fTemp40 = F32::floor(32768.0 * self.fRec32[0] + 0.5);
+										self.fVec7[0] = fTemp40;
+										self.fRec31[0] = fSlow60 * (3.0517578e-05 * (fTemp40 + self.fVec7[1]) - fSlow58 * self.fRec31[1]);
+										fTemp41 = self.fRec1[0] * fTemp3 * (fSlow62 + 0.1 * self.fRec31[0]);
 									}
-										if iSlow37 != 0 {
-											fTemp45 = fTemp44 * fTemp32 + 1.0;
-											fTemp46 = 1.0 - self.fRec32[1];
+										self.fVec8[0] = fSlow63;
+										let mut fTemp42: F32 = if ((fSlow63 != self.fVec8[1]) as i32) | iTemp0 != 0 {fSlow2} else {self.fRec34[1] + -1.0};
+										self.fRec34[0] = fTemp42;
+										self.fRec35[0] = if iTemp0 != 0 {fSlow63} else {if (fTemp42 > 0.0) as i32 != 0 {self.fRec35[1] + (fSlow63 - self.fRec35[1]) / F32::max(1.0, fTemp42)} else {fSlow63}};
+										let mut fTemp43: F32 = F32::max(2e+01, F32::min(1.8e+04, self.fRec35[0] * F32::exp(0.6931472 * fTemp10 * fTemp41) * (fSlow54 * self.fRec28[0] + 1.0)));
+										if iSlow37 | iSlow43 != 0 {
+											fTemp44 = F32::max(2e+01, F32::min(self.fConst8, fTemp43));
+											fTemp45 = F32::tan(self.fConst7 * fTemp44);
 										}
-											if iSlow44 | iSlow37 != 0 {
-												fTemp47 = F32::tan(self.fConst7 * F32::max(1e+01, F32::min(self.fConst8, fTemp43 * F32::exp(fTemp35))));
+											if iSlow37 != 0 {
+												fTemp46 = fTemp45 + fTemp38;
+												fTemp47 = fTemp45 * fTemp46 + 1.0;
+												fTemp48 = 0.2 * self.fRec23[1] + 0.02;
+												fTemp49 = fTemp48 * F32::powf(VoiceDsp_faustpower3_f(F32::abs(fTemp48)) + 1.0, -0.33333334) + -0.019999947;
 											}
-												if iSlow37 != 0 {
-													fTemp48 = fTemp47 * fTemp46 + 1.0;
-													fTemp49 = 1.0 - self.fRec31[1];
+												self.fVec9[0] = fSlow65;
+												let mut fTemp50: F32 = if ((fSlow65 != self.fVec9[1]) as i32) | iTemp0 != 0 {fSlow2} else {self.fRec36[1] + -1.0};
+												self.fRec36[0] = fTemp50;
+												self.fRec37[0] = if iTemp0 != 0 {fSlow65} else {if (fTemp50 > 0.0) as i32 != 0 {self.fRec37[1] + (fSlow65 - self.fRec37[1]) / F32::max(1.0, fTemp50)} else {fSlow65}};
+												let mut fTemp51: F32 = F32::max(0.0, F32::min(1.0, self.fRec37[0] + fSlow64 * self.fRec28[0]));
+												if iSlow49 | (iSlow46 | (iSlow37 | iSlow43)) != 0 {
+													fTemp52 = *input0;
 												}
-													if iSlow44 | iSlow37 != 0 {
-														fTemp50 = F32::tan(self.fConst7 * F32::max(1e+01, F32::min(self.fConst8, fTemp43 * F32::exp(0.11552453 * fTemp34))));
+													if iSlow37 != 0 {
+														fTemp53 = fTemp52 * F32::powf(1e+01, 0.52 * F32::powf(F32::max(0.0, F32::min(1.0, fTemp51)), 1.5));
+														fTemp54 = fTemp53 * F32::powf(VoiceDsp_faustpower4_f(F32::abs(0.5 * fTemp53)) + 1.0, -0.25) + 4.656613e-16 * fTemp30 * ((fTemp38 < 0.0) as i32) as u32 as F32 - (5.0 * fTemp46 * fTemp49 + self.fRec24[1]);
+														fTemp55 = fTemp45 * fTemp54 / fTemp47;
+														fTemp56 = 5.0 * fTemp49;
+														self.fRec23[0] = fTemp56 + 2.0 * fTemp55;
+														fTemp57 = fTemp56 + fTemp55;
+														fTemp58 = fTemp45 * fTemp57;
+														self.fRec24[0] = self.fRec24[1] + 2.0 * fTemp58;
+														fRec25 = self.fRec24[1] + fTemp58;
+														fRec26 = fTemp57;
+														fRec27 = fTemp54 / fTemp47;
 													}
-														if iSlow37 != 0 {
-															fTemp51 = fTemp50 * fTemp49 + 1.0;
-															fTemp52 = 1.0 - self.fRec30[1];
+														if iSlow37 | iSlow43 != 0 {
+															fTemp59 = 2.0 * fTemp33;
+															fTemp60 = 1.0 - fTemp59;
+															fTemp61 = fTemp59 + -1.0;
+															fTemp62 = 1.0 - fTemp33;
 														}
-															if iSlow44 | iSlow37 != 0 {
-																fTemp53 = F32::tan(self.fConst7 * F32::max(1e+01, F32::min(self.fConst8, fTemp43 * F32::exp(-(0.11552453 * fTemp34)))));
+															if iSlow37 != 0 {
+																fTemp63 = if iTemp34 != 0 {2.0 * fRec26 * fTemp62 + fRec27 * fTemp61} else {fRec25 * fTemp60 + 2.0 * fRec26 * fTemp33};
 															}
-																if iSlow37 != 0 {
-																	fTemp54 = fTemp53 * fTemp52 + 1.0;
-																	fTemp55 = fTemp45 * fTemp54 * fTemp51;
-																	fTemp56 = 1.0 - self.fRec28[1];
-																	fTemp57 = 1.0 - self.fRec27[1];
-																	fTemp58 = 1.0 - self.fRec26[1];
-																	fTemp59 = 1.0 - self.fRec33[1];
-																	fTemp60 = 1.0 - self.fRec25[1];
+																if iSlow66 & iSlow37 != 0 {
+																	fTemp64 = 0.2 * self.fRec38[1] + 0.02;
+																	fTemp65 = fTemp64 * F32::powf(VoiceDsp_faustpower3_f(F32::abs(fTemp64)) + 1.0, -0.33333334) + -0.019999947;
+																	fTemp66 = fTemp63 - (5.0 * fTemp46 * fTemp65 + self.fRec39[1]);
+																	fTemp67 = fTemp45 * fTemp66 / fTemp47;
+																	fTemp68 = 5.0 * fTemp65;
+																	self.fRec38[0] = fTemp68 + 2.0 * fTemp67;
+																	fTemp69 = fTemp68 + fTemp67;
+																	fTemp70 = fTemp45 * fTemp69;
+																	self.fRec39[0] = self.fRec39[1] + 2.0 * fTemp70;
+																	fRec40 = self.fRec39[1] + fTemp70;
+																	fRec41 = fTemp69;
+																	fRec42 = fTemp66 / fTemp47;
+																	fTemp71 = fSlow38 * if iTemp34 != 0 {2.0 * fRec41 * fTemp62 + fRec42 * fTemp61} else {fRec40 * fTemp60 + 2.0 * fRec41 * fTemp33};
 																}
-																	self.fVec9[0] = fSlow60;
-																	let mut fTemp61: F32 = if ((fSlow60 != self.fVec9[1]) as i32) | iTemp0 != 0 {fSlow2} else {self.fRec45[1] + -1.0};
-																	self.fRec45[0] = fTemp61;
-																	self.fRec46[0] = if iTemp0 != 0 {fSlow60} else {if (fTemp61 > 0.0) as i32 != 0 {self.fRec46[1] + (fSlow60 - self.fRec46[1]) / F32::max(1.0, fTemp61)} else {fSlow60}};
-																	let mut fTemp62: F32 = F32::max(0.5, F32::min(8.0, self.fRec46[0] * (fSlow59 * self.fRec37[0] + 1.0)));
-																	if iSlow44 | iSlow37 != 0 {
-																		fTemp63 = F32::max(0.0, F32::min(1.0, 0.18181819 * (fTemp62 + -0.5)));
-																		fTemp64 = fTemp44 * fTemp53 * fTemp50 * fTemp47;
+																	if iSlow37 != 0 {
+																		fTemp72 = fSlow36 * if iSlow39 != 0 {fSlow67 * fTemp71} else {fTemp63};
 																	}
-																		if iSlow37 != 0 {
-																			fTemp65 = 4.4 * (fTemp64 * fTemp63 * fTemp60 * fTemp59 * fTemp58 * fTemp57 * fTemp56 / (fTemp55 * fTemp48)) + 1.0;
-																			fTemp66 = fTemp48 * fTemp65;
+																		if iSlow46 != 0 {
+																			fTemp73 = 1.0 - self.fRec51[1];
 																		}
-																			if iSlow44 | (iSlow37 | iSlow41) != 0 {
-																				fTemp67 = *input0;
+																			if iSlow49 | iSlow46 != 0 {
+																				fTemp74 = 0.3465736 * fTemp33;
+																				fTemp75 = fTemp43 * F32::exp(1.3862944 * *input3 * fTemp51);
+																				fTemp76 = F32::tan(self.fConst7 * F32::max(1e+01, F32::min(self.fConst8, fTemp75 * F32::exp(-fTemp74))));
 																			}
-																				if iSlow44 | iSlow37 != 0 {
-																					fTemp68 = fTemp67 * fTemp44 * fTemp53 * fTemp50 * fTemp47;
+																				if iSlow46 != 0 {
+																					fTemp77 = fTemp76 * fTemp73 + 1.0;
+																					fTemp78 = 1.0 - self.fRec54[1];
 																				}
-																					if iSlow37 != 0 {
-																						fTemp69 = fTemp53 * fTemp58;
-																						fTemp70 = fTemp50 * fTemp57;
-																						fTemp71 = fTemp47 * fTemp56;
-																						fTemp72 = self.fRec24[1] + fTemp71 * (self.fRec23[1] + fTemp70 * (self.fRec22[1] + fTemp69 * self.fRec21[1] / fTemp45) / fTemp54) / fTemp51 + 0.5 * (fTemp68 * fTemp60 * fTemp58 * fTemp57 * fTemp56 / fTemp55);
-																						fTemp73 = fTemp63 * fTemp59;
-																						fTemp74 = 4.4 * (fTemp73 * fTemp72 / fTemp66);
-																						fTemp75 = 0.5 * fTemp67;
-																						fTemp76 = fTemp75 - fTemp74;
-																						fTemp77 = self.fRec21[1] + fTemp44 * fTemp60 * fTemp76;
-																						fTemp78 = fTemp77 / fTemp45;
-																						self.fRec21[0] = fTemp78 + fTemp44 * (fTemp60 * fTemp76 - fTemp32 * fTemp77 / fTemp45);
-																						fTemp79 = self.fRec22[1] + fTemp69 * fTemp77 / fTemp45;
-																						fTemp80 = fTemp79 / fTemp54;
-																						self.fRec22[0] = fTemp80 + fTemp53 * (fTemp58 * fTemp77 / fTemp45 - fTemp52 * fTemp79 / fTemp54);
-																						fTemp81 = self.fRec23[1] + fTemp70 * fTemp79 / fTemp54;
-																						fTemp82 = fTemp81 / fTemp51;
-																						self.fRec23[0] = fTemp82 + fTemp50 * (fTemp57 * fTemp79 / fTemp54 - fTemp49 * fTemp81 / fTemp51);
-																						fTemp83 = self.fRec24[1] + fTemp71 * fTemp81 / fTemp51;
-																						fTemp84 = fTemp83 / fTemp48;
-																						self.fRec24[0] = fTemp84 + fTemp47 * (fTemp56 * fTemp81 / fTemp51 - fTemp46 * fTemp83 / fTemp48);
-																						fTemp85 = fTemp75 - (fTemp74 + fTemp78);
-																						fTemp86 = VoiceDsp_faustpower2_f(fTemp85);
-																						fTemp87 = 0.25 * fTemp86;
-																						fTemp88 = 1.0 - if (fTemp87 < 9.0) as i32 != 0 {(fTemp87 + 27.0) / (2.25 * fTemp86 + 27.0)} else {1.0 / F32::max(F32::abs(0.5 * fTemp85), 1e-09)};
-																						self.fRec25[0] = fTemp88;
-																						fTemp89 = fTemp78 - fTemp80;
-																						fTemp90 = VoiceDsp_faustpower2_f(fTemp89);
-																						fTemp91 = 0.25 * fTemp90;
-																						fTemp92 = 1.0 - if (fTemp91 < 9.0) as i32 != 0 {(fTemp91 + 27.0) / (2.25 * fTemp90 + 27.0)} else {1.0 / F32::max(F32::abs(0.5 * fTemp89), 1e-09)};
-																						self.fRec26[0] = fTemp92;
-																						fTemp93 = fTemp80 - fTemp82;
-																						fTemp94 = VoiceDsp_faustpower2_f(fTemp93);
-																						fTemp95 = 0.25 * fTemp94;
-																						fTemp96 = 1.0 - if (fTemp95 < 9.0) as i32 != 0 {(fTemp95 + 27.0) / (2.25 * fTemp94 + 27.0)} else {1.0 / F32::max(F32::abs(0.5 * fTemp93), 1e-09)};
-																						self.fRec27[0] = fTemp96;
-																						fTemp97 = fTemp82 - fTemp84;
-																						fTemp98 = VoiceDsp_faustpower2_f(fTemp97);
-																						fTemp99 = 0.25 * fTemp98;
-																						fTemp100 = 1.0 - if (fTemp99 < 9.0) as i32 != 0 {(fTemp99 + 27.0) / (2.25 * fTemp98 + 27.0)} else {1.0 / F32::max(F32::abs(0.5 * fTemp97), 1e-09)};
-																						self.fRec28[0] = fTemp100;
-																						self.fRec29[0] = fTemp88;
-																						self.fRec30[0] = fTemp92;
-																						self.fRec31[0] = fTemp96;
-																						self.fRec32[0] = fTemp100;
-																						fTemp101 = VoiceDsp_faustpower2_f(fTemp72) / (VoiceDsp_faustpower2_f(fTemp48) * VoiceDsp_faustpower2_f(fTemp65));
-																						fTemp102 = 25.0 * fTemp101;
-																						self.fRec33[0] = 1.0 - if (fTemp102 < 9.0) as i32 != 0 {(fTemp102 + 27.0) / (225.0 * fTemp101 + 27.0)} else {1.0 / F32::max(F32::abs(5.0 * (fTemp72 / fTemp66)), 1e-09)};
-																						fRec34 = fTemp72 * (2.2 * fTemp73 + 1.0) / fTemp66;
-																						fTemp103 = fSlow61 * fRec34;
+																					if iSlow49 | iSlow46 != 0 {
+																						fTemp79 = F32::tan(self.fConst7 * F32::max(1e+01, F32::min(self.fConst8, fTemp75 * F32::exp(fTemp74))));
 																					}
-																						if iSlow44 != 0 {
-																							fTemp104 = 1.0 - self.fRec55[1];
-																							fTemp105 = fTemp44 * fTemp104 + 1.0;
-																							fTemp106 = 1.0 - self.fRec58[1];
-																							fTemp107 = fTemp47 * fTemp106 + 1.0;
-																							fTemp108 = 1.0 - self.fRec57[1];
-																							fTemp109 = fTemp50 * fTemp108 + 1.0;
-																							fTemp110 = 1.0 - self.fRec56[1];
-																							fTemp111 = fTemp53 * fTemp110 + 1.0;
-																							fTemp112 = fTemp105 * fTemp111 * fTemp109;
-																							fTemp113 = 1.0 - self.fRec54[1];
-																							fTemp114 = 1.0 - self.fRec53[1];
-																							fTemp115 = 1.0 - self.fRec52[1];
-																							fTemp116 = 1.0 - self.fRec59[1];
-																							fTemp117 = 1.0 - self.fRec51[1];
-																							fTemp118 = fTemp107 * (4.2 * (fTemp64 * fTemp117 * fTemp63 * fTemp116 * fTemp115 * fTemp114 * fTemp113 / (fTemp112 * fTemp107)) + 1.0);
-																							fTemp119 = 1.47 * fTemp63 + 1.0;
-																							fTemp120 = fTemp53 * fTemp115;
-																							fTemp121 = fTemp50 * fTemp114;
-																							fTemp122 = fTemp47 * fTemp113;
-																							fTemp123 = self.fRec50[1] + fTemp122 * (self.fRec49[1] + fTemp121 * (self.fRec48[1] + fTemp120 * self.fRec47[1] / fTemp105) / fTemp111) / fTemp109 + 0.5 * (fTemp68 * fTemp117 * fTemp119 * fTemp115 * fTemp114 * fTemp113 / fTemp112);
-																							fTemp124 = 0.5 * fTemp67 * fTemp119 - 4.2 * (fTemp63 * fTemp116 * fTemp123 / fTemp118);
-																							fTemp125 = self.fRec47[1] + fTemp44 * fTemp117 * fTemp124;
-																							fTemp126 = fTemp125 / fTemp105;
-																							self.fRec47[0] = fTemp126 + fTemp44 * (fTemp117 * fTemp124 - fTemp104 * fTemp125 / fTemp105);
-																							fTemp127 = self.fRec48[1] + fTemp120 * fTemp125 / fTemp105;
-																							fTemp128 = fTemp127 / fTemp111;
-																							self.fRec48[0] = fTemp128 + fTemp53 * (fTemp115 * fTemp125 / fTemp105 - fTemp110 * fTemp127 / fTemp111);
-																							fTemp129 = self.fRec49[1] + fTemp121 * fTemp127 / fTemp111;
-																							fTemp130 = fTemp129 / fTemp109;
-																							self.fRec49[0] = fTemp130 + fTemp50 * (fTemp114 * fTemp127 / fTemp111 - fTemp108 * fTemp129 / fTemp109);
-																							fTemp131 = self.fRec50[1] + fTemp122 * fTemp129 / fTemp109;
-																							fTemp132 = fTemp131 / fTemp107;
-																							self.fRec50[0] = fTemp132 + fTemp47 * (fTemp113 * fTemp129 / fTemp109 - fTemp106 * fTemp131 / fTemp107);
-																							fTemp133 = VoiceDsp_faustpower2_f(fTemp124);
-																							fTemp134 = 2.56 * fTemp133;
-																							self.fRec51[0] = 1.0 - if (fTemp134 < 9.0) as i32 != 0 {(fTemp134 + 27.0) / (23.04 * fTemp133 + 27.0)} else {1.0 / F32::max(F32::abs(1.6 * fTemp124), 1e-09)};
-																							fTemp135 = VoiceDsp_faustpower2_f(fTemp125) / VoiceDsp_faustpower2_f(fTemp105);
-																							fTemp136 = 2.56 * fTemp135;
-																							fTemp137 = 1.0 - if (fTemp136 < 9.0) as i32 != 0 {(fTemp136 + 27.0) / (23.04 * fTemp135 + 27.0)} else {1.0 / F32::max(F32::abs(1.6 * fTemp126), 1e-09)};
-																							self.fRec52[0] = fTemp137;
-																							fTemp138 = VoiceDsp_faustpower2_f(fTemp127) / VoiceDsp_faustpower2_f(fTemp111);
-																							fTemp139 = 2.56 * fTemp138;
-																							fTemp140 = 1.0 - if (fTemp139 < 9.0) as i32 != 0 {(fTemp139 + 27.0) / (23.04 * fTemp138 + 27.0)} else {1.0 / F32::max(F32::abs(1.6 * fTemp128), 1e-09)};
-																							self.fRec53[0] = fTemp140;
-																							fTemp141 = VoiceDsp_faustpower2_f(fTemp129) / VoiceDsp_faustpower2_f(fTemp109);
-																							fTemp142 = 2.56 * fTemp141;
-																							fTemp143 = 1.0 - if (fTemp142 < 9.0) as i32 != 0 {(fTemp142 + 27.0) / (23.04 * fTemp141 + 27.0)} else {1.0 / F32::max(F32::abs(1.6 * fTemp130), 1e-09)};
-																							self.fRec54[0] = fTemp143;
-																							self.fRec55[0] = fTemp137;
-																							self.fRec56[0] = fTemp140;
-																							self.fRec57[0] = fTemp143;
-																							fTemp144 = VoiceDsp_faustpower2_f(fTemp131) / VoiceDsp_faustpower2_f(fTemp107);
-																							fTemp145 = 2.56 * fTemp144;
-																							self.fRec58[0] = 1.0 - if (fTemp145 < 9.0) as i32 != 0 {(fTemp145 + 27.0) / (23.04 * fTemp144 + 27.0)} else {1.0 / F32::max(F32::abs(1.6 * fTemp132), 1e-09)};
+																						if iSlow46 != 0 {
+																							fTemp80 = fTemp79 * fTemp78 + 1.0;
+																							fTemp81 = 1.0 - self.fRec53[1];
 																						}
-																							self.fRec59[0] = 0.0;
-																							if iSlow44 != 0 {
-																								fRec60 = fTemp123 / fTemp118;
-																								fTemp146 = fSlow63 * fRec60;
+																							if iSlow49 | iSlow46 != 0 {
+																								fTemp82 = F32::tan(self.fConst7 * F32::max(1e+01, F32::min(self.fConst8, fTemp75 * F32::exp(0.11552453 * fTemp33))));
 																							}
-																								if iSlow41 != 0 {
-																									fTemp147 = F32::max(2e+01, F32::min(self.fConst8, fTemp42));
-																									fTemp148 = F32::tan(self.fConst7 * fTemp147);
-																									fTemp149 = fTemp148 + 1.0 / F32::max(0.5, fTemp62 / (1.2 * VoiceDsp_faustpower2_f(F32::max(0.0, 1.0 - 0.0013333333 * fTemp147)) + 1.0));
-																									fTemp150 = fTemp148 * fTemp149 + 1.0;
-																									fTemp151 = F32::tanh(1.7 * self.fRec61[1] + 0.15) - self.fConst9;
-																									fTemp152 = fTemp67 - (self.fConst10 * fTemp149 * fTemp151 + self.fRec62[1]);
-																									fTemp153 = fTemp148 * fTemp152 / fTemp150;
-																									fTemp154 = self.fConst10 * fTemp151;
-																									self.fRec61[0] = fTemp154 + 2.0 * fTemp153;
-																									fTemp155 = fTemp154 + fTemp153;
-																									fTemp156 = fTemp148 * fTemp155;
-																									self.fRec62[0] = self.fRec62[1] + 2.0 * fTemp156;
-																									fRec63 = self.fRec62[1] + fTemp156;
-																									fRec64 = fTemp155;
-																									fRec65 = fTemp152 / fTemp150;
-																									iTemp157 = (fTemp34 > 0.5) as i32;
-																									fTemp158 = fRec63 + fRec65;
-																									fTemp159 = 2.0 * fTemp34;
-																									fTemp160 = 1.0 - fTemp159;
-																									fTemp161 = fTemp159 + -1.0;
-																									fTemp162 = 1.0 - fTemp34;
-																									fTemp163 = 1.0 - fTemp37;
-																									fTemp164 = fTemp163 * if iTemp157 != 0 {2.0 * fTemp158 * fTemp162 + fRec65 * fTemp161} else {fRec63 * fTemp160 + 2.0 * fTemp158 * fTemp34} + fRec64 * fTemp37;
+																								if iSlow46 != 0 {
+																									fTemp83 = fTemp82 * fTemp81 + 1.0;
+																									fTemp84 = 1.0 - self.fRec52[1];
 																								}
-																									if iSlow67 & iSlow41 != 0 {
-																										fTemp165 = F32::tanh(1.7 * self.fRec66[1] + 0.15) - self.fConst9;
-																										fTemp166 = fTemp164 - (self.fConst10 * fTemp149 * fTemp165 + self.fRec67[1]);
-																										fTemp167 = fTemp148 * fTemp166 / fTemp150;
-																										fTemp168 = self.fConst10 * fTemp165;
-																										self.fRec66[0] = fTemp168 + 2.0 * fTemp167;
-																										fTemp169 = fTemp168 + fTemp167;
-																										fTemp170 = fTemp148 * fTemp169;
-																										self.fRec67[0] = self.fRec67[1] + 2.0 * fTemp170;
-																										fRec68 = self.fRec67[1] + fTemp170;
-																										fRec69 = fTemp169;
-																										fRec70 = fTemp166 / fTemp150;
-																										fTemp171 = fRec68 + fRec70;
-																										fTemp172 = fSlow65 * (fTemp163 * if iTemp157 != 0 {2.0 * fTemp171 * fTemp162 + fRec70 * fTemp161} else {fRec68 * fTemp160 + 2.0 * fTemp171 * fTemp34} + fRec69 * fTemp37);
+																									if iSlow49 | iSlow46 != 0 {
+																										fTemp85 = F32::tan(self.fConst7 * F32::max(1e+01, F32::min(self.fConst8, fTemp75 * F32::exp(-(0.11552453 * fTemp33)))));
 																									}
-																										if iSlow41 != 0 {
-																											fTemp173 = fSlow40 * if iSlow66 != 0 {fSlow68 * fTemp172} else {fTemp164};
+																										if iSlow46 != 0 {
+																											fTemp86 = fTemp85 * fTemp84 + 1.0;
+																											fTemp87 = fTemp77 * fTemp86 * fTemp83;
+																											fTemp88 = 1.0 - self.fRec50[1];
+																											fTemp89 = 1.0 - self.fRec49[1];
+																											fTemp90 = 1.0 - self.fRec48[1];
+																											fTemp91 = 1.0 - self.fRec55[1];
+																											fTemp92 = 1.0 - self.fRec47[1];
 																										}
-																											let mut fTemp174: F32 = fSlow69 * fTemp173 + fSlow64 * fTemp146 + fSlow62 * fTemp103;
-																											let mut fTemp175: F32 = (iTemp31) as F32;
-																											if (fTemp175 != 0.0) as i32 != 0 {
-																												fTemp176 = F32::max(self.fRec20[0], 0.001);
-																												fTemp177 = 0.8 * (fTemp175 * F32::tanh(1.25 * fTemp176 * fTemp174) * F32::powf(1e+01, 0.1 * self.fRec20[0]) / fTemp176);
+																											if iSlow49 | iSlow46 != 0 {
+																												fTemp93 = F32::max(0.0, F32::min(1.0, 0.18181819 * fTemp37));
+																												fTemp94 = fTemp76 * fTemp85 * fTemp82 * fTemp79;
 																											}
-																												let mut fTemp178: F32 = if iTemp31 != 0 {((iTemp31 != 0) as i32) as u32 as F32 * fTemp177} else {fTemp174} + 4.656613e-16 * fTemp30 * ((fTemp29 > 2.0) as i32) as u32 as F32;
-																												self.fRec10[0] = 2.0 * (self.fRec10[1] + fTemp25 * (fTemp178 - self.fRec10[1]) / fTemp26) - self.fRec10[1];
-																												let mut fTemp179: F32 = 1.0 - fTemp25 / fTemp26;
-																												let mut fTemp180: F32 = 1.0 - self.fRec13[1];
-																												let mut fTemp181: F32 = 1.0 - fTemp25 * fTemp29 * fTemp180 * fTemp179 / fTemp26;
-																												let mut fTemp182: F32 = fTemp178 + self.fRec12[1] - (self.fRec10[1] + fTemp25 * self.fRec11[1] / fTemp26);
-																												let mut fTemp183: F32 = fTemp29 * fTemp180 * fTemp179 * fTemp182 / fTemp181;
-																												let mut fTemp184: F32 = fTemp25 * (fTemp183 - self.fRec11[1]) / fTemp26;
-																												self.fRec11[0] = 2.0 * (self.fRec11[1] + fTemp184) - self.fRec11[1];
-																												self.fRec12[0] = 2.0 * (self.fRec12[1] + fTemp25 * (fTemp183 - (fTemp184 + self.fRec11[1] + self.fRec12[1])) / fTemp26) - self.fRec12[1];
-																												let mut fTemp185: F32 = fTemp29 * fTemp179 * fTemp182;
-																												let mut fTemp186: F32 = if ((fTemp185 / fTemp181) < 0.0) as i32 != 0 {0.85} else {1.0};
-																												let mut fTemp187: F32 = VoiceDsp_faustpower2_f(fTemp29) * VoiceDsp_faustpower2_f(fTemp179) * VoiceDsp_faustpower2_f(fTemp182) / (VoiceDsp_faustpower2_f(fTemp181) * VoiceDsp_faustpower2_f(fTemp186));
-																												self.fRec13[0] = 1.0 - if (fTemp187 < 9.0) as i32 != 0 {(fTemp187 + 27.0) / (9.0 * fTemp187 + 27.0)} else {1.0 / F32::max(F32::abs(fTemp185 / (fTemp181 * fTemp186)), 1e-09)};
-																												let mut fRec14: F32 = fTemp179 * fTemp182 / fTemp181;
-																												*output0 = fSlow70 * ((*input1 + fRec14 * self.fRec5[0]) * (fTemp14 * (fTemp14 * (fTemp14 * (fTemp14 * (0.0013333 * fTemp14 + 0.0096181) + 0.0555041) + 0.240227) + 0.693147) + 1.0) * (1 << std::cmp::min(30, std::cmp::max(0, iTemp13))) as F32 / (1 << std::cmp::min(30, std::cmp::max(0, -iTemp13))) as F32);
-																												*output1 = fTemp42;
-																												*output2 = fTemp62;
-																												*output3 = self.fRec36[0];
-																												*output4 = fTemp37;
-																												*output5 = self.fRec16[0];
-																												*output6 = self.fRec18[0];
-																												self.fVec0[1] = self.fVec0[0];
-																												self.iVec1[1] = self.iVec1[0];
-																												self.fVec2[1] = self.fVec2[0];
-																												self.fRec0[1] = self.fRec0[0];
-																												self.fRec1[1] = self.fRec1[0];
-																												if iTemp4 != 0 {
-																													self.iRec3[1] = self.iRec3[0];
-																													self.fRec2[1] = self.fRec2[0];
-																													self.fRec4[1] = self.fRec4[0];
+																												if iSlow46 != 0 {
+																													fTemp95 = 4.4 * (fTemp94 * fTemp93 * fTemp92 * fTemp91 * fTemp90 * fTemp89 * fTemp88 / (fTemp87 * fTemp80)) + 1.0;
+																													fTemp96 = fTemp80 * fTemp95;
 																												}
-																													self.fRec6[1] = self.fRec6[0];
-																													self.fRec7[1] = self.fRec7[0];
-																													self.fRec8[1] = self.fRec8[0];
-																													self.fRec9[1] = self.fRec9[0];
-																													self.fRec5[1] = self.fRec5[0];
-																													self.fVec3[1] = self.fVec3[0];
-																													self.fRec15[1] = self.fRec15[0];
-																													self.fRec16[1] = self.fRec16[0];
-																													self.fVec4[1] = self.fVec4[0];
-																													self.fRec17[1] = self.fRec17[0];
-																													self.fRec18[1] = self.fRec18[0];
-																													self.iRec19[1] = self.iRec19[0];
-																													self.fRec20[1] = self.fRec20[0];
-																													self.fVec5[1] = self.fVec5[0];
-																													self.fRec35[1] = self.fRec35[0];
-																													self.fRec36[1] = self.fRec36[0];
-																													self.fRec37[1] = self.fRec37[0];
-																													self.fVec6[1] = self.fVec6[0];
-																													self.fRec38[1] = self.fRec38[0];
-																													self.fRec39[1] = self.fRec39[0];
-																													if iTemp4 != 0 {
-																														self.fRec42[1] = self.fRec42[0];
-																														self.fRec41[1] = self.fRec41[0];
-																														self.fVec7[1] = self.fVec7[0];
-																														self.fRec40[1] = self.fRec40[0];
+																													if iSlow49 | iSlow46 != 0 {
+																														fTemp97 = fTemp52 * fTemp76 * fTemp85 * fTemp82 * fTemp79;
 																													}
-																														self.fVec8[1] = self.fVec8[0];
-																														self.fRec43[1] = self.fRec43[0];
-																														self.fRec44[1] = self.fRec44[0];
-																														self.fVec9[1] = self.fVec9[0];
-																														self.fRec45[1] = self.fRec45[0];
-																														self.fRec46[1] = self.fRec46[0];
-																														if iSlow37 != 0 {
-																															self.fRec21[1] = self.fRec21[0];
-																															self.fRec22[1] = self.fRec22[0];
-																															self.fRec23[1] = self.fRec23[0];
-																															self.fRec24[1] = self.fRec24[0];
-																															self.fRec25[1] = self.fRec25[0];
-																															self.fRec26[1] = self.fRec26[0];
-																															self.fRec27[1] = self.fRec27[0];
-																															self.fRec28[1] = self.fRec28[0];
-																															self.fRec29[1] = self.fRec29[0];
-																															self.fRec30[1] = self.fRec30[0];
-																															self.fRec31[1] = self.fRec31[0];
-																															self.fRec32[1] = self.fRec32[0];
-																															self.fRec33[1] = self.fRec33[0];
+																														if iSlow46 != 0 {
+																															fTemp98 = fTemp85 * fTemp90;
+																															fTemp99 = fTemp82 * fTemp89;
+																															fTemp100 = fTemp79 * fTemp88;
+																															fTemp101 = self.fRec46[1] + fTemp100 * (self.fRec45[1] + fTemp99 * (self.fRec44[1] + fTemp98 * self.fRec43[1] / fTemp77) / fTemp86) / fTemp83 + 0.5 * (fTemp97 * fTemp92 * fTemp90 * fTemp89 * fTemp88 / fTemp87);
+																															fTemp102 = fTemp93 * fTemp91;
+																															fTemp103 = 4.4 * (fTemp102 * fTemp101 / fTemp96);
+																															fTemp104 = 0.5 * fTemp52;
+																															fTemp105 = fTemp104 - fTemp103;
+																															fTemp106 = self.fRec43[1] + fTemp76 * fTemp92 * fTemp105;
+																															fTemp107 = fTemp106 / fTemp77;
+																															self.fRec43[0] = fTemp107 + fTemp76 * (fTemp92 * fTemp105 - fTemp73 * fTemp106 / fTemp77);
+																															fTemp108 = self.fRec44[1] + fTemp98 * fTemp106 / fTemp77;
+																															fTemp109 = fTemp108 / fTemp86;
+																															self.fRec44[0] = fTemp109 + fTemp85 * (fTemp90 * fTemp106 / fTemp77 - fTemp84 * fTemp108 / fTemp86);
+																															fTemp110 = self.fRec45[1] + fTemp99 * fTemp108 / fTemp86;
+																															fTemp111 = fTemp110 / fTemp83;
+																															self.fRec45[0] = fTemp111 + fTemp82 * (fTemp89 * fTemp108 / fTemp86 - fTemp81 * fTemp110 / fTemp83);
+																															fTemp112 = self.fRec46[1] + fTemp100 * fTemp110 / fTemp83;
+																															fTemp113 = fTemp112 / fTemp80;
+																															self.fRec46[0] = fTemp113 + fTemp79 * (fTemp88 * fTemp110 / fTemp83 - fTemp78 * fTemp112 / fTemp80);
+																															fTemp114 = fTemp104 - (fTemp103 + fTemp107);
+																															fTemp115 = VoiceDsp_faustpower2_f(fTemp114);
+																															fTemp116 = 0.25 * fTemp115;
+																															fTemp117 = 1.0 - if (fTemp116 < 9.0) as i32 != 0 {(fTemp116 + 27.0) / (2.25 * fTemp115 + 27.0)} else {1.0 / F32::max(F32::abs(0.5 * fTemp114), 1e-09)};
+																															self.fRec47[0] = fTemp117;
+																															fTemp118 = fTemp107 - fTemp109;
+																															fTemp119 = VoiceDsp_faustpower2_f(fTemp118);
+																															fTemp120 = 0.25 * fTemp119;
+																															fTemp121 = 1.0 - if (fTemp120 < 9.0) as i32 != 0 {(fTemp120 + 27.0) / (2.25 * fTemp119 + 27.0)} else {1.0 / F32::max(F32::abs(0.5 * fTemp118), 1e-09)};
+																															self.fRec48[0] = fTemp121;
+																															fTemp122 = fTemp109 - fTemp111;
+																															fTemp123 = VoiceDsp_faustpower2_f(fTemp122);
+																															fTemp124 = 0.25 * fTemp123;
+																															fTemp125 = 1.0 - if (fTemp124 < 9.0) as i32 != 0 {(fTemp124 + 27.0) / (2.25 * fTemp123 + 27.0)} else {1.0 / F32::max(F32::abs(0.5 * fTemp122), 1e-09)};
+																															self.fRec49[0] = fTemp125;
+																															fTemp126 = fTemp111 - fTemp113;
+																															fTemp127 = VoiceDsp_faustpower2_f(fTemp126);
+																															fTemp128 = 0.25 * fTemp127;
+																															fTemp129 = 1.0 - if (fTemp128 < 9.0) as i32 != 0 {(fTemp128 + 27.0) / (2.25 * fTemp127 + 27.0)} else {1.0 / F32::max(F32::abs(0.5 * fTemp126), 1e-09)};
+																															self.fRec50[0] = fTemp129;
+																															self.fRec51[0] = fTemp117;
+																															self.fRec52[0] = fTemp121;
+																															self.fRec53[0] = fTemp125;
+																															self.fRec54[0] = fTemp129;
+																															fTemp130 = VoiceDsp_faustpower2_f(fTemp101) / (VoiceDsp_faustpower2_f(fTemp80) * VoiceDsp_faustpower2_f(fTemp95));
+																															fTemp131 = 25.0 * fTemp130;
+																															self.fRec55[0] = 1.0 - if (fTemp131 < 9.0) as i32 != 0 {(fTemp131 + 27.0) / (225.0 * fTemp130 + 27.0)} else {1.0 / F32::max(F32::abs(5.0 * (fTemp101 / fTemp96)), 1e-09)};
+																															fRec56 = fTemp101 * (2.2 * fTemp102 + 1.0) / fTemp96;
+																															fTemp132 = fSlow69 * fRec56;
 																														}
-																															if iSlow44 != 0 {
-																																self.fRec47[1] = self.fRec47[0];
-																																self.fRec48[1] = self.fRec48[0];
-																																self.fRec49[1] = self.fRec49[0];
-																																self.fRec50[1] = self.fRec50[0];
-																																self.fRec51[1] = self.fRec51[0];
-																																self.fRec52[1] = self.fRec52[0];
-																																self.fRec53[1] = self.fRec53[0];
-																																self.fRec54[1] = self.fRec54[0];
-																																self.fRec55[1] = self.fRec55[0];
-																																self.fRec56[1] = self.fRec56[0];
-																																self.fRec57[1] = self.fRec57[0];
-																																self.fRec58[1] = self.fRec58[0];
+																															if iSlow49 != 0 {
+																																fTemp133 = 1.0 - self.fRec65[1];
+																																fTemp134 = fTemp76 * fTemp133 + 1.0;
+																																fTemp135 = 1.0 - self.fRec68[1];
+																																fTemp136 = fTemp79 * fTemp135 + 1.0;
+																																fTemp137 = 1.0 - self.fRec67[1];
+																																fTemp138 = fTemp82 * fTemp137 + 1.0;
+																																fTemp139 = 1.0 - self.fRec66[1];
+																																fTemp140 = fTemp85 * fTemp139 + 1.0;
+																																fTemp141 = fTemp134 * fTemp140 * fTemp138;
+																																fTemp142 = 1.0 - self.fRec64[1];
+																																fTemp143 = 1.0 - self.fRec63[1];
+																																fTemp144 = 1.0 - self.fRec62[1];
+																																fTemp145 = 1.0 - self.fRec69[1];
+																																fTemp146 = 1.0 - self.fRec61[1];
+																																fTemp147 = fTemp136 * (4.2 * (fTemp94 * fTemp146 * fTemp93 * fTemp145 * fTemp144 * fTemp143 * fTemp142 / (fTemp141 * fTemp136)) + 1.0);
+																																fTemp148 = 1.47 * fTemp93 + 1.0;
+																																fTemp149 = fTemp85 * fTemp144;
+																																fTemp150 = fTemp82 * fTemp143;
+																																fTemp151 = fTemp79 * fTemp142;
+																																fTemp152 = self.fRec60[1] + fTemp151 * (self.fRec59[1] + fTemp150 * (self.fRec58[1] + fTemp149 * self.fRec57[1] / fTemp134) / fTemp140) / fTemp138 + 0.5 * (fTemp97 * fTemp146 * fTemp148 * fTemp144 * fTemp143 * fTemp142 / fTemp141);
+																																fTemp153 = 0.5 * fTemp52 * fTemp148 - 4.2 * (fTemp93 * fTemp145 * fTemp152 / fTemp147);
+																																fTemp154 = self.fRec57[1] + fTemp76 * fTemp146 * fTemp153;
+																																fTemp155 = fTemp154 / fTemp134;
+																																self.fRec57[0] = fTemp155 + fTemp76 * (fTemp146 * fTemp153 - fTemp133 * fTemp154 / fTemp134);
+																																fTemp156 = self.fRec58[1] + fTemp149 * fTemp154 / fTemp134;
+																																fTemp157 = fTemp156 / fTemp140;
+																																self.fRec58[0] = fTemp157 + fTemp85 * (fTemp144 * fTemp154 / fTemp134 - fTemp139 * fTemp156 / fTemp140);
+																																fTemp158 = self.fRec59[1] + fTemp150 * fTemp156 / fTemp140;
+																																fTemp159 = fTemp158 / fTemp138;
+																																self.fRec59[0] = fTemp159 + fTemp82 * (fTemp143 * fTemp156 / fTemp140 - fTemp137 * fTemp158 / fTemp138);
+																																fTemp160 = self.fRec60[1] + fTemp151 * fTemp158 / fTemp138;
+																																fTemp161 = fTemp160 / fTemp136;
+																																self.fRec60[0] = fTemp161 + fTemp79 * (fTemp142 * fTemp158 / fTemp138 - fTemp135 * fTemp160 / fTemp136);
+																																fTemp162 = VoiceDsp_faustpower2_f(fTemp153);
+																																fTemp163 = 2.56 * fTemp162;
+																																self.fRec61[0] = 1.0 - if (fTemp163 < 9.0) as i32 != 0 {(fTemp163 + 27.0) / (23.04 * fTemp162 + 27.0)} else {1.0 / F32::max(F32::abs(1.6 * fTemp153), 1e-09)};
+																																fTemp164 = VoiceDsp_faustpower2_f(fTemp154) / VoiceDsp_faustpower2_f(fTemp134);
+																																fTemp165 = 2.56 * fTemp164;
+																																fTemp166 = 1.0 - if (fTemp165 < 9.0) as i32 != 0 {(fTemp165 + 27.0) / (23.04 * fTemp164 + 27.0)} else {1.0 / F32::max(F32::abs(1.6 * fTemp155), 1e-09)};
+																																self.fRec62[0] = fTemp166;
+																																fTemp167 = VoiceDsp_faustpower2_f(fTemp156) / VoiceDsp_faustpower2_f(fTemp140);
+																																fTemp168 = 2.56 * fTemp167;
+																																fTemp169 = 1.0 - if (fTemp168 < 9.0) as i32 != 0 {(fTemp168 + 27.0) / (23.04 * fTemp167 + 27.0)} else {1.0 / F32::max(F32::abs(1.6 * fTemp157), 1e-09)};
+																																self.fRec63[0] = fTemp169;
+																																fTemp170 = VoiceDsp_faustpower2_f(fTemp158) / VoiceDsp_faustpower2_f(fTemp138);
+																																fTemp171 = 2.56 * fTemp170;
+																																fTemp172 = 1.0 - if (fTemp171 < 9.0) as i32 != 0 {(fTemp171 + 27.0) / (23.04 * fTemp170 + 27.0)} else {1.0 / F32::max(F32::abs(1.6 * fTemp159), 1e-09)};
+																																self.fRec64[0] = fTemp172;
+																																self.fRec65[0] = fTemp166;
+																																self.fRec66[0] = fTemp169;
+																																self.fRec67[0] = fTemp172;
+																																fTemp173 = VoiceDsp_faustpower2_f(fTemp160) / VoiceDsp_faustpower2_f(fTemp136);
+																																fTemp174 = 2.56 * fTemp173;
+																																self.fRec68[0] = 1.0 - if (fTemp174 < 9.0) as i32 != 0 {(fTemp174 + 27.0) / (23.04 * fTemp173 + 27.0)} else {1.0 / F32::max(F32::abs(1.6 * fTemp161), 1e-09)};
 																															}
-																																self.fRec59[1] = self.fRec59[0];
-																																if iSlow41 != 0 {
-																																	self.fRec61[1] = self.fRec61[0];
-																																	self.fRec62[1] = self.fRec62[0];
+																																self.fRec69[0] = 0.0;
+																																if iSlow49 != 0 {
+																																	fRec70 = fTemp152 / fTemp147;
+																																	fTemp175 = fSlow71 * fRec70;
 																																}
-																																	if iSlow67 & iSlow41 != 0 {
-																																		self.fRec66[1] = self.fRec66[0];
-																																		self.fRec67[1] = self.fRec67[0];
+																																	if iSlow43 != 0 {
+																																		fTemp176 = fTemp45 + 1.0 / F32::max(0.5, fTemp36 / (1.2 * VoiceDsp_faustpower2_f(F32::max(0.0, 1.0 - 0.0013333333 * fTemp44)) + 1.0));
+																																		fTemp177 = fTemp45 * fTemp176 + 1.0;
+																																		fTemp178 = F32::tanh(1.7 * self.fRec71[1] + 0.15) - self.fConst9;
+																																		fTemp179 = fTemp52 - (self.fConst10 * fTemp176 * fTemp178 + self.fRec72[1]);
+																																		fTemp180 = fTemp45 * fTemp179 / fTemp177;
+																																		fTemp181 = self.fConst10 * fTemp178;
+																																		self.fRec71[0] = fTemp181 + 2.0 * fTemp180;
+																																		fTemp182 = fTemp181 + fTemp180;
+																																		fTemp183 = fTemp45 * fTemp182;
+																																		self.fRec72[0] = self.fRec72[1] + 2.0 * fTemp183;
+																																		fRec73 = self.fRec72[1] + fTemp183;
+																																		fRec74 = fTemp182;
+																																		fRec75 = fTemp179 / fTemp177;
+																																		fTemp184 = fRec73 + fRec75;
+																																		fTemp185 = 1.0 - fTemp51;
+																																		fTemp186 = fTemp185 * if iTemp34 != 0 {2.0 * fTemp184 * fTemp62 + fRec75 * fTemp61} else {fRec73 * fTemp60 + 2.0 * fTemp184 * fTemp33} + fRec74 * fTemp51;
 																																	}
-																																		self.fRec10[1] = self.fRec10[0];
-																																		self.fRec11[1] = self.fRec11[0];
-																																		self.fRec12[1] = self.fRec12[0];
-																																		self.fRec13[1] = self.fRec13[0];
-																																	}
-																																	self.iTempPerm0 = iTemp5;
-																																	self.iTempPerm1 = iTemp6;
-																																	self.fTempPerm2 = fTemp9;
-																																	self.fTempPerm3 = fTemp32;
-																																	self.fTempPerm4 = fTemp34;
-																																	self.fTempPerm5 = fTemp35;
-																																	self.fTempPerm6 = fTemp38;
-																																	self.fTempPerm7 = fTemp39;
-																																	self.fTempPerm8 = fTemp40;
-																																	self.fTempPerm9 = fTemp43;
-																																	self.fTempPerm10 = fTemp44;
-																																	self.fTempPerm11 = fTemp45;
-																																	self.fTempPerm12 = fTemp46;
-																																	self.fTempPerm13 = fTemp47;
-																																	self.fTempPerm14 = fTemp48;
-																																	self.fTempPerm15 = fTemp49;
-																																	self.fTempPerm16 = fTemp50;
-																																	self.fTempPerm17 = fTemp51;
-																																	self.fTempPerm18 = fTemp52;
-																																	self.fTempPerm19 = fTemp53;
-																																	self.fTempPerm20 = fTemp54;
-																																	self.fTempPerm21 = fTemp55;
-																																	self.fTempPerm22 = fTemp56;
-																																	self.fTempPerm23 = fTemp57;
-																																	self.fTempPerm24 = fTemp58;
-																																	self.fTempPerm25 = fTemp59;
-																																	self.fTempPerm26 = fTemp60;
-																																	self.fTempPerm27 = fTemp63;
-																																	self.fTempPerm28 = fTemp64;
-																																	self.fTempPerm29 = fTemp65;
-																																	self.fTempPerm30 = fTemp66;
-																																	self.fTempPerm31 = fTemp67;
-																																	self.fTempPerm32 = fTemp68;
-																																	self.fTempPerm33 = fTemp69;
-																																	self.fTempPerm34 = fTemp70;
-																																	self.fTempPerm35 = fTemp71;
-																																	self.fTempPerm36 = fTemp72;
-																																	self.fTempPerm37 = fTemp73;
-																																	self.fTempPerm38 = fTemp74;
-																																	self.fTempPerm39 = fTemp75;
-																																	self.fTempPerm40 = fTemp76;
-																																	self.fTempPerm41 = fTemp77;
-																																	self.fTempPerm42 = fTemp78;
-																																	self.fTempPerm43 = fTemp79;
-																																	self.fTempPerm44 = fTemp80;
-																																	self.fTempPerm45 = fTemp81;
-																																	self.fTempPerm46 = fTemp82;
-																																	self.fTempPerm47 = fTemp83;
-																																	self.fTempPerm48 = fTemp84;
-																																	self.fTempPerm49 = fTemp85;
-																																	self.fTempPerm50 = fTemp86;
-																																	self.fTempPerm51 = fTemp87;
-																																	self.fTempPerm52 = fTemp88;
-																																	self.fTempPerm53 = fTemp89;
-																																	self.fTempPerm54 = fTemp90;
-																																	self.fTempPerm55 = fTemp91;
-																																	self.fTempPerm56 = fTemp92;
-																																	self.fTempPerm57 = fTemp93;
-																																	self.fTempPerm58 = fTemp94;
-																																	self.fTempPerm59 = fTemp95;
-																																	self.fTempPerm60 = fTemp96;
-																																	self.fTempPerm61 = fTemp97;
-																																	self.fTempPerm62 = fTemp98;
-																																	self.fTempPerm63 = fTemp99;
-																																	self.fTempPerm64 = fTemp100;
-																																	self.fTempPerm65 = fTemp101;
-																																	self.fTempPerm66 = fTemp102;
-																																	self.fTempPerm67 = fTemp103;
-																																	self.fTempPerm68 = fTemp104;
-																																	self.fTempPerm69 = fTemp105;
-																																	self.fTempPerm70 = fTemp106;
-																																	self.fTempPerm71 = fTemp107;
-																																	self.fTempPerm72 = fTemp108;
-																																	self.fTempPerm73 = fTemp109;
-																																	self.fTempPerm74 = fTemp110;
-																																	self.fTempPerm75 = fTemp111;
-																																	self.fTempPerm76 = fTemp112;
-																																	self.fTempPerm77 = fTemp113;
-																																	self.fTempPerm78 = fTemp114;
-																																	self.fTempPerm79 = fTemp115;
-																																	self.fTempPerm80 = fTemp116;
-																																	self.fTempPerm81 = fTemp117;
-																																	self.fTempPerm82 = fTemp118;
-																																	self.fTempPerm83 = fTemp119;
-																																	self.fTempPerm84 = fTemp120;
-																																	self.fTempPerm85 = fTemp121;
-																																	self.fTempPerm86 = fTemp122;
-																																	self.fTempPerm87 = fTemp123;
-																																	self.fTempPerm88 = fTemp124;
-																																	self.fTempPerm89 = fTemp125;
-																																	self.fTempPerm90 = fTemp126;
-																																	self.fTempPerm91 = fTemp127;
-																																	self.fTempPerm92 = fTemp128;
-																																	self.fTempPerm93 = fTemp129;
-																																	self.fTempPerm94 = fTemp130;
-																																	self.fTempPerm95 = fTemp131;
-																																	self.fTempPerm96 = fTemp132;
-																																	self.fTempPerm97 = fTemp133;
-																																	self.fTempPerm98 = fTemp134;
-																																	self.fTempPerm99 = fTemp135;
-																																	self.fTempPerm100 = fTemp136;
-																																	self.fTempPerm101 = fTemp137;
-																																	self.fTempPerm102 = fTemp138;
-																																	self.fTempPerm103 = fTemp139;
-																																	self.fTempPerm104 = fTemp140;
-																																	self.fTempPerm105 = fTemp141;
-																																	self.fTempPerm106 = fTemp142;
-																																	self.fTempPerm107 = fTemp143;
-																																	self.fTempPerm108 = fTemp144;
-																																	self.fTempPerm109 = fTemp145;
-																																	self.fTempPerm110 = fTemp146;
-																																	self.fTempPerm111 = fTemp147;
-																																	self.fTempPerm112 = fTemp148;
-																																	self.fTempPerm113 = fTemp149;
-																																	self.fTempPerm114 = fTemp150;
-																																	self.fTempPerm115 = fTemp151;
-																																	self.fTempPerm116 = fTemp152;
-																																	self.fTempPerm117 = fTemp153;
-																																	self.fTempPerm118 = fTemp154;
-																																	self.fTempPerm119 = fTemp155;
-																																	self.fTempPerm120 = fTemp156;
-																																	self.iTempPerm121 = iTemp157;
-																																	self.fTempPerm122 = fTemp158;
-																																	self.fTempPerm123 = fTemp159;
-																																	self.fTempPerm124 = fTemp160;
-																																	self.fTempPerm125 = fTemp161;
-																																	self.fTempPerm126 = fTemp162;
-																																	self.fTempPerm127 = fTemp163;
-																																	self.fTempPerm128 = fTemp164;
-																																	self.fTempPerm129 = fTemp165;
-																																	self.fTempPerm130 = fTemp166;
-																																	self.fTempPerm131 = fTemp167;
-																																	self.fTempPerm132 = fTemp168;
-																																	self.fTempPerm133 = fTemp169;
-																																	self.fTempPerm134 = fTemp170;
-																																	self.fTempPerm135 = fTemp171;
-																																	self.fTempPerm136 = fTemp172;
-																																	self.fTempPerm137 = fTemp173;
-																																	self.fTempPerm138 = fTemp176;
-																																	self.fTempPerm139 = fTemp177;
-																																}
+																																		if iSlow66 & iSlow43 != 0 {
+																																			fTemp187 = F32::tanh(1.7 * self.fRec76[1] + 0.15) - self.fConst9;
+																																			fTemp188 = fTemp186 - (self.fConst10 * fTemp176 * fTemp187 + self.fRec77[1]);
+																																			fTemp189 = fTemp45 * fTemp188 / fTemp177;
+																																			fTemp190 = self.fConst10 * fTemp187;
+																																			self.fRec76[0] = fTemp190 + 2.0 * fTemp189;
+																																			fTemp191 = fTemp190 + fTemp189;
+																																			fTemp192 = fTemp45 * fTemp191;
+																																			self.fRec77[0] = self.fRec77[1] + 2.0 * fTemp192;
+																																			fRec78 = self.fRec77[1] + fTemp192;
+																																			fRec79 = fTemp191;
+																																			fRec80 = fTemp188 / fTemp177;
+																																			fTemp193 = fRec78 + fRec80;
+																																			fTemp194 = fSlow38 * (fTemp185 * if iTemp34 != 0 {2.0 * fTemp193 * fTemp62 + fRec80 * fTemp61} else {fRec78 * fTemp60 + 2.0 * fTemp193 * fTemp33} + fRec79 * fTemp51);
+																																		}
+																																			if iSlow43 != 0 {
+																																				fTemp195 = fSlow42 * if iSlow39 != 0 {fSlow67 * fTemp194} else {fTemp186};
+																																			}
+																																				let mut fTemp196: F32 = fSlow73 * fTemp195 + fSlow72 * fTemp175 + fSlow70 * fTemp132 + fSlow68 * fTemp72;
+																																				let mut fTemp197: F32 = (iTemp31) as F32;
+																																				if (fTemp197 != 0.0) as i32 != 0 {
+																																					fTemp198 = F32::max(self.fRec20[0], 0.001);
+																																					fTemp199 = 0.8 * (fTemp197 * F32::tanh(1.25 * fTemp198 * fTemp196) * F32::powf(1e+01, 0.1 * self.fRec20[0]) / fTemp198);
+																																				}
+																																					let mut fTemp200: F32 = if iTemp31 != 0 {((iTemp31 != 0) as i32) as u32 as F32 * fTemp199} else {fTemp196} + 4.656613e-16 * fTemp30 * ((fTemp29 > 2.0) as i32) as u32 as F32;
+																																					self.fRec10[0] = 2.0 * (self.fRec10[1] + fTemp25 * (fTemp200 - self.fRec10[1]) / fTemp26) - self.fRec10[1];
+																																					let mut fTemp201: F32 = 1.0 - fTemp25 / fTemp26;
+																																					let mut fTemp202: F32 = 1.0 - self.fRec13[1];
+																																					let mut fTemp203: F32 = 1.0 - fTemp25 * fTemp29 * fTemp202 * fTemp201 / fTemp26;
+																																					let mut fTemp204: F32 = fTemp200 + self.fRec12[1] - (self.fRec10[1] + fTemp25 * self.fRec11[1] / fTemp26);
+																																					let mut fTemp205: F32 = fTemp29 * fTemp202 * fTemp201 * fTemp204 / fTemp203;
+																																					let mut fTemp206: F32 = fTemp25 * (fTemp205 - self.fRec11[1]) / fTemp26;
+																																					self.fRec11[0] = 2.0 * (self.fRec11[1] + fTemp206) - self.fRec11[1];
+																																					self.fRec12[0] = 2.0 * (self.fRec12[1] + fTemp25 * (fTemp205 - (fTemp206 + self.fRec11[1] + self.fRec12[1])) / fTemp26) - self.fRec12[1];
+																																					let mut fTemp207: F32 = fTemp29 * fTemp201 * fTemp204;
+																																					let mut fTemp208: F32 = if ((fTemp207 / fTemp203) < 0.0) as i32 != 0 {0.85} else {1.0};
+																																					let mut fTemp209: F32 = VoiceDsp_faustpower2_f(fTemp29) * VoiceDsp_faustpower2_f(fTemp201) * VoiceDsp_faustpower2_f(fTemp204) / (VoiceDsp_faustpower2_f(fTemp203) * VoiceDsp_faustpower2_f(fTemp208));
+																																					self.fRec13[0] = 1.0 - if (fTemp209 < 9.0) as i32 != 0 {(fTemp209 + 27.0) / (9.0 * fTemp209 + 27.0)} else {1.0 / F32::max(F32::abs(fTemp207 / (fTemp203 * fTemp208)), 1e-09)};
+																																					let mut fRec14: F32 = fTemp201 * fTemp204 / fTemp203;
+																																					*output0 = fSlow74 * ((*input1 + fRec14 * self.fRec5[0]) * (fTemp14 * (fTemp14 * (fTemp14 * (fTemp14 * (0.0013333 * fTemp14 + 0.0096181) + 0.0555041) + 0.240227) + 0.693147) + 1.0) * (1 << std::cmp::min(30, std::cmp::max(0, iTemp13))) as F32 / (1 << std::cmp::min(30, std::cmp::max(0, -iTemp13))) as F32);
+																																					*output1 = fTemp43;
+																																					*output2 = fTemp36;
+																																					*output3 = self.fRec22[0];
+																																					*output4 = fTemp51;
+																																					*output5 = self.fRec16[0];
+																																					*output6 = self.fRec18[0];
+																																					self.fVec0[1] = self.fVec0[0];
+																																					self.iVec1[1] = self.iVec1[0];
+																																					self.fVec2[1] = self.fVec2[0];
+																																					self.fRec0[1] = self.fRec0[0];
+																																					self.fRec1[1] = self.fRec1[0];
+																																					if iTemp4 != 0 {
+																																						self.iRec3[1] = self.iRec3[0];
+																																						self.fRec2[1] = self.fRec2[0];
+																																						self.fRec4[1] = self.fRec4[0];
+																																					}
+																																						self.fRec6[1] = self.fRec6[0];
+																																						self.fRec7[1] = self.fRec7[0];
+																																						self.fRec8[1] = self.fRec8[0];
+																																						self.fRec9[1] = self.fRec9[0];
+																																						self.fRec5[1] = self.fRec5[0];
+																																						self.fVec3[1] = self.fVec3[0];
+																																						self.fRec15[1] = self.fRec15[0];
+																																						self.fRec16[1] = self.fRec16[0];
+																																						self.fVec4[1] = self.fVec4[0];
+																																						self.fRec17[1] = self.fRec17[0];
+																																						self.fRec18[1] = self.fRec18[0];
+																																						self.iRec19[1] = self.iRec19[0];
+																																						self.fRec20[1] = self.fRec20[0];
+																																						self.fVec5[1] = self.fVec5[0];
+																																						self.fRec21[1] = self.fRec21[0];
+																																						self.fRec22[1] = self.fRec22[0];
+																																						self.fRec28[1] = self.fRec28[0];
+																																						self.fVec6[1] = self.fVec6[0];
+																																						self.fRec29[1] = self.fRec29[0];
+																																						self.fRec30[1] = self.fRec30[0];
+																																						if iTemp4 != 0 {
+																																							self.fRec33[1] = self.fRec33[0];
+																																							self.fRec32[1] = self.fRec32[0];
+																																							self.fVec7[1] = self.fVec7[0];
+																																							self.fRec31[1] = self.fRec31[0];
+																																						}
+																																							self.fVec8[1] = self.fVec8[0];
+																																							self.fRec34[1] = self.fRec34[0];
+																																							self.fRec35[1] = self.fRec35[0];
+																																							self.fVec9[1] = self.fVec9[0];
+																																							self.fRec36[1] = self.fRec36[0];
+																																							self.fRec37[1] = self.fRec37[0];
+																																							if iSlow37 != 0 {
+																																								self.fRec23[1] = self.fRec23[0];
+																																								self.fRec24[1] = self.fRec24[0];
+																																							}
+																																								if iSlow66 & iSlow37 != 0 {
+																																									self.fRec38[1] = self.fRec38[0];
+																																									self.fRec39[1] = self.fRec39[0];
+																																								}
+																																									if iSlow46 != 0 {
+																																										self.fRec43[1] = self.fRec43[0];
+																																										self.fRec44[1] = self.fRec44[0];
+																																										self.fRec45[1] = self.fRec45[0];
+																																										self.fRec46[1] = self.fRec46[0];
+																																										self.fRec47[1] = self.fRec47[0];
+																																										self.fRec48[1] = self.fRec48[0];
+																																										self.fRec49[1] = self.fRec49[0];
+																																										self.fRec50[1] = self.fRec50[0];
+																																										self.fRec51[1] = self.fRec51[0];
+																																										self.fRec52[1] = self.fRec52[0];
+																																										self.fRec53[1] = self.fRec53[0];
+																																										self.fRec54[1] = self.fRec54[0];
+																																										self.fRec55[1] = self.fRec55[0];
+																																									}
+																																										if iSlow49 != 0 {
+																																											self.fRec57[1] = self.fRec57[0];
+																																											self.fRec58[1] = self.fRec58[0];
+																																											self.fRec59[1] = self.fRec59[0];
+																																											self.fRec60[1] = self.fRec60[0];
+																																											self.fRec61[1] = self.fRec61[0];
+																																											self.fRec62[1] = self.fRec62[0];
+																																											self.fRec63[1] = self.fRec63[0];
+																																											self.fRec64[1] = self.fRec64[0];
+																																											self.fRec65[1] = self.fRec65[0];
+																																											self.fRec66[1] = self.fRec66[0];
+																																											self.fRec67[1] = self.fRec67[0];
+																																											self.fRec68[1] = self.fRec68[0];
+																																										}
+																																											self.fRec69[1] = self.fRec69[0];
+																																											if iSlow43 != 0 {
+																																												self.fRec71[1] = self.fRec71[0];
+																																												self.fRec72[1] = self.fRec72[0];
+																																											}
+																																												if iSlow66 & iSlow43 != 0 {
+																																													self.fRec76[1] = self.fRec76[0];
+																																													self.fRec77[1] = self.fRec77[0];
+																																												}
+																																													self.fRec10[1] = self.fRec10[0];
+																																													self.fRec11[1] = self.fRec11[0];
+																																													self.fRec12[1] = self.fRec12[0];
+																																													self.fRec13[1] = self.fRec13[0];
+																																												}
+																																												self.iTempPerm0 = iTemp5;
+																																												self.iTempPerm1 = iTemp6;
+																																												self.fTempPerm2 = fTemp9;
+																																												self.fTempPerm3 = fTemp33;
+																																												self.iTempPerm4 = iTemp34;
+																																												self.fTempPerm5 = fTemp37;
+																																												self.fTempPerm6 = fTemp38;
+																																												self.fTempPerm7 = fTemp39;
+																																												self.fTempPerm8 = fTemp40;
+																																												self.fTempPerm9 = fTemp41;
+																																												self.fTempPerm10 = fTemp44;
+																																												self.fTempPerm11 = fTemp45;
+																																												self.fTempPerm12 = fTemp46;
+																																												self.fTempPerm13 = fTemp47;
+																																												self.fTempPerm14 = fTemp48;
+																																												self.fTempPerm15 = fTemp49;
+																																												self.fTempPerm16 = fTemp52;
+																																												self.fTempPerm17 = fTemp53;
+																																												self.fTempPerm18 = fTemp54;
+																																												self.fTempPerm19 = fTemp55;
+																																												self.fTempPerm20 = fTemp56;
+																																												self.fTempPerm21 = fTemp57;
+																																												self.fTempPerm22 = fTemp58;
+																																												self.fTempPerm23 = fTemp59;
+																																												self.fTempPerm24 = fTemp60;
+																																												self.fTempPerm25 = fTemp61;
+																																												self.fTempPerm26 = fTemp62;
+																																												self.fTempPerm27 = fTemp63;
+																																												self.fTempPerm28 = fTemp64;
+																																												self.fTempPerm29 = fTemp65;
+																																												self.fTempPerm30 = fTemp66;
+																																												self.fTempPerm31 = fTemp67;
+																																												self.fTempPerm32 = fTemp68;
+																																												self.fTempPerm33 = fTemp69;
+																																												self.fTempPerm34 = fTemp70;
+																																												self.fTempPerm35 = fTemp71;
+																																												self.fTempPerm36 = fTemp72;
+																																												self.fTempPerm37 = fTemp73;
+																																												self.fTempPerm38 = fTemp74;
+																																												self.fTempPerm39 = fTemp75;
+																																												self.fTempPerm40 = fTemp76;
+																																												self.fTempPerm41 = fTemp77;
+																																												self.fTempPerm42 = fTemp78;
+																																												self.fTempPerm43 = fTemp79;
+																																												self.fTempPerm44 = fTemp80;
+																																												self.fTempPerm45 = fTemp81;
+																																												self.fTempPerm46 = fTemp82;
+																																												self.fTempPerm47 = fTemp83;
+																																												self.fTempPerm48 = fTemp84;
+																																												self.fTempPerm49 = fTemp85;
+																																												self.fTempPerm50 = fTemp86;
+																																												self.fTempPerm51 = fTemp87;
+																																												self.fTempPerm52 = fTemp88;
+																																												self.fTempPerm53 = fTemp89;
+																																												self.fTempPerm54 = fTemp90;
+																																												self.fTempPerm55 = fTemp91;
+																																												self.fTempPerm56 = fTemp92;
+																																												self.fTempPerm57 = fTemp93;
+																																												self.fTempPerm58 = fTemp94;
+																																												self.fTempPerm59 = fTemp95;
+																																												self.fTempPerm60 = fTemp96;
+																																												self.fTempPerm61 = fTemp97;
+																																												self.fTempPerm62 = fTemp98;
+																																												self.fTempPerm63 = fTemp99;
+																																												self.fTempPerm64 = fTemp100;
+																																												self.fTempPerm65 = fTemp101;
+																																												self.fTempPerm66 = fTemp102;
+																																												self.fTempPerm67 = fTemp103;
+																																												self.fTempPerm68 = fTemp104;
+																																												self.fTempPerm69 = fTemp105;
+																																												self.fTempPerm70 = fTemp106;
+																																												self.fTempPerm71 = fTemp107;
+																																												self.fTempPerm72 = fTemp108;
+																																												self.fTempPerm73 = fTemp109;
+																																												self.fTempPerm74 = fTemp110;
+																																												self.fTempPerm75 = fTemp111;
+																																												self.fTempPerm76 = fTemp112;
+																																												self.fTempPerm77 = fTemp113;
+																																												self.fTempPerm78 = fTemp114;
+																																												self.fTempPerm79 = fTemp115;
+																																												self.fTempPerm80 = fTemp116;
+																																												self.fTempPerm81 = fTemp117;
+																																												self.fTempPerm82 = fTemp118;
+																																												self.fTempPerm83 = fTemp119;
+																																												self.fTempPerm84 = fTemp120;
+																																												self.fTempPerm85 = fTemp121;
+																																												self.fTempPerm86 = fTemp122;
+																																												self.fTempPerm87 = fTemp123;
+																																												self.fTempPerm88 = fTemp124;
+																																												self.fTempPerm89 = fTemp125;
+																																												self.fTempPerm90 = fTemp126;
+																																												self.fTempPerm91 = fTemp127;
+																																												self.fTempPerm92 = fTemp128;
+																																												self.fTempPerm93 = fTemp129;
+																																												self.fTempPerm94 = fTemp130;
+																																												self.fTempPerm95 = fTemp131;
+																																												self.fTempPerm96 = fTemp132;
+																																												self.fTempPerm97 = fTemp133;
+																																												self.fTempPerm98 = fTemp134;
+																																												self.fTempPerm99 = fTemp135;
+																																												self.fTempPerm100 = fTemp136;
+																																												self.fTempPerm101 = fTemp137;
+																																												self.fTempPerm102 = fTemp138;
+																																												self.fTempPerm103 = fTemp139;
+																																												self.fTempPerm104 = fTemp140;
+																																												self.fTempPerm105 = fTemp141;
+																																												self.fTempPerm106 = fTemp142;
+																																												self.fTempPerm107 = fTemp143;
+																																												self.fTempPerm108 = fTemp144;
+																																												self.fTempPerm109 = fTemp145;
+																																												self.fTempPerm110 = fTemp146;
+																																												self.fTempPerm111 = fTemp147;
+																																												self.fTempPerm112 = fTemp148;
+																																												self.fTempPerm113 = fTemp149;
+																																												self.fTempPerm114 = fTemp150;
+																																												self.fTempPerm115 = fTemp151;
+																																												self.fTempPerm116 = fTemp152;
+																																												self.fTempPerm117 = fTemp153;
+																																												self.fTempPerm118 = fTemp154;
+																																												self.fTempPerm119 = fTemp155;
+																																												self.fTempPerm120 = fTemp156;
+																																												self.fTempPerm121 = fTemp157;
+																																												self.fTempPerm122 = fTemp158;
+																																												self.fTempPerm123 = fTemp159;
+																																												self.fTempPerm124 = fTemp160;
+																																												self.fTempPerm125 = fTemp161;
+																																												self.fTempPerm126 = fTemp162;
+																																												self.fTempPerm127 = fTemp163;
+																																												self.fTempPerm128 = fTemp164;
+																																												self.fTempPerm129 = fTemp165;
+																																												self.fTempPerm130 = fTemp166;
+																																												self.fTempPerm131 = fTemp167;
+																																												self.fTempPerm132 = fTemp168;
+																																												self.fTempPerm133 = fTemp169;
+																																												self.fTempPerm134 = fTemp170;
+																																												self.fTempPerm135 = fTemp171;
+																																												self.fTempPerm136 = fTemp172;
+																																												self.fTempPerm137 = fTemp173;
+																																												self.fTempPerm138 = fTemp174;
+																																												self.fTempPerm139 = fTemp175;
+																																												self.fTempPerm140 = fTemp176;
+																																												self.fTempPerm141 = fTemp177;
+																																												self.fTempPerm142 = fTemp178;
+																																												self.fTempPerm143 = fTemp179;
+																																												self.fTempPerm144 = fTemp180;
+																																												self.fTempPerm145 = fTemp181;
+																																												self.fTempPerm146 = fTemp182;
+																																												self.fTempPerm147 = fTemp183;
+																																												self.fTempPerm148 = fTemp184;
+																																												self.fTempPerm149 = fTemp185;
+																																												self.fTempPerm150 = fTemp186;
+																																												self.fTempPerm151 = fTemp187;
+																																												self.fTempPerm152 = fTemp188;
+																																												self.fTempPerm153 = fTemp189;
+																																												self.fTempPerm154 = fTemp190;
+																																												self.fTempPerm155 = fTemp191;
+																																												self.fTempPerm156 = fTemp192;
+																																												self.fTempPerm157 = fTemp193;
+																																												self.fTempPerm158 = fTemp194;
+																																												self.fTempPerm159 = fTemp195;
+																																												self.fTempPerm160 = fTemp198;
+																																												self.fTempPerm161 = fTemp199;
+																																											}
 
 }
 

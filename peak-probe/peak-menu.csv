@@ -1,0 +1,47 @@
+offset,section,name,source,note
+156,Voice,Pan Position,observed,centre 64
+157,Voice,Spread Mode,observed,
+166,Envelopes,Amp Hold,observed,
+167,Envelopes,Amp Repeats,observed,
+175,Envelopes,Mod Env 1 Hold,observed,
+176,Envelopes,Mod Env 1 Repeats,observed,
+183,Envelopes,Mod Env 2 Hold,inferred,same pattern as Mod Env 1 (+8)
+184,Envelopes,Mod Env 2 Repeats,inferred,same pattern as Mod Env 1 (+8)
+392,Envelopes,Amp Delay,observed,
+393,Envelopes,Mod Env 1 Delay,observed,
+394,Envelopes,Mod Env 2 Delay,inferred,next after Mod Env 1 Delay
+194,LFOs,LFO 1 Fade Sync,observed,
+195,LFOs,LFO 1 Mono Trig,observed,
+196,LFOs,LFO 1 Repeats,observed,the chart calls this One Shot (NRPN 0:75)
+208,LFOs,LFO 2 Fade Sync,inferred,LFO 1 + 14
+209,LFOs,LFO 2 Mono Trig,inferred,LFO 1 + 14
+210,LFOs,LFO 2 Repeats,inferred,LFO 1 + 14; chart One Shot (NRPN 0:84)
+362,LFOs,LFO 3 Wave,observed,
+363,LFOs,LFO 3 Rate,observed,
+364,LFOs,LFO 3 Sync,observed,
+365,LFOs,LFO 4 Wave,observed,
+366,LFOs,LFO 4 Rate,observed,
+367,LFOs,LFO 4 Sync,inferred,LFO 3 + 3
+400,LFOs,LFO 3 Phase,observed,
+401,LFOs,LFO 3 Slew,observed,
+402,LFOs,LFO 3 Fade Time,observed,
+403,LFOs,LFO 4 Phase,inferred,LFO 3 + 3
+404,LFOs,LFO 4 Slew,inferred,LFO 3 + 3
+405,LFOs,LFO 4 Fade Time,observed,
+396,Animate,Animate 1 Envs Attack,observed,
+397,Animate,Animate 1 Envs Release,observed,
+398,Animate,Animate 2 Envs Attack,observed,
+399,Animate,Animate 2 Envs Release,inferred,next after Animate 2 Envs Attack
+251,Arp,Clock BPM,observed,BPM = value + 60 (60 = 120 BPM)
+252,Arp,Clock Rate (unclear),observed,0 -> 64 when he changed "Clock Rate"
+395,Arp,Chance,observed,100 = 100%
+220,Effects,Delay L/R Ratio,observed,
+228,Effects,Delay Time Mode,observed,
+406,Effects,Delay Type,observed,1 = Crossfeed
+407,Effects,Delay Output,observed,1 = PostDamp
+250,Effects,Chorus Mode,observed,1 = Flanger
+330,FX Matrix,Slot 1 Source 1,observed,4-byte slots like the mod matrix
+331,FX Matrix,Slot 1 Source 2,inferred,
+332,FX Matrix,Slot 1 Depth,observed,centre 64
+333,FX Matrix,Slot 1 Destination,observed,
+265,Mod Matrix,Selected slot (UI state),observed,0-15; changes when browsing slots (chart: Mod Matrix Selection NRPN 0:125)

@@ -57,7 +57,8 @@ fill in as the tail grows, Freeze a sanctuary lamp. `paint.rs` has its colours, 
 `cargo run --release --example measure [time]` prints each mode's decay time, level and
 stereo correlation; `--example choir_levels` the Choir's level across Resonance and Vowel;
 `--example cpu` the cost of the heaviest settings; `--example render` writes WAVs (see its
-header for the settings it takes).
+header for the settings it takes); `--example ir` runs a WAV through one mode, wet only, and
+`tools/compare_ir.py` measures reverbs fed the same hit side by side (see character/spire.md).
 
 Fonts: Cinzel, Cormorant Garamond and Spline Sans Mono, under the SIL Open Font License
 (`plugin/assets/fonts`).

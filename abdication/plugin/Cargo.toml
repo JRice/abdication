@@ -22,6 +22,8 @@ required-features = ["standalone"]
 [dependencies]
 nih_plug = { git = "https://github.com/robbert-vdh/nih-plug.git" }
 nih_plug_vizia = { git = "https://github.com/robbert-vdh/nih-plug.git" }
+# Keyboard focus for the preset name box on Windows (shared with Oni and Akmē).
+keyfocus = { path = "../../keyfocus" }
 serde_json = "1"
 faust-types = { version = "0.2.1", default-features = false }
 wide = "0.7"
@@ -37,3 +39,4 @@ unexpected_cfgs = { level = "warn", check-cfg = ['cfg(feature, values("default-b
 lto = "fat"
 codegen-units = 1
 strip = "symbols"
+

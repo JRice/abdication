@@ -1,0 +1,24 @@
+//! The OS's keyboard focus for the panel's window. vizia's own focus moves
+//! between its views only; on Windows the host keeps the keyboard (a plugin
+//! window's clicks don't take it: baseview captures the mouse but never calls
+//! SetFocus), so the preset name entry heard no keys in Bitwig.
+
+/// Give the window under the mouse (the panel's: it was just clicked) the
+/// keyboard. Called from the panel's own (GUI) thread, which owns the window.
+#[cfg(windows)]
+pub fn take() {
+    use winapi::shared::windef::POINT;
+    use winapi::um::winuser::{GetCursorPos, SetFocus, WindowFromPoint};
+    unsafe {
+        let mut at = POINT { x: 0, y: 0 };
+        if GetCursorPos(&mut at) != 0 {
+            let window = WindowFromPoint(at);
+            if !window.is_null() {
+                SetFocus(window);
+            }
+        }
+    }
+}
+
+#[cfg(not(windows))]
+pub fn take() {}

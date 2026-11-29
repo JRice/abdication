@@ -1,0 +1,4 @@
+mask-write 0.1.0  port "Mask1", channel 1, user voice 8
+Test voice: display and sound -> yes
+INIT again: display and sound -> yes
+Done. The results are in mask-write-report.txt.

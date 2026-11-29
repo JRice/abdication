@@ -10,7 +10,7 @@ use std::f32::consts::PI;
 use nih_plug_vizia::vizia::vg::Path;
 
 use super::draw::{Painter, Text, AMBER, AMBER_DIM, SCREEN_GLASS, SOURCE_COLORS};
-use super::layout::{Rect, Screen, SLOT_DUAL, SLOT_WAVETABLE, SLOT_WINDOWS};
+use super::layout::{Rect, Screen, SLOT_DUAL, SLOT_ROMPLE, SLOT_SPIRE, SLOT_WAVETABLE, SLOT_WINDOWS};
 use super::light;
 use super::scopes::Scopes;
 use crate::modulation;
@@ -98,6 +98,12 @@ pub fn draw(p: &mut Painter, params: &SynthParams, live: &Live, screen: Screen, 
                     let on = (1..=3).filter(|i| plain(params, &format!("windows_{k}.int_{i}_on")) > 0.5).count();
                     format!("{} · {on} on · {when}", name(params, &format!("windows_{k}.base")))
                 }
+                SLOT_SPIRE => format!("{} · {} · {when}", name(params, &format!("spire_{k}.type")),
+                                      name(params, &format!("spire_{k}.wave"))),
+                SLOT_ROMPLE => {
+                    let on = (1..=4).filter(|r| plain(params, &format!("romple_{k}.gain_{r}")) > -47.99).count();
+                    format!("{on} on · {when}")
+                }
                 _ => format!("{} · {when}", name(params, &format!("ray_{k}.element"))),
             };
             if plain(params, &format!("osc_{k}.mode")) as usize == SLOT_WINDOWS {
@@ -117,8 +123,8 @@ pub fn draw(p: &mut Painter, params: &SynthParams, live: &Live, screen: Screen, 
 }
 
 /// A wave picker's picture: a wavetable's wave as its OscMod reshapes it
-/// (at the knob's depth), or an LFO's shape (`lfo`), with its name when it's
-/// one of the LFO's own.
+/// (at the knob's depth), a Spire's wave as it is, or an LFO's shape
+/// (`lfo`), with its name when it's one of the LFO's own.
 pub fn wave_box(p: &mut Painter, params: &SynthParams, live: &Live, id: &str, lfo: bool, r: Rect, hot: bool) {
     let area = r.inset(5.0, 5.0, 5.0, 5.0);
     centre_line(p, area);
@@ -130,9 +136,11 @@ pub fn wave_box(p: &mut Painter, params: &SynthParams, live: &Live, id: &str, lf
         p.trace(&plot(area, 79, |t| wave[(t * 79.0).round() as usize] * 0.85), alpha);
         return;
     }
-    let k = &id["wt_".len()..="wt_1".len() - 1];
-    let cycle = osc_mod_cycle(value, plain(params, &format!("wt_{k}.oscmod")) as i32,
-                              plain(params, &format!("wt_{k}.oscmod_depth")), live.note_hz, 120);
+    let cycle = match id.strip_prefix("wt_").and_then(|rest| rest.split_once('.')) {
+        Some((k, _)) => osc_mod_cycle(value, plain(params, &format!("wt_{k}.oscmod")) as i32,
+                                      plain(params, &format!("wt_{k}.oscmod_depth")), live.note_hz, 120),
+        None => osc_mod_cycle(value, 0, 0.0, live.note_hz, 120),
+    };
     let n = cycle.len() - 1;
     p.trace(&plot(area, n, |t| cycle[(t * n as f32).round() as usize] * 0.85), alpha);
 }
@@ -523,7 +531,7 @@ impl FilterShape {
 
 /// The filter settings the response curve needs.
 struct FilterShape {
-    /// 0 SVF, 1 ladder, 2 101.
+    /// 0 SVF, 1 ladder, 2 101, 3 Peak.
     kind: u8,
     cutoff: f32,
     q: f32,
@@ -579,23 +587,32 @@ impl FilterShape {
     /// Magnitude (dB) at `hz`, following core.lib's morphing SVF and the
     /// MS-20 high-pass (the saturation is left out).
     fn db(&self, hz: f32) -> f32 {
-        if self.kind > 0 {
-            return self.ladder_db(hz);
+        match self.kind {
+            1 | 2 => return self.ladder_db(hz),
+            3 => return self.peak_db(hz),
+            _ => {}
         }
-        // Complex response of each SVF output at s = j*w/wc.
-        let w = hz / self.cutoff;
-        let k = 1.0 / self.q;
-        let (dr, di) = (1.0 - w * w, k * w); // denominator
-        let den = dr * dr + di * di;
-        let div = |nr: f32, ni: f32| ((nr * dr + ni * di) / den, (ni * dr - nr * di) / den);
-        let lp = div(1.0, 0.0);
-        let bp = div(0.0, w);
-        let hp = div(-w * w, 0.0);
+        let (lp, bp, hp) = svf_outputs(hz / self.cutoff, 1.0 / self.q);
         let notch = (lp.0 + hp.0, lp.1 + hp.1);
-        let mix = |a: (f32, f32), b: (f32, f32), x: f32| (a.0 * (1.0 - x) + b.0 * x, a.1 * (1.0 - x) + b.1 * x);
         let m = self.a;
         let shaped = if m <= 0.5 { mix(lp, notch, 2.0 * m) } else { mix(notch, hp, 2.0 * m - 1.0) };
-        let out = mix(shaped, bp, self.b);
+        self.stages_db(mix(shaped, bp, self.b), hz)
+    }
+
+    /// The Peak's (core.lib's peakFilter): the SVF with the Peak's damping,
+    /// A from LP through BP to HP. Past the point where it sings it's drawn
+    /// just short of it; Overdrive (B) leaves the small-signal curve alone.
+    fn peak_db(&self, hz: f32) -> f32 {
+        let r = (127.0 * (self.q - 0.5) / 5.5).clamp(0.0, 140.0);
+        let k = (PEAK_K0 * (1.0 - r / PEAK_SING)).max(0.02);
+        let (lp, bp, hp) = svf_outputs(hz / self.cutoff, k);
+        let m = self.a;
+        let shaped = if m <= 0.5 { mix(lp, bp, 2.0 * m) } else { mix(bp, hp, 2.0 * m - 1.0) };
+        self.stages_db(shaped, hz)
+    }
+
+    /// One stage's complex response as dB, squared for 4-Pole, with the HPF.
+    fn stages_db(&self, out: (f32, f32), hz: f32) -> f32 {
         let mut mag = (out.0 * out.0 + out.1 * out.1).sqrt();
         if self.four_pole {
             mag *= mag;
@@ -603,6 +620,26 @@ impl FilterShape {
         mag *= self.hpf_mag(hz);
         20.0 * mag.max(1e-6).log10()
     }
+}
+
+/// core.lib's peakK0 and peakSing: the Peak's damping at Resonance 0, and
+/// the Resonance (of its 127) where it reaches 0.
+const PEAK_K0: f32 = 1.72;
+const PEAK_SING: f32 = 115.0;
+
+type Complex = (f32, f32);
+
+fn mix(a: Complex, b: Complex, x: f32) -> Complex {
+    (a.0 * (1.0 - x) + b.0 * x, a.1 * (1.0 - x) + b.1 * x)
+}
+
+/// A two-pole SVF's lowpass, bandpass (unnormalized) and highpass at
+/// s = j*w (w in units of the cutoff), damping k = 1/Q.
+fn svf_outputs(w: f32, k: f32) -> (Complex, Complex, Complex) {
+    let (dr, di) = (1.0 - w * w, k * w); // denominator
+    let den = dr * dr + di * di;
+    let div = |nr: f32, ni: f32| ((nr * dr + ni * di) / den, (ni * dr - nr * di) / den);
+    (div(1.0, 0.0), div(0.0, w), div(-w * w, 0.0))
 }
 
 fn filter(p: &mut Painter, params: &SynthParams, live: &Live, r: Rect) {

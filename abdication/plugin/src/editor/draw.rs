@@ -527,6 +527,10 @@ impl<'a> Painter<'a> {
                 self.text(cx, y, label, Text::label(10.0, tint));
                 self.text_in(Rect::new(cell.x - 6.0, y + 7.0, cell.w + 12.0, 14.0), text, Text::mono(10.0, VALUE_TEXT));
             }
+            LabelAt::Under => {
+                let y = cell.bottom() - 13.0;
+                self.text_in(Rect::new(cell.x - 2.0, y, cell.w + 4.0, 12.0), text, Text::mono(9.5, VALUE_TEXT));
+            }
             LabelAt::BelowRight(dx) => {
                 let y = cell.y + size + 9.0;
                 self.text(cx + dx, y, label, Text::label(11.0, tint));

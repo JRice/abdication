@@ -1,0 +1,69 @@
+{
+ "note": "Single cycles from Jeremy's ROMpler captures (Jade, Triton, XV), made by tools/prep-romples.py (each a loop that was one cycle repeating unchanged, averaged and band-limited). Names are the menus'; keep them to 9 characters or fewer (the picker's cells).",
+ "waves": [
+  {
+   "file": "Jade Fat Saw.wav",
+   "name": "Fat Saw"
+  },
+  {
+   "file": "Jade Fat Square.wav",
+   "name": "Fat Sqr"
+  },
+  {
+   "file": "Jade Flute Tone C1.wav",
+   "name": "Flute"
+  },
+  {
+   "file": "Jade Harp 1.wav",
+   "name": "Harp 1"
+  },
+  {
+   "file": "Jade Harp Harm.wav",
+   "name": "Harp Harm"
+  },
+  {
+   "file": "Jade Nasty.wav",
+   "name": "Nasty"
+  },
+  {
+   "file": "Jade Syn Pulse 1.wav",
+   "name": "Syn Pulse"
+  },
+  {
+   "file": "Jade Syn Saw 1.wav",
+   "name": "Syn Saw 1"
+  },
+  {
+   "file": "Jade Syn Saw 2.wav",
+   "name": "Syn Saw 2"
+  },
+  {
+   "file": "Jade Vocal Wave.wav",
+   "name": "Vocal"
+  },
+  {
+   "file": "Jade Wave Table.wav",
+   "name": "Wavetable"
+  },
+  {
+   "file": "Triton Marimba.wav",
+   "name": "Marimba"
+  },
+  {
+   "file": "Triton Ramp-mMG.wav",
+   "name": "Ramp mMG"
+  },
+  {
+   "file": "Triton Sine-JP.wav",
+   "name": "Sine JP"
+  },
+  {
+   "file": "Triton Triangle MG.wav",
+   "name": "Tri MG"
+  },
+  {
+   "file": "XV Harp 1a.wav",
+   "name": "XV Harp"
+  }
+ ]
+}

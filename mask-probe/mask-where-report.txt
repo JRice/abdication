@@ -1,0 +1,15 @@
+mask-where 0.1.0  port "Mask1", channel 1
+
+== Scan of voice numbers 0-1023 (about two minutes) ==
+   0 - 455  answer (456 voices): "MEGAMASK" ... "INIT...."
+MASKTEST found at voice number(s): []
+
+== Program changes ==
+bank 0 program 8 -> P08 junoled
+bank 1 program 8 -> p136 spacepian
+bank 2 program 8 -> u08 masktest
+bank 3 program 8 -> u136 init
+bank 4 program 8 -> u199 init
+bank 2 program 0 -> u00 crystal
+bank 3 program 0 -> u128 init
+Done. The results are in mask-where-report.txt.

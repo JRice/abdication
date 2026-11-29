@@ -1,0 +1,32 @@
+[workspace]
+members = ["xtask"]
+
+[package]
+name = "oni"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "lib"]
+
+[features]
+# A standalone app for trying the panel without a host (not needed for the plugin).
+standalone = ["nih_plug/standalone"]
+
+[[bin]]
+name = "oni-standalone"
+required-features = ["standalone"]
+
+[dependencies]
+nih_plug = { git = "https://github.com/robbert-vdh/nih-plug.git" }
+nih_plug_vizia = { git = "https://github.com/robbert-vdh/nih-plug.git" }
+# The plugin talks to the Mask1EX's own USB MIDI port, beside Bitwig (Windows MIDI Services is multi-client).
+midir = "0.9"
+# Keyboard focus for the name box on Windows (shared with Akmē and Abdication).
+keyfocus = { path = "../../keyfocus" }
+
+
+[profile.release]
+lto = "thin"
+strip = "symbols"

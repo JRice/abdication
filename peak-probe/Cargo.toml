@@ -1,0 +1,10 @@
+[package]
+name = "peak-probe"
+version = "0.1.0"
+edition = "2021"
+description = "Checks how the Novation Peak talks over USB MIDI before building its editor plugin"
+
+[dependencies]
+midir = "0.11"
+cpal = "0.15"
+hound = "3.5"

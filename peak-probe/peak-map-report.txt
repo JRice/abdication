@@ -1,0 +1,236 @@
+Baseline: 527 bytes, "Tardis"
+Unstable bytes (ignored): []
+Edit-buffer write round trip: OK
+[  1/228] Voice / Patch Category
+[  2/228] Voice / Patch Genre
+[  3/228] Voice / Voice Mode
+[  4/228] Voice / Voice Unison
+[  5/228] Voice / Voice Unison Detune
+[  6/228] Voice / Voice Unison Spread
+[  7/228] Voice / Voice Keyboard Octave
+[  8/228] Voice / Glide Time
+[  9/228] Voice / Voice Pre-Glide
+[ 10/228] Voice / Glide On
+[ 11/228] Oscillators / Osc Common Divergence
+[ 12/228] Oscillators / Osc Common Drift
+[ 13/228] Oscillators / Osc Common Noise LPF
+[ 14/228] Oscillators / Osc Common Noise HPF
+[ 15/228] Oscillators / Osc 1 Range
+[ 16/228] Oscillators / Osc 1 Coarse
+[ 17/228] Oscillators / Osc 1 Fine
+[ 18/228] Oscillators / Osc 1 ModEnv2 > Pitch
+[ 19/228] Oscillators / Osc 1 LFO2 > Pitch
+[ 20/228] Oscillators / Osc 1 Wave
+[ 21/228] Oscillators / Osc 1 Wave More
+[ 22/228] Oscillators / Osc 1 Shape Source
+[ 23/228] Oscillators / Osc 1 Manual Shape
+[ 24/228] Oscillators / Osc 1 ModEnv1 > Shape
+[ 25/228] Oscillators / Osc 1 LFO1 > Shape
+[ 26/228] Oscillators / Osc 1 Vsync
+[ 27/228] Oscillators / Osc 1 Saw Density
+[ 28/228] Oscillators / Osc 1 Saw Density Detune
+[ 29/228] Oscillators / Osc 1 Fixed Note
+[ 30/228] Oscillators / Osc 1 Bend Range
+[ 31/228] Oscillators / Osc 2 Range
+[ 32/228] Oscillators / Osc 2 Coarse
+[ 33/228] Oscillators / Osc 2 Fine
+[ 34/228] Oscillators / Osc 2 ModEnv2 > Pitch
+[ 35/228] Oscillators / Osc 2 LFO2 > Pitch
+[ 36/228] Oscillators / Osc 2 Wave
+[ 37/228] Oscillators / Osc 2 Wave More
+[ 38/228] Oscillators / Osc 2 Shape Source
+[ 39/228] Oscillators / Osc 2 Manual Shape
+[ 40/228] Oscillators / Osc 2 ModEnv1 > Shape
+[ 41/228] Oscillators / Osc 2 LFO1 > Shape
+[ 42/228] Oscillators / Osc 2 Vsync
+[ 43/228] Oscillators / Osc 2 Saw Density
+[ 44/228] Oscillators / Osc 2 Saw Density Detune
+[ 45/228] Oscillators / Osc 2 Fixed Note
+[ 46/228] Oscillators / Osc 2 Bend Range
+[ 47/228] Oscillators / Osc 3 Range
+[ 48/228] Oscillators / Osc 3 Coarse
+[ 49/228] Oscillators / Osc 3 Fine
+[ 50/228] Oscillators / Osc 3 ModEnv2 > Pitch
+[ 51/228] Oscillators / Osc 3 LFO2 > Pitch
+[ 52/228] Oscillators / Osc 3 Wave
+[ 53/228] Oscillators / Osc 3 Wave More
+[ 54/228] Oscillators / Osc 3 Shape Source
+[ 55/228] Oscillators / Osc 3 Manual Shape
+[ 56/228] Oscillators / Osc 3 ModEnv1 > Shape
+[ 57/228] Oscillators / Osc 3 LFO1 > Shape
+[ 58/228] Oscillators / Osc 3 Vsync
+[ 59/228] Oscillators / Osc 3 Saw Density
+[ 60/228] Oscillators / Osc 3 Saw Density Detune
+[ 61/228] Oscillators / Osc 3 Fixed Note
+[ 62/228] Oscillators / Osc 3 Bend Range
+[ 63/228] Mixer / Osc 1 Level
+[ 64/228] Mixer / Osc 2 Level
+[ 65/228] Mixer / Osc 3 Level
+[ 66/228] Mixer / Ring 1*2 Level
+[ 67/228] Mixer / Noise Level
+[ 68/228] Mixer / Patch Level
+[ 69/228] Mixer / VCA Gain
+[ 70/228] Mixer / Dry Level
+[ 71/228] Mixer / Wet Level
+[ 72/228] Filter / Overdrive
+[ 73/228] Filter / Post Drive
+[ 74/228] Filter / Slope
+[ 75/228] Filter / Shape
+[ 76/228] Filter / Key Tracking
+[ 77/228] Filter / Resonance
+[ 78/228] Filter / Frequency
+[ 79/228] Filter / LFO1 > Filter
+[ 80/228] Filter / Osc3 > Filter
+[ 81/228] Filter / Env Select
+[ 82/228] Filter / AmpEnv > Filter
+[ 83/228] Filter / ModEnv1 > Filter
+[ 84/228] Filter / Divergence
+[ 85/228] Envelopes / Amp Attack
+[ 86/228] Envelopes / Amp Decay
+[ 87/228] Envelopes / Amp Sustain
+[ 88/228] Envelopes / Amp Release
+[ 89/228] Envelopes / Amp Velocity
+[ 90/228] Envelopes / Amp Trigger
+[ 91/228] Envelopes / Mod Env Select
+[ 92/228] Envelopes / Mod Env 1 Attack
+[ 93/228] Envelopes / Mod Env 1 Decay
+[ 94/228] Envelopes / Mod Env 1 Sustain
+[ 95/228] Envelopes / Mod Env 1 Release
+[ 96/228] Envelopes / Mod Env 1 Velocity
+[ 97/228] Envelopes / Mod Env 1 Trigger
+[ 98/228] Envelopes / Mod Env 2 Attack
+[ 99/228] Envelopes / Mod Env 2 Decay
+[100/228] Envelopes / Mod Env 2 Sustain
+[101/228] Envelopes / Mod Env 2 Release
+[102/228] Envelopes / Mod Env 2 Velocity
+[103/228] Envelopes / Mod Env 2 Trigger
+[104/228] LFOs / LFO 1 Range
+[105/228] LFOs / LFO 1 Rate
+[106/228] LFOs / LFO 1 Sync Rate
+[107/228] LFOs / LFO 1 Wave
+[108/228] LFOs / LFO 1 Phase
+[109/228] LFOs / LFO 1 Slew
+[110/228] LFOs / LFO 1 Fade Time
+[111/228] LFOs / LFO 1 Fade In/Out
+[112/228] LFOs / LFO 1 One Shot
+[113/228] LFOs / LFO 1 Common
+[114/228] LFOs / LFO 2 Range
+[115/228] LFOs / LFO 2 Rate
+[116/228] LFOs / LFO 2 Sync Rate
+[117/228] LFOs / LFO 2 Wave
+[118/228] LFOs / LFO 2 Phase
+[119/228] LFOs / LFO 2 Slew
+[120/228] LFOs / LFO 2 Fade Time
+[121/228] LFOs / LFO 2 Fade In/Out
+[122/228] LFOs / LFO 2 One Shot
+[123/228] LFOs / LFO 2 Common
+[124/228] Effects / Distortion Level
+[125/228] Effects / Master Bypass
+[126/228] Effects / Routing
+[127/228] Effects / Delay Level
+[128/228] Effects / Delay Time
+[129/228] Effects / Delay Width
+[130/228] Effects / Delay Sync
+[131/228] Effects / Delay Sync Time
+[132/228] Effects / Delay Feedback
+[133/228] Effects / Delay LP Damp
+[134/228] Effects / Delay HP Damp
+[135/228] Effects / Delay Slew Rate
+[136/228] Effects / Reverb Level
+[137/228] Effects / Reverb Type
+[138/228] Effects / Reverb Time
+[139/228] Effects / Reverb Damping LP
+[140/228] Effects / Reverb Damping HP
+[141/228] Effects / Reverb Size
+[142/228] Effects / Reverb Mod
+[143/228] Effects / Reverb Mod Rate
+[144/228] Effects / Reverb Low Pass
+[145/228] Effects / Reverb High Pass
+[146/228] Effects / Reverb Pre Delay
+[147/228] Effects / Chorus Level
+[148/228] Effects / Chorus Type
+[149/228] Effects / Chorus Rate
+[150/228] Effects / Chorus Mod Depth
+[151/228] Effects / Chorus Feedback
+[152/228] Effects / Chorus LP
+[153/228] Effects / Chorus HP
+[154/228] Arp / Sync Rate
+[155/228] Arp / Type
+[156/228] Arp / Rhythm
+[157/228] Arp / Octave
+[158/228] Arp / Gate
+[159/228] Arp / Swing
+[160/228] Arp / On
+[161/228] Arp / Key Latch
+[162/228] Arp / Key Sync
+[163/228] Arp / Animate 1 Hold  (no change seen)
+[164/228] Arp / Animate 2 Hold  (no change seen)
+[165/228] Mod Matrix / Slot 1 Source 1
+[166/228] Mod Matrix / Slot 1 Source 2
+[167/228] Mod Matrix / Slot 1 Depth
+[168/228] Mod Matrix / Slot 1 Destination
+[169/228] Mod Matrix / Slot 2 Source 1
+[170/228] Mod Matrix / Slot 2 Source 2
+[171/228] Mod Matrix / Slot 2 Depth
+[172/228] Mod Matrix / Slot 2 Destination
+[173/228] Mod Matrix / Slot 3 Source 1
+[174/228] Mod Matrix / Slot 3 Source 2
+[175/228] Mod Matrix / Slot 3 Depth
+[176/228] Mod Matrix / Slot 3 Destination
+[177/228] Mod Matrix / Slot 4 Source 1
+[178/228] Mod Matrix / Slot 4 Source 2
+[179/228] Mod Matrix / Slot 4 Depth
+[180/228] Mod Matrix / Slot 4 Destination
+[181/228] Mod Matrix / Slot 5 Source 1
+[182/228] Mod Matrix / Slot 5 Source 2
+[183/228] Mod Matrix / Slot 5 Depth
+[184/228] Mod Matrix / Slot 5 Destination
+[185/228] Mod Matrix / Slot 6 Source 1
+[186/228] Mod Matrix / Slot 6 Source 2
+[187/228] Mod Matrix / Slot 6 Depth
+[188/228] Mod Matrix / Slot 6 Destination
+[189/228] Mod Matrix / Slot 7 Source 1
+[190/228] Mod Matrix / Slot 7 Source 2
+[191/228] Mod Matrix / Slot 7 Depth
+[192/228] Mod Matrix / Slot 7 Destination
+[193/228] Mod Matrix / Slot 8 Source 1
+[194/228] Mod Matrix / Slot 8 Source 2
+[195/228] Mod Matrix / Slot 8 Depth
+[196/228] Mod Matrix / Slot 8 Destination
+[197/228] Mod Matrix / Slot 9 Source 1
+[198/228] Mod Matrix / Slot 9 Source 2
+[199/228] Mod Matrix / Slot 9 Depth
+[200/228] Mod Matrix / Slot 9 Destination
+[201/228] Mod Matrix / Slot 10 Source 1
+[202/228] Mod Matrix / Slot 10 Source 2
+[203/228] Mod Matrix / Slot 10 Depth
+[204/228] Mod Matrix / Slot 10 Destination
+[205/228] Mod Matrix / Slot 11 Source 1
+[206/228] Mod Matrix / Slot 11 Source 2
+[207/228] Mod Matrix / Slot 11 Depth
+[208/228] Mod Matrix / Slot 11 Destination
+[209/228] Mod Matrix / Slot 12 Source 1
+[210/228] Mod Matrix / Slot 12 Source 2
+[211/228] Mod Matrix / Slot 12 Depth
+[212/228] Mod Matrix / Slot 12 Destination
+[213/228] Mod Matrix / Slot 13 Source 1
+[214/228] Mod Matrix / Slot 13 Source 2
+[215/228] Mod Matrix / Slot 13 Depth
+[216/228] Mod Matrix / Slot 13 Destination
+[217/228] Mod Matrix / Slot 14 Source 1
+[218/228] Mod Matrix / Slot 14 Source 2
+[219/228] Mod Matrix / Slot 14 Depth
+[220/228] Mod Matrix / Slot 14 Destination
+[221/228] Mod Matrix / Slot 15 Source 1
+[222/228] Mod Matrix / Slot 15 Source 2
+[223/228] Mod Matrix / Slot 15 Depth
+[224/228] Mod Matrix / Slot 15 Destination
+[225/228] Mod Matrix / Slot 16 Source 1
+[226/228] Mod Matrix / Slot 16 Source 2
+[227/228] Mod Matrix / Slot 16 Depth
+[228/228] Mod Matrix / Slot 16 Destination
+
+Starting patch restored (nothing was stored).
+Parameters with no change seen (2): Arp / Animate 1 Hold; Arp / Animate 2 Hold
+Data bytes no parameter touched (250): 34=00 35=00 36=00 37=00 38=00 39=00 40=00 41=00 42=00 43=00 44=00 45=00 46=00 47=00 56=00 61=00 81=00 82=00 102=00 103=00 123=00 124=00 154=00 155=00 156=40 157=00 158=00 159=00 166=00 167=00 175=00 176=00 183=00 184=00 194=01 195=00 198=00 208=01 209=00 212=00 214=00 217=00 220=02 228=00 229=00 230=00 242=00 250=00 251=3C 252=00 262=00 263=00 264=00 265=03 330=00 331=00 332=40 333=00 334=00 335=00 336=40 337=00 338=00 339=00 340=40 341=00 342=00 343=00 344=40 345=00 346=00 347=00 348=00 349=00 350=00 351=00 352=00 353=00 354=00 355=00 356=00 357=00 358=00 359=00 360=00 361=00 362=00 363=00 364=00 365=00 366=00 367=00 368=00 369=00 370=00 371=00 372=00 373=00 374=00 375=00 376=00 377=00 378=00 379=00 380=00 381=00 382=00 383=00 384=00 385=00 386=00 387=00 388=00 389=00 390=00 391=00 392=00 393=00 394=00 395=64 396=00 397=00 398=00 399=00 400=00 401=00 402=00 403=00 404=00 405=00 406=00 407=00 408=00 409=00 410=00 411=00 412=00 413=00 414=00 415=00 416=00 417=00 418=00 419=00 420=00 421=00 422=00 423=00 424=00 425=00 426=00 427=00 428=00 429=00 430=00 431=00 432=00 433=00 434=00 435=00 436=00 437=00 438=00 439=00 440=00 441=00 442=00 443=00 444=00 445=00 446=00 447=00 448=00 449=00 450=00 451=00 452=00 453=00 454=00 455=00 456=00 457=00 458=00 459=00 460=00 461=00 462=00 463=00 464=00 465=00 466=00 467=00 468=00 469=00 470=00 471=00 472=00 473=00 474=00 475=00 476=00 477=00 478=00 479=00 480=00 481=00 482=00 483=00 484=00 485=00 486=00 487=00 488=00 489=00 490=00 491=00 492=00 493=00 494=00 495=00 496=00 497=00 498=00 499=00 500=00 501=00 502=00 503=00 504=00 505=00 506=00 507=00 508=00 509=00 510=00 511=00 512=00 513=00 514=00 515=00 516=00 517=00 518=00 519=00 520=00 521=00 522=00 523=00 524=00 525=00
+Send back peak-map.csv and peak-map-report.txt.

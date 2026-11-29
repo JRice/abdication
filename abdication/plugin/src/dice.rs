@@ -181,10 +181,12 @@ fn osc2_semitones(rng: &mut Rng) -> f32 {
 }
 
 /// A wavetable's five waves: usually neighbours in one set (WAVE_SETS: A8,
-/// M8, M16, as ranges of the menus' indices; waves in a set are related to
-/// one another), moving in one direction.
+/// M8, M16, ROM, as ranges of the menus' indices; waves in a set are related
+/// to one another, except ROM's, which are only from the same machines),
+/// moving in one direction.
 fn wave_path(rng: &mut Rng) -> [f32; 5] {
-    let (lo, end) = rng.weighted(&[(WAVE_SETS[0], 0.55), (WAVE_SETS[1], 0.25), (WAVE_SETS[2], 0.2)]);
+    let (lo, end) = rng.weighted(&[(WAVE_SETS[0], 0.5), (WAVE_SETS[1], 0.23), (WAVE_SETS[2], 0.19),
+                                   (WAVE_SETS[3], 0.08)]);
     let first = rng.int(lo, end);
     if rng.chance(0.3) {
         return [first, rng.int(lo, end), rng.int(lo, end), rng.int(lo, end), rng.int(lo, end)].map(|w| w as f32);
@@ -268,6 +270,65 @@ fn roll_windows(rng: &mut Rng, p: &mut Patch, k: usize) {
         p.set(&f("len"), if rng.chance(0.7) { rng.range((0.05, 0.25)) } else { rng.range((0.25, 0.5)) });
         // Pitch: mostly ×1, now and then a small whole ratio (×2, ×3, ×4).
         p.set(&f("pitch"), rng.weighted(&[(0.0, 0.78), (1.0, 0.1), (3f32.log2(), 0.06), (2.0, 0.06)]));
+    }
+}
+
+/// Slot `k`'s Spire: any type; a basic wave half the time, else any; A
+/// modest; HardFM on a step's ratio (mostly ×1 or ×2), now and then in its
+/// detune zone; SawPWM's width and Vowel's size near the middle; Wt Mix
+/// mostly off.
+fn roll_spire(rng: &mut Rng, p: &mut Patch, k: usize) {
+    use crate::spire::RATIOS;
+    let id = |name: &str| format!("spire_{k}.{name}");
+    let kind = rng.int(0, 3);
+    p.set(&id("type"), kind as f32);
+    let wave = if rng.chance(0.5) { rng.int(0, 4) } else { rng.int(4, crate::wavelib::WAVE_COUNT as i32) };
+    p.set(&id("wave"), wave as f32);
+    p.set(&id("a"), rng.range((0.1, 0.6)));
+    let b = match kind {
+        0 => {
+            let step = rng.weighted(&[(2usize, 0.35), (5, 0.3), (0, 0.1), (7, 0.1), (8, 0.1), (4, 0.05)]);
+            let at = if rng.chance(0.2) { rng.range((0.82, 0.98)) } else { 0.5 };
+            (step as f32 + at) / RATIOS.len() as f32
+        }
+        1 => rng.range((0.2, 0.8)),
+        _ => rng.range((0.3, 0.7)),
+    };
+    p.set(&id("b"), b);
+    p.set(&id("wt_mix"), if rng.chance(0.25) { rng.range((0.2, 0.6)) } else { 0.0 });
+}
+
+/// Slot `k`'s Romple: row 1 always sounds, each other row about half the
+/// time and quieter; any waves; the other rows now and then an octave or a
+/// fifth away, and now and then panned; most filters open, some closing in,
+/// a few whistling.
+fn roll_romple(rng: &mut Rng, p: &mut Patch, k: usize) {
+    use crate::romplelib::WAVES;
+    for r in 1..=4 {
+        let id = |name: &str| format!("romple_{k}.{name}_{r}");
+        p.set(&id("wave"), rng.int(0, WAVES.len() as i32) as f32);
+        let gain = match r {
+            1 => rng.range((-3.0, 0.0)),
+            _ if rng.chance(0.5) => rng.range((-18.0, -3.0)),
+            _ => crate::romple::GAIN_OFF_DB,
+        };
+        p.set(&id("gain"), gain);
+        let semis = if r > 1 && rng.chance(0.3) { rng.weighted(&[(12.0, 0.4), (-12.0, 0.3), (7.0, 0.3)]) } else { 0.0 };
+        p.set(&id("pitch"), pitch::position(semis));
+        let pan = if r > 1 && rng.chance(0.35) { rng.range((0.2, 0.8)) * if rng.chance(0.5) { -1.0 } else { 1.0 } } else { 0.0 };
+        p.set(&id("pan"), pan);
+        let (lp, lp_res) = match rng.weighted(&[(0, 0.55), (1, 0.35), (2, 0.1)]) {
+            0 => (crate::romple::CUT_MAX, 0.0),
+            1 => (rng.log_range((300.0, 8000.0)), rng.range((0.0, 0.6))),
+            _ => (rng.log_range((500.0, 4000.0)), rng.range((0.85, 1.0))),
+        };
+        p.set(&id("lp_cut"), lp);
+        p.set(&id("lp_res"), lp_res);
+        let (hp, hp_res) = if rng.chance(0.7) { (crate::romple::CUT_MIN, 0.0) } else {
+            (rng.log_range((100.0, 2000.0)), rng.range((0.0, 0.4)))
+        };
+        p.set(&id("hp_cut"), hp);
+        p.set(&id("hp_res"), hp_res);
     }
 }
 
@@ -390,9 +451,15 @@ pub fn roll<'a>(seed: u64, ids: impl Iterator<Item = &'a str>) -> Patch {
         let plays_ray = !plays_ortho && rng.chance(0.18);
         // Or Windows (a base wave with windows onto others).
         let plays_windows = !plays_ortho && !plays_ray && rng.chance(0.12);
-        let plays_dual = plays_dual && !plays_ray && !plays_ortho && !plays_windows;
+        // Or Spire (HardFM, SawPWM, Vowel).
+        let plays_spire = !plays_ortho && !plays_ray && !plays_windows && rng.chance(0.1);
+        // Or Romple (four looped ROMpler waves, each filtered), in a Wavetable's place.
+        let plays_romple = !plays_dual && !plays_ortho && !plays_ray && !plays_windows && !plays_spire
+                           && rng.chance(0.15);
+        let plays_dual = plays_dual && !plays_ray && !plays_ortho && !plays_windows && !plays_spire && !plays_romple;
         p.set(&format!("osc_{k}.mode"),
-              if plays_ortho { 3.0 } else if plays_ray { 2.0 } else if plays_windows { 4.0 } else if plays_dual { 0.0 } else { 1.0 });
+              if plays_ortho { 3.0 } else if plays_ray { 2.0 } else if plays_windows { 4.0 } else if plays_spire { 5.0 }
+              else if plays_romple { 6.0 } else if plays_dual { 0.0 } else { 1.0 });
         // Basses sit lower. Osc 1 moves only by octaves: it's the reference.
         let semis = match (slot, kind) {
             (0, Kind::Bass) => 12.0 * rng.weighted(&[(-1.0, 0.6), (0.0, 0.3), (-2.0, 0.1)]),
@@ -428,10 +495,12 @@ pub fn roll<'a>(seed: u64, ids: impl Iterator<Item = &'a str>) -> Patch {
         roll_ray(rng, p, k);
         roll_ortho(rng, p, k, kind);
         roll_windows(rng, p, k);
+        roll_spire(rng, p, k);
+        roll_romple(rng, p, k);
 
         if sounds && plays_dual {
             duals.push(slot);
-        } else if sounds && !plays_ray && !plays_ortho {
+        } else if sounds && !plays_ray && !plays_ortho && !plays_spire && !plays_romple {
             wavetables.push((slot, oscmod));
         }
     }
@@ -491,14 +560,19 @@ pub fn roll<'a>(seed: u64, ids: impl Iterator<Item = &'a str>) -> Patch {
     p.set("filter.4_pole", rng.chance(0.35) as i32 as f32);
     // Mostly the SVF (A its morph, B its bandpass); a lowpass now and then is
     // one of the 4-pole lowpasses (A spreads its poles, B moves its cutoff by
-    // the noise), mostly as they are.
+    // the noise), mostly as they are, or the Peak's (its lowpass; B, its
+    // Overdrive, sometimes up).
     let lowpass = morph == 0.0 && bandpass == 0.0;
-    let ladder = if lowpass { rng.weighted(&[(0, 0.6), (1, 0.2), (2, 0.2)]) } else { 0 };
-    p.set("filter.type", ladder as f32);
-    match ladder {
+    let filter_kind = if lowpass { rng.weighted(&[(0, 0.5), (1, 0.15), (2, 0.15), (3, 0.2)]) } else { 0 };
+    p.set("filter.type", filter_kind as f32);
+    match filter_kind {
         0 => {
             p.set("filter.a", morph);
             p.set("filter.b", bandpass);
+        }
+        3 => {
+            p.set("filter.a", 0.0);
+            p.set("filter.b", if rng.chance(0.3) { rng.range((0.2, 0.8)) } else { 0.0 });
         }
         _ => {
             p.set("filter.a", if rng.chance(0.25) { rng.range((0.1, 1.0)) } else { 0.0 });
@@ -627,6 +701,9 @@ mod tests {
             assert!(name("wt_2.wave_4", *lo as f32).starts_with(prefix));
             assert!(name("wt_2.wave_4", (*end - 1) as f32).starts_with(prefix));
         }
+        assert_eq!(name("wt_2.wave_4", WAVE_SETS[3].0 as f32), "Fat Saw");
+        assert_eq!(name("wt_2.wave_4", (WAVE_SETS[3].1 - 1) as f32), "XV Harp");
+        assert_eq!(WAVE_SETS[3].1 as usize, WAVE_COUNT);
         assert_eq!(WAVE_SETS[0].0 as usize, BASIC_BASE + 4);
         assert_eq!(name("wt_2.wave_5", BASIC_BASE as f32), "Sine");
         assert_eq!(name("wt_2.wave_5", BASIC_BASE as f32 + 3.0), "Square");
@@ -680,6 +757,10 @@ mod tests {
             assert!(ortho > 0.08 && ortho < 0.25, "{id}: {ortho}");
             let windows = share(&|p| v(p, id) == 4.0);
             assert!(windows > 0.04 && windows < 0.15, "{id}: {windows}");
+            let spire = share(&|p| v(p, id) == 5.0);
+            assert!(spire > 0.03 && spire < 0.12, "{id}: {spire}");
+            let romple = share(&|p| v(p, id) == 6.0);
+            assert!(romple > 0.02 && romple < 0.1, "{id}: {romple}");
         }
 
         // Most depths stay at rest (beyond the cutoff's key), and the kinds of

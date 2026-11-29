@@ -1,0 +1,165 @@
+label,offset,old,new
+Bank,17,100,110
+Bank,19,111,116
+Bank,20,116,32
+Bank,21,32,80
+Bank,22,83,97
+Bank,23,112,116
+Bank,24,97,99
+Bank,25,110,104
+Bank,26,110,32
+Bank,27,101,32
+Bank,28,114,32
+Bank,32,11,0
+Bank,57,56,0
+Bank,58,66,0
+Bank,59,85,127
+Bank,71,8,4
+Bank,104,63,64
+Bank,110,0,64
+Bank,112,4,2
+Bank,115,0,64
+Bank,125,0,127
+Bank,126,0,64
+Bank,136,64,127
+Bank,138,10,127
+Bank,139,127,0
+Bank,141,0,1
+Bank,142,2,0
+Bank,144,120,0
+Bank,145,83,127
+Bank,147,108,64
+Bank,149,127,0
+Bank,152,112,64
+Bank,161,76,90
+Bank,162,10,127
+Bank,163,22,40
+Bank,164,112,64
+Bank,169,0,2
+Bank,170,27,75
+Bank,171,0,35
+Bank,186,75,64
+Bank,187,64,0
+Bank,189,3,0
+Bank,199,2,0
+Bank,200,25,64
+Bank,202,12,16
+Bank,203,3,0
+Bank,213,98,0
+Bank,222,1,0
+Bank,223,6,7
+Bank,231,112,0
+Bank,232,0,1
+Bank,233,101,90
+Bank,236,25,64
+Bank,237,0,64
+Bank,238,58,4
+Bank,239,127,74
+Bank,240,61,0
+Bank,241,127,40
+Bank,243,48,0
+Bank,244,2,1
+Bank,245,113,20
+Bank,251,38,60
+Bank,254,1,0
+Bank,255,5,0
+Bank,257,127,64
+Bank,258,42,50
+Bank,265,1,0
+Bank,266,8,0
+Bank,267,1,0
+Bank,268,98,64
+Bank,270,14,0
+Bank,272,117,64
+Bank,273,24,0
+Amp Env Velocity,164,64,65
+LFO MonoTrig to Re-Trig,195,0,1
+Clock ClockRate to 119 BPM,251,60,59
+Mod Slot 1 Destination to Osc1Pitch,269,0,1
+Mod Slot 1 Depth to +1,268,64,65
+Unison to 2,49,0,1
+FX Gloabl Routing to "d->r->c",216,0,1
+Noise LPF to 126,59,127,126
+Noise HPF to 1,60,0,1
+Amp Env 1 Repeats to 1,167,0,1
+Amp Env 1 Hold Time,166,0,1
+Amp Env 1 Delay,392,0,1
+Mod Env 1 Velocity,173,64,65
+Mod Env 1 MonoTrig,174,1,0
+Mod Env 1 Delay,393,0,1
+Mod Env 1 Hold Time,175,0,1
+Mod Env 1 Repeats,176,0,1
+Animate 1 Envs Anim1Att,396,0,2
+Animat 1 Envs Anim1Rel,397,0,1
+Animate 2 Envs Anim2Att,398,0,1
+LFO 1 Phase,190,0,1
+LFO 1 MonoTrig,195,1,0
+LFO 1 Slew,191,0,1
+LFO 1 Fade Mode,193,0,1
+LFO 1 Fade Sync,194,1,0
+LFO 1 Repeats,196,0,1
+LFO 1 Common,197,0,1
+LFO 2 Phase,204,0,1
+LFO 2 Slew,205,0,1
+LFO 3 Waveform,362,0,1
+LFO 3 Rate,363,0,1
+LFO 3 Sync,364,0,1
+LFO 3 Phase,400,0,1
+LFO 3 Slew,401,0,1
+LFO 3 Fade Time,402,0,1
+LFO 4 Waveform,365,0,1
+LFO 4 Rate,366,1,2
+LFO 4 Fade Time,405,0,5
+Clock Rate,252,0,64
+Arp Type to Down,254,0,1
+Arp Rhythm,255,0,1
+Arp Octaves,256,0,1
+Arp Swing,258,50,51
+Arp Sync Rate,253,3,4
+Arp Key Sync,261,0,1
+Arp Chance,395,100,99
+Mod Slot 1 Depth,268,65,66
+Mod Slot 1 Modifier (to Modwheel Direct),266,0,1
+Mod Slot 1 Modifier (to Aftertouch Direct),266,1,2
+Mod Slot 2 Destination,265,0,1
+Mod Slot 2 Depth,272,64,65
+Mod Slot 3 Depth,265,1,2
+Mod Slot 16 Depth,265,2,3
+Mod Slot 16 Dest,329,0,1
+Mod Slot 16 Modifier,326,0,1
+Unison Detune,50,25,26
+Voice Spread,51,0,1
+Voice Spread Mode,157,0,1
+Voice Pan Position,156,64,65
+Voice PreGlide,54,64,65
+Voice Poly Mode,48,3,4
+Patch Level,135,64,63
+Voice Filter PostDrv,140,0,9
+Voice Filter Diverge,153,0,1
+FX Global Wet Level,138,127,125
+FX Global Dry,137,127,125
+Chorus Depth,246,64,63
+Chorus Feedback,247,64,67
+Chorus Mode (to Flanger),250,0,1
+Chorus LowPass,248,90,88
+Chorus HighPass,249,2,5
+Delay Sync,223,7,8
+Delay LP Damp,225,85,84
+Delay HP Damp,226,0,2
+Delay L/R Ratio,220,0,1
+Delay Slew Rate,227,32,33
+Delay Width,221,127,118
+Delay Time Mode,228,0,2
+Delay Type (to Crossfeed),406,0,1
+Delay Output (to PostDamp),407,0,1
+Reverb Predelay,241,40,41
+Reverb LP Damp,234,50,51
+Reverb HP Damp,235,1,2
+Reverb Size,236,64,65
+Reverb Mod Depth,237,64,65
+Reverb Mod Rate,238,4,6
+Reverb LoPass,239,74,75
+Reverb HighPass,240,0,1
+FX Slot 1 Modification (to Modwheel Direct),330,0,1
+FX Destination (to Chor Lev),333,0,1
+FX Slot 1 Depth to +1,332,64,65

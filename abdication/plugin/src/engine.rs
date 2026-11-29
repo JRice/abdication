@@ -1302,6 +1302,60 @@ mod tests {
         assert!(noisy.iter().all(|x| x.is_finite()));
     }
 
+    /// The Peak type (core.lib's peakFilter) as measured on Jeremy's Peak:
+    /// at the top of Resonance it sings at the cutoff over the saw, its
+    /// Overdrive (B) pulls the song back against the body and drives the
+    /// voice harder, its Shape (A) at the top is a high-pass, and 4-Pole is steeper.
+    #[test]
+    fn peak_filter_sings_drives_and_shapes() {
+        let take = |sets: &[(&str, f32)]| {
+            let (mut e, params) = engine();
+            for (id, v) in [("mix.balance", 1.0), ("mix.noise", 0.0), ("drive.amount", 0.0), ("filter.env_b", 0.0),
+                            ("env_a.sustain", 1.0), ("settings.drive_grit", 0.0), ("mod.filter_cutoff.key", 0.0), ("filter.type", 3.0),
+                            ("filter.cutoff", 1000.0)].iter().chain(sets) {
+                e.set_by_id(&params, id, *v);
+            }
+            e.note_on(0, 33, 1.0); // A1, 55 Hz
+            let mut out = Vec::new();
+            let mut buf = [0.0f32; MAX_BLOCK];
+            for _ in 0..400 {
+                e.render(&mut buf);
+                out.extend_from_slice(&buf);
+            }
+            out.split_off(out.len() / 2)
+        };
+        let rms = |x: &[f32]| (x.iter().map(|v| v * v).sum::<f32>() / x.len() as f32).sqrt();
+        // Level near `hz` (a Hann-windowed DFT bin over the take, the strongest
+        // within ±3 %; the window keeps the low harmonics from leaking up).
+        let near = |x: &[f32], hz: f32| {
+            let len = x.len() as f32;
+            (0..13).map(|i| {
+                let f = hz * (0.97 + 0.005 * i as f32);
+                let (mut re, mut im) = (0.0f32, 0.0f32);
+                for (n, v) in x.iter().enumerate() {
+                    let w = 0.5 - 0.5 * (std::f32::consts::TAU * n as f32 / len).cos();
+                    let ph = std::f32::consts::TAU * f * n as f32 / 48_000.0;
+                    re += w * v * ph.cos();
+                    im += w * v * ph.sin();
+                }
+                (re * re + im * im).sqrt() / x.len() as f32
+            }).fold(0.0, f32::max)
+        };
+        let plain = take(&[("filter.resonance", 0.5)]);
+        let singing = take(&[("filter.resonance", 6.0)]);
+        let driven = take(&[("filter.resonance", 6.0), ("filter.b", 1.0)]);
+        let song = |x: &[f32]| near(x, 1000.0) / near(x, 55.0);
+        assert!(song(&singing) > 4.0 * song(&plain), "no song at the cutoff: {} vs {}", song(&singing), song(&plain));
+        assert!(song(&driven) < 0.7 * song(&singing), "Overdrive didn't pull the song back");
+        let level_db = 20.0 * (rms(&take(&[("filter.resonance", 0.5), ("filter.b", 1.0)])) / rms(&plain)).log10();
+        assert!(level_db > 3.0, "Overdrive didn't drive the voice: {level_db:.1} dB");
+        let high = take(&[("filter.resonance", 0.5), ("filter.a", 1.0)]);
+        assert!(near(&high, 55.0) < 0.1 * near(&plain, 55.0), "Shape at the top isn't a high-pass");
+        let steep = take(&[("filter.resonance", 0.5), ("filter.4_pole", 1.0)]);
+        assert!(near(&steep, 2200.0) < 0.3 * near(&plain, 2200.0), "4-Pole isn't steeper");
+        assert!(driven.iter().chain(&singing).all(|x| x.is_finite()));
+    }
+
     /// The multidrive sweeps soft -> hard -> tube -> fold without jumps:
     /// neighbouring settings sound close, the level stays in a sane range,
     /// and each quarter of the knob sounds different from the others.
@@ -1708,6 +1762,64 @@ mod tests {
                     assert!(!bad, "{what}: not finite");
                     assert!(peak > 0.01 && peak < 1.5, "{what}: peak {peak}");
                     assert!(rms > 0.003, "{what}: rms {rms}");
+                    e.note_off(0, note);
+                    run(&mut e, 600);
+                }
+            }
+        }
+    }
+
+    /// A slot on Spire sounds in every type, low and high, with its knobs at
+    /// both ends and Wt Mix in, stays finite and in range, and a later note on
+    /// the same voice starts clean.
+    #[test]
+    fn spire_slots_sound() {
+        for kind in 0..3 {
+            for (a, b, mix) in [(0.0, 0.0, 0.0), (0.5, 0.5, 0.5), (1.0, 1.0, 1.0)] {
+                let (mut e, params) = engine();
+                let set = |e: &mut Engine, id: &str, v: f32| e.set_by_id(&params, id, v);
+                for (id, v) in [("osc_1.mode", 5.0), ("spire_1.type", kind as f32), ("spire_1.a", a), ("spire_1.b", b),
+                                ("spire_1.wt_mix", mix)] {
+                    set(&mut e, id, v);
+                }
+                for note in [33, 64, 100] {
+                    e.note_on(0, note, 1.0);
+                    let (peak, rms, bad) = run(&mut e, 300);
+                    let what = format!("type {kind}, a {a}, b {b}, wt mix {mix}, note {note}");
+                    assert!(!bad, "{what}: not finite");
+                    assert!(peak > 0.01 && peak < 1.5, "{what}: peak {peak}");
+                    assert!(rms > 0.003, "{what}: rms {rms}");
+                    e.note_off(0, note);
+                    run(&mut e, 600);
+                }
+            }
+        }
+    }
+
+    /// A slot on Romple sounds low and high with one row and with all four,
+    /// its filters open, closed and whistling, stays finite and in range, and
+    /// a later note on the same voice starts clean.
+    #[test]
+    fn romple_slots_sound() {
+        for rows in [1, 4] {
+            for (lp, lp_res, hp, hp_res) in [(20_000.0, 0.0, 20.0, 0.0), (800.0, 0.5, 200.0, 0.3), (2000.0, 1.0, 20.0, 1.0)] {
+                let (mut e, params) = engine();
+                let set = |e: &mut Engine, id: &str, v: f32| e.set_by_id(&params, id, v);
+                set(&mut e, "osc_1.mode", 6.0);
+                for r in 1..=4 {
+                    let f = |name: &str| format!("romple_1.{name}_{r}");
+                    set(&mut e, &f("gain"), if r <= rows { 0.0 } else { -48.0 });
+                    for (name, v) in [("lp_cut", lp), ("lp_res", lp_res), ("hp_cut", hp), ("hp_res", hp_res)] {
+                        set(&mut e, &f(name), v);
+                    }
+                }
+                for note in [33, 64, 100] {
+                    e.note_on(0, note, 1.0);
+                    let (peak, rms, bad) = run(&mut e, 300);
+                    let what = format!("{rows} rows, lp {lp} {lp_res}, hp {hp} {hp_res}, note {note}");
+                    assert!(!bad, "{what}: not finite");
+                    assert!(peak > 0.01 && peak < 1.5, "{what}: peak {peak}");
+                    assert!(rms > 0.002, "{what}: rms {rms}");
                     e.note_off(0, note);
                     run(&mut e, 600);
                 }

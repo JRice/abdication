@@ -1,0 +1,258 @@
+peak-probe 0.1.0  (windows)
+
+== Ports ==
+Inputs:
+  [0] UMC1820 MIDI In
+  [1] COBALT8
+  [2] Peak
+Outputs:
+  [0] Microsoft GS Wavetable Synth
+  [1] UMC1820 MIDI Out
+  [2] COBALT8
+  [3] Peak
+Using input  "Peak"
+Using output "Peak"
+
+== Multi-client ==
+Second input open:  OK (port is shared: multi-client)
+Two outputs open:   OK (port is shared: multi-client)
+
+== Current patch request ==
+Sending Peak header, padded: F0 00 20 29 01 10 00 7E 40 00 00 00 00 00 00 00 F7
+  got 527 bytes (expected 527)
+  header: F0 00 20 29 01 10 00 7E 00 00 00 00 00 00 00 00
+  name (bytes 16-31): "Fnit Patch      "
+  saved to current-patch.syx
+
+== Listening for 30 s ==
+Turn a few knobs on the Peak now (one at a time, slowly), and change patch once.
+   1534 ms  B0 0E 40                 ch1 CC 14 = 64
+   1535 ms  B0 2E 40                 ch1 CC 46 = 64
+   1542 ms  B0 0E 41                 ch1 CC 14 = 65
+   1542 ms  B0 2E 00                 ch1 CC 46 = 0
+   1549 ms  B0 0E 41                 ch1 CC 14 = 65
+   1549 ms  B0 2E 40                 ch1 CC 46 = 64
+   1565 ms  B0 0E 42                 ch1 CC 14 = 66
+   1566 ms  B0 2E 00                 ch1 CC 46 = 0
+   1574 ms  B0 0E 42                 ch1 CC 14 = 66
+   1574 ms  B0 2E 40                 ch1 CC 46 = 64
+   1582 ms  B0 0E 43                 ch1 CC 14 = 67
+   1582 ms  B0 2E 00                 ch1 CC 46 = 0
+   1598 ms  B0 0E 43                 ch1 CC 14 = 67
+   1598 ms  B0 2E 40                 ch1 CC 46 = 64
+   1613 ms  B0 0E 44                 ch1 CC 14 = 68
+   1614 ms  B0 2E 00                 ch1 CC 46 = 0
+   1629 ms  B0 0E 44                 ch1 CC 14 = 68
+   1630 ms  B0 2E 40                 ch1 CC 46 = 64
+   1646 ms  B0 0E 45                 ch1 CC 14 = 69
+   1646 ms  B0 2E 00                 ch1 CC 46 = 0
+   1654 ms  B0 0E 45                 ch1 CC 14 = 69
+   1654 ms  B0 2E 40                 ch1 CC 46 = 64
+   1670 ms  B0 0E 46                 ch1 CC 14 = 70
+   1670 ms  B0 2E 00                 ch1 CC 46 = 0
+   1686 ms  B0 0E 46                 ch1 CC 14 = 70
+   1686 ms  B0 2E 40                 ch1 CC 46 = 64
+   1701 ms  B0 0E 47                 ch1 CC 14 = 71
+   1702 ms  B0 2E 00                 ch1 CC 46 = 0
+   1717 ms  B0 0E 47                 ch1 CC 14 = 71
+   1718 ms  B0 2E 40                 ch1 CC 46 = 64
+   1742 ms  B0 0E 48                 ch1 CC 14 = 72
+   1742 ms  B0 2E 00                 ch1 CC 46 = 0
+   1814 ms  B0 0E 48                 ch1 CC 14 = 72
+   1814 ms  B0 2E 40                 ch1 CC 46 = 64
+   1885 ms  B0 0E 49                 ch1 CC 14 = 73
+   1885 ms  B0 2E 00                 ch1 CC 46 = 0
+   1933 ms  B0 0E 49                 ch1 CC 14 = 73
+   1934 ms  B0 2E 40                 ch1 CC 46 = 64
+   1982 ms  B0 0E 4A                 ch1 CC 14 = 74
+   1982 ms  B0 2E 00                 ch1 CC 46 = 0
+   2013 ms  B0 0E 4A                 ch1 CC 14 = 74
+   2013 ms  B0 2E 40                 ch1 CC 46 = 64
+   2046 ms  B0 0E 4B                 ch1 CC 14 = 75
+   2046 ms  B0 2E 00                 ch1 CC 46 = 0
+   2078 ms  B0 0E 4B                 ch1 CC 14 = 75
+   2078 ms  B0 2E 40                 ch1 CC 46 = 64
+   2117 ms  B0 0E 4C                 ch1 CC 14 = 76
+   2118 ms  B0 2E 00                 ch1 CC 46 = 0
+   2149 ms  B0 0E 4C                 ch1 CC 14 = 76
+   2150 ms  B0 2E 40                 ch1 CC 46 = 64
+   2173 ms  B0 0E 4D                 ch1 CC 14 = 77
+   2174 ms  B0 2E 00                 ch1 CC 46 = 0
+   2206 ms  B0 0E 4D                 ch1 CC 14 = 77
+   2206 ms  B0 2E 40                 ch1 CC 46 = 64
+   2230 ms  B0 0E 4E                 ch1 CC 14 = 78
+   2230 ms  B0 2E 00                 ch1 CC 46 = 0
+   2254 ms  B0 0E 4E                 ch1 CC 14 = 78
+   2254 ms  B0 2E 40                 ch1 CC 46 = 64
+   2277 ms  B0 0E 4F                 ch1 CC 14 = 79
+   2278 ms  B0 2E 00                 ch1 CC 46 = 0
+   2309 ms  B0 0E 4F                 ch1 CC 14 = 79
+   2310 ms  B0 2E 40                 ch1 CC 46 = 64
+   2430 ms  B0 0E 50                 ch1 CC 14 = 80
+   2430 ms  B0 2E 00                 ch1 CC 46 = 0
+   3736 ms  B0 0F 40                 ch1 CC 15 = 64
+   3737 ms  B0 2F 40                 ch1 CC 47 = 64
+   3792 ms  B0 0F 41                 ch1 CC 15 = 65
+   3792 ms  B0 2F 00                 ch1 CC 47 = 0
+   3855 ms  B0 0F 41                 ch1 CC 15 = 65
+   3856 ms  B0 2F 40                 ch1 CC 47 = 64
+   3952 ms  B0 0F 42                 ch1 CC 15 = 66
+   3952 ms  B0 2F 00                 ch1 CC 47 = 0
+   4000 ms  B0 0F 42                 ch1 CC 15 = 66
+   4000 ms  B0 2F 40                 ch1 CC 47 = 64
+   4032 ms  B0 0F 43                 ch1 CC 15 = 67
+   4032 ms  B0 2F 00                 ch1 CC 47 = 0
+   4064 ms  B0 0F 43                 ch1 CC 15 = 67
+   4064 ms  B0 2F 40                 ch1 CC 47 = 64
+   4112 ms  B0 0F 44                 ch1 CC 15 = 68
+   4112 ms  B0 2F 00                 ch1 CC 47 = 0
+   4143 ms  B0 0F 44                 ch1 CC 15 = 68
+   4143 ms  B0 2F 40                 ch1 CC 47 = 64
+   4191 ms  B0 0F 45                 ch1 CC 15 = 69
+   4192 ms  B0 2F 00                 ch1 CC 47 = 0
+   4223 ms  B0 0F 45                 ch1 CC 15 = 69
+   4224 ms  B0 2F 40                 ch1 CC 47 = 64
+   4256 ms  B0 0F 46                 ch1 CC 15 = 70
+   4256 ms  B0 2F 00                 ch1 CC 47 = 0
+   4312 ms  B0 0F 46                 ch1 CC 15 = 70
+   4312 ms  B0 2F 40                 ch1 CC 47 = 64
+   4352 ms  B0 0F 47                 ch1 CC 15 = 71
+   4352 ms  B0 2F 00                 ch1 CC 47 = 0
+   4400 ms  B0 0F 47                 ch1 CC 15 = 71
+   4400 ms  B0 2F 40                 ch1 CC 47 = 64
+   4447 ms  B0 0F 48                 ch1 CC 15 = 72
+   4448 ms  B0 2F 00                 ch1 CC 47 = 0
+   4528 ms  B0 0F 48                 ch1 CC 15 = 72
+   4528 ms  B0 2F 40                 ch1 CC 47 = 64
+   6081 ms  B0 09 41                 ch1 CC 9 = 65
+   6152 ms  B0 09 42                 ch1 CC 9 = 66
+   6217 ms  B0 09 43                 ch1 CC 9 = 67
+   6312 ms  B0 09 44                 ch1 CC 9 = 68
+   6464 ms  B0 09 45                 ch1 CC 9 = 69
+   6520 ms  B0 09 46                 ch1 CC 9 = 70
+   6593 ms  B0 09 47                 ch1 CC 9 = 71
+   6673 ms  B0 09 48                 ch1 CC 9 = 72
+   6753 ms  B0 09 49                 ch1 CC 9 = 73
+   8085 ms  B0 1D 13                 ch1 CC 29 = 19
+   8085 ms  B0 3D 00                 ch1 CC 61 = 0
+   8108 ms  B0 1D 13                 ch1 CC 29 = 19
+   8109 ms  B0 3D 40                 ch1 CC 61 = 64
+   8173 ms  B0 1D 14                 ch1 CC 29 = 20
+   8173 ms  B0 3D 00                 ch1 CC 61 = 0
+   8221 ms  B0 1D 14                 ch1 CC 29 = 20
+   8221 ms  B0 3D 40                 ch1 CC 61 = 64
+   8252 ms  B0 1D 15                 ch1 CC 29 = 21
+   8252 ms  B0 3D 00                 ch1 CC 61 = 0
+   8284 ms  B0 1D 15                 ch1 CC 29 = 21
+   8285 ms  B0 3D 40                 ch1 CC 61 = 64
+   8332 ms  B0 1D 16                 ch1 CC 29 = 22
+   8333 ms  B0 3D 00                 ch1 CC 61 = 0
+   8388 ms  B0 1D 16                 ch1 CC 29 = 22
+   8388 ms  B0 3D 40                 ch1 CC 61 = 64
+   8461 ms  B0 1D 17                 ch1 CC 29 = 23
+   8461 ms  B0 3D 00                 ch1 CC 61 = 0
+   8533 ms  B0 1D 17                 ch1 CC 29 = 23
+   8533 ms  B0 3D 40                 ch1 CC 61 = 64
+   8581 ms  B0 1D 18                 ch1 CC 29 = 24
+   8581 ms  B0 3D 00                 ch1 CC 61 = 0
+   8652 ms  B0 1D 18                 ch1 CC 29 = 24
+   8653 ms  B0 3D 40                 ch1 CC 61 = 64
+   8757 ms  B0 1D 19                 ch1 CC 29 = 25
+   8757 ms  B0 3D 00                 ch1 CC 61 = 0
+   8804 ms  B0 1D 19                 ch1 CC 29 = 25
+   8805 ms  B0 3D 40                 ch1 CC 61 = 64
+  10010 ms  B0 4C 40                 ch1 CC 76 = 64
+  10033 ms  B0 4C 3F                 ch1 CC 76 = 63
+  10065 ms  B0 4C 3E                 ch1 CC 76 = 62
+  10113 ms  B0 4C 3D                 ch1 CC 76 = 61
+  10337 ms  B0 4C 3C                 ch1 CC 76 = 60
+  10386 ms  B0 4C 3B                 ch1 CC 76 = 59
+  10426 ms  B0 4C 3A                 ch1 CC 76 = 58
+  10465 ms  B0 4C 39                 ch1 CC 76 = 57
+  10545 ms  B0 4C 38                 ch1 CC 76 = 56
+  10650 ms  B0 4C 37                 ch1 CC 76 = 55
+  10713 ms  B0 4C 36                 ch1 CC 76 = 54
+  10889 ms  B0 4C 35                 ch1 CC 76 = 53
+  13161 ms  B0 20 01                 ch1 CC 32 = 1
+  13161 ms  C0 01                    ch1 program 1
+  21950 ms  B0 4F 40                 ch1 CC 79 = 64
+  22078 ms  B0 50 4C                 ch1 CC 80 = 76
+  22142 ms  B0 50 4B                 ch1 CC 80 = 75
+  22204 ms  B0 50 4A                 ch1 CC 80 = 74
+  22273 ms  B0 50 49                 ch1 CC 80 = 73
+  22385 ms  B0 50 48                 ch1 CC 80 = 72
+  22489 ms  B0 50 47                 ch1 CC 80 = 71
+  23389 ms  B0 4E 66                 ch1 CC 78 = 102
+  23436 ms  B0 4E 65                 ch1 CC 78 = 101
+  23509 ms  B0 4E 64                 ch1 CC 78 = 100
+  23581 ms  B0 4E 63                 ch1 CC 78 = 99
+  23637 ms  B0 4E 62                 ch1 CC 78 = 98
+  23676 ms  B0 4E 61                 ch1 CC 78 = 97
+  23724 ms  B0 4E 60                 ch1 CC 78 = 96
+  23773 ms  B0 4E 5F                 ch1 CC 78 = 95
+  23812 ms  B0 4E 5E                 ch1 CC 78 = 94
+  23892 ms  B0 4E 5D                 ch1 CC 78 = 93
+  26426 ms  B0 1A 00                 ch1 CC 26 = 0
+  26427 ms  B0 3A 40                 ch1 CC 58 = 64
+  26442 ms  B0 1A 01                 ch1 CC 26 = 1
+  26442 ms  B0 3A 00                 ch1 CC 58 = 0
+  26458 ms  B0 1A 01                 ch1 CC 26 = 1
+  26458 ms  B0 3A 40                 ch1 CC 58 = 64
+  26474 ms  B0 1A 02                 ch1 CC 26 = 2
+  26474 ms  B0 3A 00                 ch1 CC 58 = 0
+  26489 ms  B0 1A 02                 ch1 CC 26 = 2
+  26490 ms  B0 3A 40                 ch1 CC 58 = 64
+  26505 ms  B0 1A 03                 ch1 CC 26 = 3
+  26506 ms  B0 3A 00                 ch1 CC 58 = 0
+  26522 ms  B0 1A 03                 ch1 CC 26 = 3
+  26522 ms  B0 3A 40                 ch1 CC 58 = 64
+  26537 ms  B0 1A 04                 ch1 CC 26 = 4
+  26537 ms  B0 3A 00                 ch1 CC 58 = 0
+  26561 ms  B0 1A 04                 ch1 CC 26 = 4
+  26562 ms  B0 3A 40                 ch1 CC 58 = 64
+  26578 ms  B0 1A 05                 ch1 CC 26 = 5
+  26578 ms  B0 3A 00                 ch1 CC 58 = 0
+  26593 ms  B0 1A 05                 ch1 CC 26 = 5
+  26594 ms  B0 3A 40                 ch1 CC 58 = 64
+  26609 ms  B0 1A 06                 ch1 CC 26 = 6
+  26609 ms  B0 3A 00                 ch1 CC 58 = 0
+  26626 ms  B0 1A 06                 ch1 CC 26 = 6
+  26626 ms  B0 3A 40                 ch1 CC 58 = 64
+  26642 ms  B0 1A 07                 ch1 CC 26 = 7
+  26642 ms  B0 3A 00                 ch1 CC 58 = 0
+  26665 ms  B0 1A 07                 ch1 CC 26 = 7
+  26666 ms  B0 3A 40                 ch1 CC 58 = 64
+  26689 ms  B0 1A 08                 ch1 CC 26 = 8
+  26690 ms  B0 3A 00                 ch1 CC 58 = 0
+  26722 ms  B0 1A 08                 ch1 CC 26 = 8
+  26722 ms  B0 3A 40                 ch1 CC 58 = 64
+  26786 ms  B0 1A 09                 ch1 CC 26 = 9
+  26786 ms  B0 3A 00                 ch1 CC 58 = 0
+  26834 ms  B0 1A 09                 ch1 CC 26 = 9
+  26834 ms  B0 3A 40                 ch1 CC 58 = 64
+  26929 ms  B0 1A 0A                 ch1 CC 26 = 10
+  26930 ms  B0 3A 00                 ch1 CC 58 = 0
+  27129 ms  B0 1A 0A                 ch1 CC 26 = 10
+  27130 ms  B0 3A 40                 ch1 CC 58 = 64
+  28499 ms  B0 17 77                 ch1 CC 23 = 119
+  28500 ms  B0 37 40                 ch1 CC 55 = 64
+  28531 ms  B0 17 78                 ch1 CC 23 = 120
+  28531 ms  B0 37 00                 ch1 CC 55 = 0
+  28546 ms  B0 17 78                 ch1 CC 23 = 120
+  28547 ms  B0 37 40                 ch1 CC 55 = 64
+  28570 ms  B0 17 79                 ch1 CC 23 = 121
+  28571 ms  B0 37 00                 ch1 CC 55 = 0
+  28595 ms  B0 17 79                 ch1 CC 23 = 121
+  28595 ms  B0 37 40                 ch1 CC 55 = 64
+  28618 ms  B0 17 7A                 ch1 CC 23 = 122
+  28618 ms  B0 37 00                 ch1 CC 55 = 0
+  28659 ms  B0 17 7A                 ch1 CC 23 = 122
+  28659 ms  B0 37 40                 ch1 CC 55 = 64
+  28691 ms  B0 17 7B                 ch1 CC 23 = 123
+  28691 ms  B0 37 00                 ch1 CC 55 = 0
+  28714 ms  B0 17 7B                 ch1 CC 23 = 123
+  28715 ms  B0 37 40                 ch1 CC 55 = 64
+  28818 ms  B0 17 7C                 ch1 CC 23 = 124
+  28818 ms  B0 37 00                 ch1 CC 55 = 0
+
+Done. Send back peak-probe-report.txt (and current-patch.syx if it was written).

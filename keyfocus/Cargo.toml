@@ -1,0 +1,9 @@
+[package]
+name = "keyfocus"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Keyboard focus for typing into Abdicant's vizia plugin panels on Windows"
+
+[target.'cfg(windows)'.dependencies]
+winapi = { version = "0.3", features = ["winuser", "windef", "processthreadsapi", "errhandlingapi"] }

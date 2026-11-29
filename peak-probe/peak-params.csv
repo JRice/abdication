@@ -1,0 +1,165 @@
+section,name,kind,number,min,max
+Voice,Patch Category,nrpn,0:0,0,14
+Voice,Patch Genre,nrpn,0:1,0,9
+Voice,Voice Mode,nrpn,0:2,0,4
+Voice,Voice Unison,nrpn,0:3,0,4
+Voice,Voice Unison Detune,nrpn,0:4,0,127
+Voice,Voice Unison Spread,nrpn,0:5,0,127
+Voice,Voice Keyboard Octave,nrpn,0:6,61,67
+Voice,Glide Time,cc,5,0,127
+Voice,Voice Pre-Glide,nrpn,0:7,52,76
+Voice,Glide On,cc,35,0,1
+Oscillators,Osc Common Divergence,nrpn,0:9,0,127
+Oscillators,Osc Common Drift,nrpn,0:10,0,127
+Oscillators,Osc Common Noise LPF,nrpn,0:11,0,127
+Oscillators,Osc Common Noise HPF,nrpn,0:12,0,127
+Oscillators,Osc 1 Range,cc,3,63,66
+Oscillators,Osc 1 Coarse,cc14,14,0,255
+Oscillators,Osc 1 Fine,cc14,15,28,228
+Oscillators,Osc 1 ModEnv2 > Pitch,cc,9,1,127
+Oscillators,Osc 1 LFO2 > Pitch,cc14,16,1,255
+Oscillators,Osc 1 Wave,nrpn,0:14,0,4
+Oscillators,Osc 1 Wave More,nrpn,0:15,4,63
+Oscillators,Osc 1 Shape Source,nrpn,0:16,0,2
+Oscillators,Osc 1 Manual Shape,cc,12,0,127
+Oscillators,Osc 1 ModEnv1 > Shape,cc,119,0,127
+Oscillators,Osc 1 LFO1 > Shape,cc,33,0,127
+Oscillators,Osc 1 Vsync,cc,34,0,127
+Oscillators,Osc 1 Saw Density,nrpn,0:17,0,127
+Oscillators,Osc 1 Saw Density Detune,nrpn,0:18,0,127
+Oscillators,Osc 1 Fixed Note,nrpn,0:19,0,88
+Oscillators,Osc 1 Bend Range,nrpn,0:20,40,88
+Oscillators,Osc 2 Range,cc,37,63,66
+Oscillators,Osc 2 Coarse,cc14,17,0,255
+Oscillators,Osc 2 Fine,cc14,18,28,228
+Oscillators,Osc 2 ModEnv2 > Pitch,cc,38,1,127
+Oscillators,Osc 2 LFO2 > Pitch,cc14,19,1,255
+Oscillators,Osc 2 Wave,nrpn,0:23,0,4
+Oscillators,Osc 2 Wave More,nrpn,0:24,4,63
+Oscillators,Osc 2 Shape Source,nrpn,0:25,0,2
+Oscillators,Osc 2 Manual Shape,cc,39,0,127
+Oscillators,Osc 2 ModEnv1 > Shape,cc,40,0,127
+Oscillators,Osc 2 LFO1 > Shape,cc,41,0,127
+Oscillators,Osc 2 Vsync,cc,42,0,127
+Oscillators,Osc 2 Saw Density,nrpn,0:26,0,127
+Oscillators,Osc 2 Saw Density Detune,nrpn,0:27,0,127
+Oscillators,Osc 2 Fixed Note,nrpn,0:28,0,88
+Oscillators,Osc 2 Bend Range,nrpn,0:29,40,88
+Oscillators,Osc 3 Range,cc,65,63,66
+Oscillators,Osc 3 Coarse,cc14,20,0,255
+Oscillators,Osc 3 Fine,cc14,21,28,228
+Oscillators,Osc 3 ModEnv2 > Pitch,cc,43,1,127
+Oscillators,Osc 3 LFO2 > Pitch,cc14,22,1,255
+Oscillators,Osc 3 Wave,nrpn,0:32,0,4
+Oscillators,Osc 3 Wave More,nrpn,0:33,4,63
+Oscillators,Osc 3 Shape Source,nrpn,0:34,0,2
+Oscillators,Osc 3 Manual Shape,cc,71,0,127
+Oscillators,Osc 3 ModEnv1 > Shape,cc,72,0,127
+Oscillators,Osc 3 LFO1 > Shape,cc,73,0,127
+Oscillators,Osc 3 Vsync,cc,44,0,127
+Oscillators,Osc 3 Saw Density,nrpn,0:35,0,127
+Oscillators,Osc 3 Saw Density Detune,nrpn,0:36,0,127
+Oscillators,Osc 3 Fixed Note,nrpn,0:37,0,88
+Oscillators,Osc 3 Bend Range,nrpn,0:38,40,88
+Mixer,Osc 1 Level,cc14,23,0,255
+Mixer,Osc 2 Level,cc14,24,0,255
+Mixer,Osc 3 Level,cc14,25,0,255
+Mixer,Ring 1*2 Level,cc14,26,0,255
+Mixer,Noise Level,cc14,27,0,255
+Mixer,Patch Level,nrpn,0:41,0,127
+Mixer,VCA Gain,nrpn,0:42,0,127
+Mixer,Dry Level,nrpn,0:43,0,127
+Mixer,Wet Level,nrpn,0:44,0,127
+Filter,Overdrive,cc,80,0,127
+Filter,Post Drive,cc,36,0,127
+Filter,Slope,nrpn,0:45,0,1
+Filter,Shape,nrpn,0:46,0,2
+Filter,Key Tracking,cc,75,0,127
+Filter,Resonance,cc,79,0,127
+Filter,Frequency,cc14,29,0,255
+Filter,LFO1 > Filter,cc14,28,1,255
+Filter,Osc3 > Filter,cc,76,0,127
+Filter,Env Select,nrpn,0:47,0,1
+Filter,AmpEnv > Filter,cc,77,1,127
+Filter,ModEnv1 > Filter,cc,78,1,127
+Filter,Divergence,nrpn,0:48,0,127
+Envelopes,Amp Attack,cc,86,0,127
+Envelopes,Amp Decay,cc,87,0,127
+Envelopes,Amp Sustain,cc,88,0,127
+Envelopes,Amp Release,cc,89,0,127
+Envelopes,Amp Velocity,nrpn,0:55,0,127
+Envelopes,Amp Trigger,nrpn,0:56,0,1
+Envelopes,Mod Env Select,nrpn,0:59,0,1
+Envelopes,Mod Env 1 Attack,cc,90,0,127
+Envelopes,Mod Env 1 Decay,cc,91,0,127
+Envelopes,Mod Env 1 Sustain,cc,92,0,127
+Envelopes,Mod Env 1 Release,cc,93,0,127
+Envelopes,Mod Env 1 Velocity,nrpn,0:60,0,127
+Envelopes,Mod Env 1 Trigger,nrpn,0:61,0,1
+Envelopes,Mod Env 2 Attack,cc,94,0,127
+Envelopes,Mod Env 2 Decay,cc,95,0,127
+Envelopes,Mod Env 2 Sustain,cc,117,0,127
+Envelopes,Mod Env 2 Release,cc,103,0,127
+Envelopes,Mod Env 2 Velocity,nrpn,0:64,0,127
+Envelopes,Mod Env 2 Trigger,nrpn,0:65,0,1
+LFOs,LFO 1 Range,nrpn,0:68,0,2
+LFOs,LFO 1 Rate,cc14,30,0,255
+LFOs,LFO 1 Sync Rate,cc,81,0,34
+LFOs,LFO 1 Wave,nrpn,0:69,0,3
+LFOs,LFO 1 Phase,nrpn,0:70,0,120
+LFOs,LFO 1 Slew,nrpn,0:71,0,127
+LFOs,LFO 1 Fade Time,cc,82,0,127
+LFOs,LFO 1 Fade In/Out,nrpn,0:72,0,3
+LFOs,LFO 1 One Shot,nrpn,0:75,0,1
+LFOs,LFO 1 Common,nrpn,0:76,0,1
+LFOs,LFO 2 Range,cc,83,0,2
+LFOs,LFO 2 Rate,cc14,31,0,255
+LFOs,LFO 2 Sync Rate,cc,84,0,34
+LFOs,LFO 2 Wave,nrpn,0:78,0,3
+LFOs,LFO 2 Phase,nrpn,0:79,0,120
+LFOs,LFO 2 Slew,nrpn,0:80,0,127
+LFOs,LFO 2 Fade Time,cc,85,0,127
+LFOs,LFO 2 Fade In/Out,nrpn,0:81,0,3
+LFOs,LFO 2 One Shot,nrpn,0:84,0,1
+LFOs,LFO 2 Common,nrpn,0:85,0,1
+Effects,Distortion Level,cc,104,0,127
+Effects,Master Bypass,nrpn,0:88,0,1
+Effects,Routing,nrpn,0:89,0,6
+Effects,Delay Level,cc,108,0,127
+Effects,Delay Time,cc,109,0,127
+Effects,Delay Width,nrpn,0:92,0,127
+Effects,Delay Sync,nrpn,0:93,0,1
+Effects,Delay Sync Time,nrpn,0:94,0,18
+Effects,Delay Feedback,cc,110,0,127
+Effects,Delay LP Damp,nrpn,0:95,0,127
+Effects,Delay HP Damp,nrpn,0:96,0,127
+Effects,Delay Slew Rate,nrpn,0:97,0,127
+Effects,Reverb Level,cc,112,0,127
+Effects,Reverb Type,nrpn,0:101,0,2
+Effects,Reverb Time,cc,113,0,127
+Effects,Reverb Damping LP,nrpn,0:102,0,127
+Effects,Reverb Damping HP,nrpn,0:103,0,127
+Effects,Reverb Size,nrpn,0:104,0,127
+Effects,Reverb Mod,nrpn,0:105,0,127
+Effects,Reverb Mod Rate,nrpn,0:106,0,127
+Effects,Reverb Low Pass,nrpn,0:107,0,127
+Effects,Reverb High Pass,nrpn,0:108,0,127
+Effects,Reverb Pre Delay,nrpn,0:109,0,127
+Effects,Chorus Level,cc,105,0,127
+Effects,Chorus Type,nrpn,0:111,0,2
+Effects,Chorus Rate,cc,118,0,127
+Effects,Chorus Mod Depth,nrpn,0:112,0,127
+Effects,Chorus Feedback,cc,107,0,127
+Effects,Chorus LP,nrpn,0:113,0,127
+Effects,Chorus HP,nrpn,0:114,0,127
+Arp,Sync Rate,nrpn,0:116,0,18
+Arp,Type,nrpn,0:117,0,6
+Arp,Rhythm,nrpn,0:118,0,32
+Arp,Octave,nrpn,0:119,0,5
+Arp,Gate,cc,116,0,127
+Arp,Swing,nrpn,0:120,20,80
+Arp,On,nrpn,0:121,0,1
+Arp,Key Latch,nrpn,0:122,0,1
+Arp,Key Sync,nrpn,0:123,0,1
+Arp,Animate 1 Hold,cc,114,0,1
+Arp,Animate 2 Hold,cc,115,0,1

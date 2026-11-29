@@ -1,0 +1,5 @@
+mask-ping 0.1.0  port "Mask1", channel 1
+Did the display step through three voices? (y/n, and what it shows now) -> y
+Did you hear four notes? (y/n) -> y
+What did you hear? (f = two fade-ins, s = a steady note, 0 = nothing) -> f
+Done. Answers are in mask-ping-report.txt.

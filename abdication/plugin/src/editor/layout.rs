@@ -85,6 +85,9 @@ pub enum LabelAt {
     Left,
     /// Right of the dial (the filter's column).
     Right,
+    /// No label, the value along the cell's bottom (a Romple's grid, whose
+    /// columns are captioned above; dials of different sizes share a line).
+    Under,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -143,7 +146,7 @@ impl Control {
 }
 
 /// When something on the panel shows: always (None), or while oscillator
-/// slot `.0` (0 or 1) is in mode `.1` (SLOT_DUAL ... SLOT_WINDOWS). A slot's
+/// slot `.0` (0 or 1) is in mode `.1` (SLOT_DUAL ... SLOT_ROMPLE). A slot's
 /// plate holds every engine's controls in the same place.
 pub type Show = Option<(usize, usize)>;
 pub const SLOT_DUAL: usize = 0;
@@ -151,10 +154,12 @@ pub const SLOT_WAVETABLE: usize = 1;
 pub const SLOT_RAY: usize = 2;
 pub const SLOT_ORTHO: usize = 3;
 pub const SLOT_WINDOWS: usize = 4;
+pub const SLOT_SPIRE: usize = 5;
+pub const SLOT_ROMPLE: usize = 6;
 /// The engines' names, by mode (the presets' folders).
-pub const ENGINES: [&str; 5] = ["Dual", "Wavetable", "Ray", "Orthogonal", "Windows"];
+pub const ENGINES: [&str; 7] = ["Dual", "Wavetable", "Ray", "Orthogonal", "Windows", "Spire", "Romple"];
 /// Each engine's own controls' prefix, by mode ("wt" for "wt_1.wave_1").
-pub const ENGINE_PREFIXES: [&str; 5] = ["dual", "wt", "ray", "ortho", "windows"];
+pub const ENGINE_PREFIXES: [&str; 7] = ["dual", "wt", "ray", "ortho", "windows", "spire", "romple"];
 /// A small slider's height (the thumb's travel runs across it).
 pub const SLIDER_H: f32 = 12.0;
 /// The slots' mode parameters, by slot.
@@ -179,6 +184,31 @@ pub fn synced(id: &str) -> Option<(&'static str, &'static str)> {
         _ => return None,
     })
 }
+
+/// Each Romple's controls: per slot, per row, in the panel's order (wave,
+/// Pitch, Gain, Pan, LP Cut, LP Res, HP Cut, HP Res).
+const ROMPLE_IDS: [[[&str; 8]; 4]; 2] = [
+    [
+        ["romple_1.wave_1", "romple_1.pitch_1", "romple_1.gain_1", "romple_1.pan_1",
+         "romple_1.lp_cut_1", "romple_1.lp_res_1", "romple_1.hp_cut_1", "romple_1.hp_res_1"],
+        ["romple_1.wave_2", "romple_1.pitch_2", "romple_1.gain_2", "romple_1.pan_2",
+         "romple_1.lp_cut_2", "romple_1.lp_res_2", "romple_1.hp_cut_2", "romple_1.hp_res_2"],
+        ["romple_1.wave_3", "romple_1.pitch_3", "romple_1.gain_3", "romple_1.pan_3",
+         "romple_1.lp_cut_3", "romple_1.lp_res_3", "romple_1.hp_cut_3", "romple_1.hp_res_3"],
+        ["romple_1.wave_4", "romple_1.pitch_4", "romple_1.gain_4", "romple_1.pan_4",
+         "romple_1.lp_cut_4", "romple_1.lp_res_4", "romple_1.hp_cut_4", "romple_1.hp_res_4"],
+    ],
+    [
+        ["romple_2.wave_1", "romple_2.pitch_1", "romple_2.gain_1", "romple_2.pan_1",
+         "romple_2.lp_cut_1", "romple_2.lp_res_1", "romple_2.hp_cut_1", "romple_2.hp_res_1"],
+        ["romple_2.wave_2", "romple_2.pitch_2", "romple_2.gain_2", "romple_2.pan_2",
+         "romple_2.lp_cut_2", "romple_2.lp_res_2", "romple_2.hp_cut_2", "romple_2.hp_res_2"],
+        ["romple_2.wave_3", "romple_2.pitch_3", "romple_2.gain_3", "romple_2.pan_3",
+         "romple_2.lp_cut_3", "romple_2.lp_res_3", "romple_2.hp_cut_3", "romple_2.hp_res_3"],
+        ["romple_2.wave_4", "romple_2.pitch_4", "romple_2.gain_4", "romple_2.pan_4",
+         "romple_2.lp_cut_4", "romple_2.lp_res_4", "romple_2.hp_cut_4", "romple_2.hp_res_4"],
+    ],
+];
 
 /// Things showing under `a` and under `b` can be on the panel together.
 pub fn together(a: Show, b: Show) -> bool {
@@ -470,7 +500,7 @@ impl Layout {
     // ---- Plates, one method each; `build` arranges them -------------------
 
     /// Oscillator slot `slot` (0 or 1): its numeral, its engine (Dual,
-    /// Wavetable, Ray, Orthogonal or Windows), the engine's presets; the plate
+    /// Wavetable, Ray, Orthogonal, Windows, Spire or Romple), the engine's presets; the plate
     /// holds every engine's controls, showing the one it plays. Both slots
     /// lay each engine out alike.
     fn oscillator(&mut self, slot: usize, rect: Rect) {
@@ -495,7 +525,74 @@ impl Layout {
         self.ortho(slot, body);
         self.show = Some((slot, SLOT_WINDOWS));
         self.windows(slot, body);
+        self.show = Some((slot, SLOT_SPIRE));
+        self.spire(slot, header, body);
+        self.show = Some((slot, SLOT_ROMPLE));
+        self.romple(slot, body);
         self.show = None;
+    }
+
+    /// A Romple: a row per wave (its picker, then Pitch, Gain and its
+    /// low-pass and high-pass, small knobs under captions for the columns),
+    /// and the slot's scope (the four mixed) on the right.
+    fn romple(&mut self, slot: usize, body: Rect) {
+        /// The knob columns after the picker: caption, dial size, share of
+        /// the width, bipolar (Pan is small, between Gain and the filters).
+        const COLUMNS: [(&str, f32, f32, bool); 7] = [
+            ("Pitch", 30.0, 1.0, true), ("Gain", 30.0, 1.0, false), ("Pan", 22.0, 0.75, true),
+            ("LP Cut", 30.0, 1.0, false), ("LP Res", 30.0, 1.0, false), ("HP Cut", 30.0, 1.0, false),
+            ("HP Res", 30.0, 1.0, false),
+        ];
+        const KNOB: f32 = 30.0;
+        const PICKER: f32 = 212.0;
+        const GAP: f32 = 4.0;
+        let (grid, scope) = body.take_left(body.w - 170.0, 16.0);
+        self.screen(Screen::Scope(slot), scope);
+        let (captions, rows) = grid.take_top(12.0, 4.0);
+        let (picker, knobs) = rows.take_left(PICKER, 10.0);
+        let columns = knobs.columns(&COLUMNS.map(|c| c.2), 0.0);
+        self.caption("Wave", picker.x + 2.0, captions.y + 6.0);
+        for (c, (text, ..)) in columns.iter().zip(&COLUMNS) {
+            // Captions are drawn from their left; centre them by eye (~4.7 px a letter).
+            self.caption(text, c.x + c.w / 2.0 - 2.35 * text.len() as f32, captions.y + 6.0);
+        }
+        let row_h = (rows.h - 3.0 * GAP) / 4.0;
+        for (r, ids) in ROMPLE_IDS[slot].iter().enumerate() {
+            let cy = rows.y + r as f32 * (row_h + GAP) + KNOB / 2.0 + 2.0;
+            self.control(ids[0], "Wave", Kind::Stepper, Rect::new(picker.x, cy - 12.0, picker.w, 24.0));
+            for ((c, &(text, size, _, bipolar)), id) in columns.iter().zip(&COLUMNS).zip(&ids[1..]) {
+                // Every dial's centre on the row's line, every value on one line under them.
+                self.control(id, text, Kind::Knob { size, bipolar, label: LabelAt::Under },
+                             Rect::new(c.x, cy - size / 2.0, c.w, (size + KNOB) / 2.0 + 14.0));
+            }
+        }
+    }
+
+    /// A Spire: its type in the header (as a Wavetable's OscMod); its scope
+    /// on the left; on the right its wave (a small screen; click for the
+    /// picker) and its A, B and Wt Mix, which the panel names by type.
+    fn spire(&mut self, slot: usize, header: Rect, body: Rect) {
+        const IDS: [[&str; 5]; 2] = [
+            ["spire_1.type", "spire_1.wave", "spire_1.a", "spire_1.b", "spire_1.wt_mix"],
+            ["spire_2.type", "spire_2.wave", "spire_2.a", "spire_2.b", "spire_2.wt_mix"],
+        ];
+        let ids = IDS[slot];
+        let (kind, _) = header.take_right(122.0, 0.0);
+        self.control(ids[0], "Type", Kind::Stepper, kind);
+        self.caption("Type", kind.x - 42.0, kind.y + 12.0);
+
+        let (scope, right) = body.take_left(250.0, 18.0);
+        self.screen(Screen::Scope(slot), scope);
+        const BOX_W: f32 = 66.0;
+        const BOX_H: f32 = 50.0;
+        const KNOB: f32 = 56.0;
+        let (_, knob_h) = knob_cell(KNOB);
+        let y = body.y + (body.h - knob_h) / 2.0;
+        let (wave, knobs) = right.take_left(BOX_W + 24.0, 18.0);
+        self.caption("Wave", wave.x + 12.0, y + 2.0);
+        self.control(ids[1], "Wave", Kind::Wave { lfo: false }, Rect::new(wave.x + 12.0, y + 14.0, BOX_W, BOX_H));
+        self.knob_row(Rect::new(knobs.x, y, knobs.w, knob_h),
+                      &[(ids[2], "A", KNOB, false), (ids[3], "B", KNOB, false), (ids[4], "Wt Mix", KNOB, false)]);
     }
 
     /// A Wavetable: its scope; its five waves along its path
