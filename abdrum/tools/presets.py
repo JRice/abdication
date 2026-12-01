@@ -234,4 +234,29 @@ PRESETS = [
         "Noise/Level": 0.4, "Noise/Bandpass": 4000, "Noise/Q": 0.35, "Noise/Highpass": 1200,
         "Noise/Tail Level": 0.35},
      "hits": [(v, 0.3) for v in (1.0, 0.7) * 4]},
+
+    # ---- After the Elektron Machinedrum (Nov 2026): Impulse, Grains, Gap, Step
+    {"name": "Tick Impulse", "set": {**TONE_OFF,
+        "Noise/Level": 1, "Noise/Generator": 7, "Noise/Size": 0.3, "Noise/Lean": 0.6,
+        "Noise/Bandpass": 6000, "Noise/Q": 0.3, "Noise/Highpass": 1500, "Noise/Decay": 30}},
+    {"name": "Shaker Grains", "stochastic": True, "set": {**TONE_OFF,
+        "Noise/Level": 1, "Noise/Generator": 8, "Noise/Density": 0.85, "Noise/Size": 0.25,
+        "Noise/Bandpass": 5000, "Noise/Q": 0.4, "Noise/Highpass": 2000, "Noise/Decay": 250, "Noise/Snap": 0}},
+    {"name": "Drip Grains", "stochastic": True, "set": {**TONE_OFF,
+        "Noise/Level": 1, "Noise/Generator": 8, "Noise/Density": 0.55, "Noise/Size": 0.85,
+        "Noise/Bandpass": 2500, "Noise/Q": 0.2, "Noise/Highpass": 400, "Noise/Decay": 900, "Noise/Snap": 0}},
+    {"name": "Snare Gap Filter", "set": {
+        "Tone/Pitch": 185, "Tone/Drop": 17, "Tone/Split": 0.706, "Tone/Decay": 180, "Tone/Snap": 0.239,
+        "Noise/Level": 0.6, "Noise/Decay": 260, "Noise/Highpass": 600,
+        "Filter/Type": 3, "Filter/Cutoff": 450, "Filter/Width": 0.55, "Filter/Resonance": 0.6, "Filter/Width Mod": -0.3,
+        "Envelope/Decay": 200}},
+    {"name": "Zap Step", "set": {
+        "Tone/Pitch": 80, "Tone/Drop": 72, "Tone/Split": 0.667, "Tone/Decay": 300, "Tone/Snap": 0.239,
+        "Tone/Fast Time": 15, "Tone/Slow Time": 200, "Tone/Shape": 0.5, "Voice/Step": 0.3}},
+    {"name": "Laser Step Table", "set": {
+        "Tone/Pitch": 60, "Tone/Drop": 115, "Tone/Split": 0.1, "Tone/Fast Time": 4, "Tone/Slow Time": 120,
+        "Tone/Decay": 400, "Tone/Snap": 0.1, "Voice/Step": 0.9}},
+    {"name": "Kick Step", "set": {
+        "Tone/Pitch": 38, "Tone/Drop": 56, "Tone/Split": 0.429, "Tone/Decay": 1100, "Tone/Snap": 0.322,
+        "Tone/Fast Time": 3, "Tone/Slow Time": 120, "Tone/Tail Level": 0.45, "Voice/Step": 0.12}},
 ]

@@ -1,12 +1,13 @@
-//! Where everything goes, in logical pixels on a 1000 x 596 panel (the
+//! Where everything goes, in logical pixels on a 1000 x 652 panel (the
 //! design mockup was 540 tall; the bottom row grew a third row of knobs for
-//! Chop and the filter's position). The editor scales it as a whole. The volume
+//! Chop and the filter's position, then a fourth for Step and the filter's
+//! Width, Nov 2026). The editor scales it as a whole. The volume
 //! bar (with the output meter in it) top right; five part cards across the
 //! top, each with a front and a back ("flip side"); below, the screen, the
 //! free envelope, the filter and the effects.
 
 pub const WIDTH: f32 = 1000.0;
-pub const HEIGHT: f32 = 596.0;
+pub const HEIGHT: f32 = 652.0;
 
 const PAD: f32 = 12.0;
 const GAP: f32 = 10.0;
@@ -104,8 +105,8 @@ impl Part {
 pub enum Side {
     Front,
     Back,
-    /// Tone's third face: Osc 2 and Rattle.
-    Osc2,
+    /// A third face: Tone's Osc 2 and Rattle; the Noise's generator controls.
+    Third,
     Always,
 }
 
@@ -162,6 +163,9 @@ pub struct Layout {
     /// Chop's row, after its two knobs: its name and a little picture of its gate.
     pub chop_label: Rect,
     pub chop_curve: Rect,
+    /// Step's row, after its knob: its name and a little picture of its staircase.
+    pub step_label: Rect,
+    pub step_curve: Rect,
     pub controls: Vec<Control>,
 }
 
@@ -204,8 +208,12 @@ const NOISE_BACK: &[KnobSpec] = &[
     k("noise.highpass", "Highpass"), k("noise.env_amount", "Sweep"), k("noise.attack", "Attack"),
     k("noise.snap", "Snap"), k("noise.tail_level", "Tail"), k("noise.clap", "Clap"),
     k("noise.density", "Density"), k("noise.crush", "Crush"), bi("noise.loop_pitch", "Loop Pitch"),
-    k("noise.vel_level", "Vel Level"), k("noise.bite", "Bite"), bi("noise.spread", "Spread"),
+    k("noise.vel_level", "Vel Level"), k("noise.bite", "Bite"),
 ];
+/// The Noise's third face, under the generator chip: the controls that
+/// belong to one generator or two (Metal's Spread; the Impulse's and
+/// Grains' Size; the Impulse's Lean).
+const NOISE_THIRD: &[KnobSpec] = &[bi("noise.spread", "Spread"), k("noise.size", "Size"), k("noise.lean", "Lean")];
 
 fn back_knobs(part: Part) -> &'static [KnobSpec] {
     match part {
@@ -225,8 +233,10 @@ const EFFECTS: [[KnobSpec; 3]; 2] = [
 const EFFECT_CHIPS: [(&str, &str); 2] = [("drive.type", "Drive Type"), ("compressor.timing", "Comp Timing")];
 /// The effects' third row: Chop, last in the chain.
 const CHOP: [KnobSpec; 2] = [k("chop.hold", "Hold"), k("chop.rate", "Rate")];
-/// The pad filter: Cutoff over Resonance, then where it sits (a chip).
-const FILTER: [KnobSpec; 2] = [k("filter.cutoff", "Cutoff"), k("filter.resonance", "Resonance")];
+/// The effects' fourth row: Step (an old DSP's clock; voice-wide, like Variation).
+const STEP: KnobSpec = k("voice.step", "Step");
+/// The pad filter: Cutoff over Resonance over Width (Gap only), then its type and where it sits (chips).
+const FILTER: [KnobSpec; 3] = [k("filter.cutoff", "Cutoff"), k("filter.resonance", "Resonance"), k("filter.width", "Width")];
 const ENVELOPE: [KnobSpec; 4] =
     [k("envelope.attack", "Attack"), k("envelope.decay", "Decay"), k("envelope.curve", "Curve"), k("envelope.velocity", "Velocity")];
 const SMALL_CELL: f32 = 54.0;
@@ -325,10 +335,18 @@ impl Layout {
         if part == Part::Tone {
             self.push("tone.keytrack", "Keytrack", Kind::Toggle, Rect::new(inner.x, last + 8.0, inner.w, 22.0), some, Side::Back);
             // ---- Third face: the Osc 2 mode, its knobs, Rattle.
-            self.push("tone.osc_2", "Osc 2", Kind::Chip, Rect::new(inner.x, inner.y + 30.0, inner.w, 20.0), some, Side::Osc2);
+            self.push("tone.osc_2", "Osc 2", Kind::Chip, Rect::new(inner.x, inner.y + 30.0, inner.w, 20.0), some, Side::Third);
             let cells = Rect::new(inner.x, inner.y + 58.0, inner.w, 112.0).grid(3, 54.0, 4.0, 2.0, TONE_OSC2.len());
             for (&(id, label, bipolar), cell) in TONE_OSC2.iter().zip(cells) {
-                self.push(id, label, Kind::Knob { size: BACK_KNOB, bipolar }, cell, some, Side::Osc2);
+                self.push(id, label, Kind::Knob { size: BACK_KNOB, bipolar }, cell, some, Side::Third);
+            }
+        }
+        if part == Part::Noise {
+            // ---- Third face: the generator again, and its own controls.
+            self.push("noise.generator", "Generator", Kind::Chip, Rect::new(inner.x, inner.y + 30.0, inner.w, 20.0), some, Side::Third);
+            let cells = Rect::new(inner.x, inner.y + 58.0, inner.w, 54.0).grid(3, 54.0, 4.0, 2.0, NOISE_THIRD.len());
+            for (&(id, label, bipolar), cell) in NOISE_THIRD.iter().zip(cells) {
+                self.push(id, label, Kind::Knob { size: BACK_KNOB, bipolar }, cell, some, Side::Third);
             }
         }
 
@@ -345,7 +363,8 @@ impl Layout {
     }
 
     /// Header, then two rows of three small knobs, a mode chip after each
-    /// row; then Chop's two knobs, its name and its picture.
+    /// row; then Chop's two knobs, its name and its picture; then Step's knob,
+    /// its name and its picture.
     fn effects_panel(&mut self, r: Rect) {
         let rows = r.inset(12.0, 26.0, 12.0, 4.0);
         let row_y = |row: usize| rows.y + row as f32 * (SMALL_CELL + 2.0);
@@ -365,6 +384,12 @@ impl Layout {
         let x = col_x(2) + 6.0;
         self.chop_label = Rect::new(x, y + 2.0, rows.right() - x, 12.0);
         self.chop_curve = Rect::new(x, y + 18.0, rows.right() - x, SMALL_CELL - 22.0);
+        let y = row_y(3);
+        let (id, label, bipolar) = STEP;
+        self.push(id, label, Kind::Knob { size: BACK_KNOB, bipolar }, Rect::new(col_x(0), y, SMALL_CELL, SMALL_CELL), None, Side::Always);
+        let x = col_x(1) + 6.0;
+        self.step_label = Rect::new(x, y + 2.0, rows.right() - x, 12.0);
+        self.step_curve = Rect::new(x, y + 18.0, rows.right() - x, SMALL_CELL - 22.0);
     }
 
     /// A mode chip on a row of small knobs, level with the knobs' caps.
@@ -372,8 +397,8 @@ impl Layout {
         Rect::new(x, row_y + BACK_KNOB / 2.0 - 9.0, right - x, 20.0)
     }
 
-    /// Header, then Cutoff over Resonance, on the effects' rows, and the
-    /// filter's type and position (Post / Pre) on the third.
+    /// Header, then Cutoff over Resonance over Width, on the effects' rows,
+    /// and the filter's type and position (Post / Pre) on the fourth.
     fn filter_panel(&mut self, r: Rect) {
         let rows = r.inset(12.0, 26.0, 12.0, 4.0);
         let row_y = |row: usize| rows.y + row as f32 * (SMALL_CELL + 2.0);
@@ -381,9 +406,9 @@ impl Layout {
             let cell = Rect::new(rows.x, row_y(row), SMALL_CELL, SMALL_CELL);
             self.push(id, label, Kind::Knob { size: BACK_KNOB, bipolar }, cell, None, Side::Always);
         }
-        // The third row holds two chips: Type (LP/BP/HP) over Position (Post/Pre).
-        self.push("filter.type", "Type", Kind::Chip, Rect::new(rows.x, row_y(2) + 4.0, SMALL_CELL, 20.0), None, Side::Always);
-        self.push("filter.position", "Position", Kind::Chip, Rect::new(rows.x, row_y(2) + 28.0, SMALL_CELL, 20.0), None, Side::Always);
+        // The fourth row holds two chips: Type (LP/BP/HP/Gap) over Position (Post/Pre).
+        self.push("filter.type", "Type", Kind::Chip, Rect::new(rows.x, row_y(3) + 4.0, SMALL_CELL, 20.0), None, Side::Always);
+        self.push("filter.position", "Position", Kind::Chip, Rect::new(rows.x, row_y(3) + 28.0, SMALL_CELL, 20.0), None, Side::Always);
     }
 
     /// Header, the envelope's picture, then its four small knobs.
@@ -404,6 +429,16 @@ impl Layout {
     /// Whether a part's card has a back to flip to.
     pub fn flips(part: Part) -> bool {
         !back_knobs(part).is_empty()
+    }
+
+    /// How many faces a card turns through: front and back, and a third for
+    /// Tone (Osc 2) and the Noise (its generator's controls).
+    pub fn faces(part: Part) -> u8 {
+        match part {
+            Part::Tone | Part::Noise => 3,
+            p if Self::flips(p) => 2,
+            _ => 1,
+        }
     }
 }
 
@@ -439,9 +474,18 @@ mod tests {
             }
         }
         assert!(l.envelope_curve.h >= 30.0, "envelope picture too small: {}", l.envelope_curve.h);
-        // The bottom panels hold three rows of small knobs.
+        // The bottom panels hold four rows of small knobs.
         let last = l.controls.iter().find(|c| c.id == "chop.rate").unwrap().rect;
         assert!(last.bottom() <= l.effects.bottom() && l.chop_curve.bottom() <= l.effects.bottom() && l.chop_curve.h >= 24.0);
         assert!(l.chop_curve.right() <= l.effects.right() - 8.0);
+        let step = l.controls.iter().find(|c| c.id == "voice.step").unwrap().rect;
+        assert!(step.bottom() <= l.effects.bottom() && l.step_curve.bottom() <= l.effects.bottom() && l.step_curve.h >= 24.0);
+        assert!(l.step_curve.right() <= l.effects.right() - 8.0 && l.step_curve.y >= last.bottom());
+        let position = l.controls.iter().find(|c| c.id == "filter.position").unwrap().rect;
+        assert!(position.bottom() <= l.filter.bottom());
+        // The Noise's third face carries Spread, Size and Lean.
+        for id in ["noise.spread", "noise.size", "noise.lean"] {
+            assert!(l.controls.iter().any(|c| c.id == id && c.side == Side::Third && c.card == Some(Part::Noise)), "{id}");
+        }
     }
 }

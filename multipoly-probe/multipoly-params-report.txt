@@ -1,0 +1,97 @@
+multipoly-probe 0.1.0  (windows)
+
+== Module ==
+Bundle: C:\Program Files\Common Files\VST3\multipoly native.vst3
+Binary: C:\Program Files\Common Files\VST3\multipoly native.vst3
+Vendor: KORG (www.KORG.com)
+  class "multipoly native"  category "Audio Module Class"  cid 01EFCDAB8291EBFA4B4F52474E544D50
+  class "multipoly native"  category "Component Controller Class"  cid 01EFCDAB3412CDAB4B4F52474E544D50
+  class "multipoly native"  category "Plugin Compatibility Class"  cid 01EFCDABDEC00DF04B4F52474E544D50
+
+== Instance ==
+Opened "multipoly native"
+Shape: separate component and controller (connected)
+Warning: setComponentState failed (result 0x80004001)
+
+== Units (1) ==
+root (unit 0): 6616 params
+
+== Parameters (6616) ==
+automatable:  4535
+read-only:    0
+hidden:       0
+lists:        0
+stepped:      929
+continuous:   5687
+First 40:
+  [   0] id          0  Use Performance Scale  (automate)
+  [   1] id          1  Scale Select  (automate)
+  [   2] id          2  Scale 1 Key  (automate)
+  [   3] id          3  Scale 2 Key  (automate)
+  [   4] id          4  A: Pre FX Input Trim %  (automate)
+  [   5] id          5  A: Pre FX Output Level %  (automate)
+  [   6] id          6  A: Pre FX Gain Adjust %  (automate)
+  [   7] id          7  A: Pre FX Volume %  (automate)
+  [   8] id          8  A: Pre FX Edit 1  (automate)
+  [   9] id          9  A: Pre FX Edit 2  (automate)
+  [  10] id         10  A: Pre FX Edit 3  (automate)
+  [  11] id         11  A: Pre FX Wet/Dry  (automate)
+  [  12] id         12  A: Pre FX Enable  (automate)
+  [  13] id         13  A: Mod FX Input Trim %  (automate)
+  [  14] id         14  A: Mod FX Output Level %  (automate)
+  [  15] id         15  A: Mod FX Edit 1  (automate)
+  [  16] id         16  A: Mod FX Edit 2  (automate)
+  [  17] id         17  A: Mod FX Edit 3  (automate)
+  [  18] id         18  A: Mod FX Wet/Dry  (automate)
+  [  19] id         19  A: Mod FX Enable  (automate)
+  [  20] id         20  A: Delay Input Trim %  (automate)
+  [  21] id         21  A: Delay Edit 1  (automate)
+  [  22] id         22  A: Delay Edit 2  (automate)
+  [  23] id         23  A: Delay Edit 3  (automate)
+  [  24] id         24  A: Delay Wet/Dry  (automate)
+  [  25] id         25  A: Delay Enable  (automate)
+  [  26] id         26  A: Osc 1 Classic Waveform  (automate)
+  [  27] id         27  A: Osc 1 Classic Wave Blend  (automate)
+  [  28] id         28  A: Osc 1 Classic PW/Morph  (automate)
+  [  29] id         29  A: Osc 1 Classic PW LFO  (automate)
+  [  30] id         30  A: Osc 1 Classic 2nd Saw Lvl  (automate)
+  [  31] id         31  A: Osc 1 Classic Detune  (automate)
+  [  32] id         32  A: Osc 1 Classic Detune LFO  (automate)
+  [  33] id         33  A: Osc 1 Digital Mod  (automate)
+  [  34] id         34  A: Osc 1 Digital Position  (automate)
+  [  35] id         35  A: Osc 1 Digital Xfade Width  (automate)
+  [  36] id         36  A: Osc 1 Digital Morph Type  (automate)
+  [  37] id         37  A: Osc 1 Digital Morph  (automate)
+  [  38] id         38  A: Osc 1 Digital Morph LFO  (automate)
+  [  39] id         39  A: Osc 1 Waveshaper Shaper  (automate)
+
+== Title keywords ==
+Layer         4  e.g. A: Layer Volume % | B: Layer Volume % | C: Layer Volume % | D: Layer Volume %
+Osc         500  e.g. A: Osc 1 Classic Waveform | A: Osc 1 Classic Wave Blend | A: Osc 1 Classic PW/Morph | A: Osc 1 Classic PW LFO
+Filter      496  e.g. A: Osc 1 Filter A/B | A: Osc 2 Filter A/B | A: Osc 3 Filter A/B | A: Osc 4 Filter A/B
+Amp         172  e.g. A: Amp Level | A: Amp Velocity | A: Amp Key Track | A: Amp LFO
+EG         0
+Env         264  e.g. A: Osc 1 Pitch Env | A: Osc 2 Pitch Env | A: Osc 3 Pitch Env | A: Osc 4 Pitch Env
+LFO         408  e.g. A: Osc 1 Classic PW LFO | A: Osc 1 Classic Detune LFO | A: Osc 1 Digital Morph LFO | A: Osc 1 Waveshaper PW LFO
+Mod         264  e.g. A: Mod FX Input Trim % | A: Mod FX Output Level % | A: Mod FX Edit 1 | A: Mod FX Edit 2
+Knob          8  e.g. Mod Knob 1 | Mod Knob 1 Polarity | Mod Knob 2 | Mod Knob 2 Polarity
+Intensity  0
+Amount       94  e.g. A: X-Mod 1->2 Amount | A: X-Mod 3->4 Amount | A: Filter A Mod Amount | A: Filter B Mod Amount
+Processor  0
+Kaoss        27  e.g. Kaoss Enable | Kaoss Hold Position | Kaoss Tilt X | Kaoss Tilt Y
+Motion       12  e.g. A: Motion Seq Sync All Notes | A: Motion Seq Use Master | A: Motion Seq Enable | B: Motion Seq Sync All Notes
+Arp        0
+FX           64  e.g. A: Pre FX Input Trim % | A: Pre FX Output Level % | A: Pre FX Gain Adjust % | A: Pre FX Volume %
+Effect     0
+Perf       0
+
+Every parameter, with its text at 0, ½, 1 and now: multipoly-params.csv
+
+== Saved state (init) ==
+component → init-component.bin
+  31 bytes, 2.67 bits/byte
+  starts: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 4A 55 43 45 50 72 69 76 61 74 65 44 61 74 61  |................JUCEPrivateData|
+  not recognised; looks like a structured binary format
+controller: controller getState failed (result 0x80004001)
+
+Done. Send back multipoly-params-report.txt and multipoly-params.csv; next, run `snap`.

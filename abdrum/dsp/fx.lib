@@ -349,6 +349,29 @@ with {
     };
 };
 
+// The pad filter as the panel offers it: the SH-101 filter by Type (LP, BP,
+// HP: exactly sh101), or 3 Gap (Nov 2026, after the Machinedrum's track
+// filter, whose Base and Width set a highpass and a lowpass edge): its
+// highpass at the cutoff into its lowpass `width` x GAP_OCTAVES above, both
+// resonant, so two peaks ring against each other; Width 0 a narrow pinging
+// band (quiet without resonance: the two -12 dB edges meet). Off is still the
+// top of Cutoff. The filters not in use get the bypass cutoff (no cost).
+GAP_OCTAVES = 6;
+// The 101's lowpass readout peaks higher than its highpass (half the
+// feedback is added back at the output), so the lowpass edge gets less
+// resonance: the two peaks match at moderate settings (measured at Res 0.5:
+// +1 and +4 dB over the band); near the top the upper still rings ~12 dB louder.
+GAP_LP_RES = 0.7;
+padFilter(cutoffHz, reso, type, width, x) = plainOut + gap * (gapOut - plainOut)
+with {
+    gap = type > 2.5;
+    plainOut = sh101(select2(gap, cutoffHz, FILTER_OFF + 1), reso, type, x);
+    hpHz = select2(gap, FILTER_OFF + 1, cutoffHz);
+    lpHz = select2(gap & (cutoffHz < FILTER_OFF), FILTER_OFF + 1,
+                   min(FILTER_OFF + 1, cutoffHz * ds.exp2(GAP_OCTAVES * ds.clamp(0, 1, width))));
+    gapOut = x : sh101(hpHz, reso, 2) : sh101(lpHz, reso * GAP_LP_RES, 0);
+};
+
 //--------------------------------------------------------------------------
 // 6. Compressor
 //    4:1, hard knee, peak-sensing, with the gain reduction smoothed by the

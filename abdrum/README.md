@@ -17,11 +17,12 @@ Five cards across the top, one per part, each with a scope of the latest
 hit (frozen once it has rung out; after you change a setting it shows a hit
 rendered with the new settings, until the next one you play). The front of
 a card has the essential controls; ⟲ turns it over for the rest (velocity
-amounts, envelope shape, the noise extras); the square before its name
+amounts, envelope shape, the noise extras); Tone and the Noise have a third
+face (Osc 2; the generator's own controls: Spread, Size, Lean); the square before its name
 switches the part off and back on (to the level it had, else -6 dB).
 Below: the screen, which draws whatever you last touched (envelopes, the
 pitch drop, the noise filter, the nearest note, lists), the free envelope,
-the filter, and the effects with Variation and Chop. Top right: Volume, with the output meter
+the filter, and the effects with Variation, Chop and Step. Top right: Volume, with the output meter
 in its bar.
 
 Knobs: drag up and down (Shift for fine), scroll, double-click to reset.
@@ -149,7 +150,13 @@ Some front knobs are macros: the front sets the size, the back the shape.
   transmitter's interference through an overloaded detector, bursts framed
   at Tone's Pitch (a GSM phone's buzz is 217 Hz), some frames missing,
   each a stream of random FSK hops a quarter-octave apart around the
-  bandpass, chirping down as it keys up), Loop,
+  bandpass, chirping down as it keys up; ramp crackle; Impulse: once per
+  hit, a bare click counted in whole samples, a positive lobe Size long (1
+  to 48 samples) and a negative one Lean as tall, after the Machinedrum's
+  GND-IM; Grains: a shaker's grains, each a random knock into one of three
+  resonators around the bandpass, ringing Size long (0.3 to 30 ms), as many
+  as Density says while the hit is loud and fewer as it dies, after the
+  Machinedrum's P-I maracas, done the PhISEM way), Loop,
   Blend (generator <-> loop), Bandpass (the panel's Freq), Q (0 = flat,
   only the highpass acts; up to 24 dB/oct skirts, never ringing; level held
   steady), Highpass, Env Amount (the panel's Sweep: bandpass up to +4 oct
@@ -186,7 +193,11 @@ Some front knobs are macros: the front sets the size, the back the shape.
   inharmonic: allpasses in the loop stretch the overtones to about 1, 2.08,
   3.29, 4.63, 6.07 x (a stiff wire or bell, not a chord), at any pitch.
 - **Filter** (its own panel, between the Envelope and the effects): Cutoff,
-  Resonance and Position, after the SH-101's VCF, on the pad's sum. Post
+  Resonance, Width, Type and Position, after the SH-101's VCF, on the pad's
+  sum. Type: LP, BP, HP, or Gap (after the Machinedrum's track filter): the
+  highpass at the cutoff into the lowpass Width x 6 octaves above, both
+  resonant, two peaks with the band between (Width does nothing in the
+  others). Post
   (the default) sits after Comb; Pre sits before Drive, so a pinged
   resonance is driven: squared off into a buzzing zap that holds until it
   falls below the clipping, with the Cutoff ring's sweep turned to a scream.
@@ -208,6 +219,14 @@ Some front knobs are macros: the front sets the size, the back the shape.
 - **Compressor:** Threshold (0 dB = off) and Timing (Squash 0.3/50, Tight
   1/80, Punch 3/120, Snap 10/200, Open 30/400 ms attack/release). 4:1, hard
   knee; makeup restores half of a full-scale hit's gain reduction.
+- **Step** (the effects' fourth row; voice-wide, like Variation): an old
+  DSP's control clock, after the Machinedrum's 32-sample blocks. Its first
+  60 % holds Tone's pitch drop and the Tone and Noise envelopes still for 32
+  samples (1378 Hz), then longer, to 1024 (43 Hz): sweeps become
+  staircases. From 40 % up, Tone's own waveform is also read from a coarser
+  table (32768 down to 16 steps a cycle, no interpolation): harmonics
+  locked to the pitch, not aliasing. Osc 2's modes keep their own reading.
+  0 is off.
 - **Chop** (the effects' third row; last in the chain, after the
   Compressor, so it cuts what Drive and the Compressor lift): Hold and
   Rate, restarted by every hit. Hold keeps the gate open that long, then

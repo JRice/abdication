@@ -1,0 +1,67 @@
+multipoly-probe 0.1.0  (windows)
+
+== Module ==
+Bundle: C:\Program Files\Common Files\VST3\multipoly native.vst3
+Binary: C:\Program Files\Common Files\VST3\multipoly native.vst3
+Vendor: KORG (www.KORG.com)
+  class "multipoly native"  category "Audio Module Class"  cid 01EFCDAB8291EBFA4B4F52474E544D50
+  class "multipoly native"  category "Component Controller Class"  cid 01EFCDAB3412CDAB4B4F52474E544D50
+  class "multipoly native"  category "Plugin Compatibility Class"  cid 01EFCDABDEC00DF04B4F52474E544D50
+
+== Instance ==
+Opened "multipoly native"
+Shape: separate component and controller (connected)
+Warning: setComponentState failed (result 0x80004001)
+State file: snaps\1795997244\02-Tried_to_add_a_modulation_for_filter_A_E\component.bin
+
+== Load the saved state ==
+setState returned after 0.4 ms
+The state read back 1.4 ms later (identical performance data)
+Routings: 33
+  [ 0] layer A  dest 2.10.2.3.3.12.1.3 #0  source  20010  intensity     0.000  (destination value 50)  maybe: A: Mod FX Wet/Dry | A: Osc 1 Classic Wave Blend | A: Osc 1 Classic PW/Morph
+  [ 1] layer A  dest 2.10.2.3.3.12.1.5 #0  source  20010  intensity     0.000  (destination value 50)  maybe: A: Mod FX Wet/Dry | A: Osc 1 Classic Wave Blend | A: Osc 1 Classic PW/Morph
+  [ 2] layer A  dest 2.10.2.3.3.12.1[1].3 #0  source  20010  intensity     0.000  (destination value 50)  maybe: A: Mod FX Wet/Dry | A: Osc 1 Classic Wave Blend | A: Osc 1 Classic PW/Morph
+  [ 3] layer A  dest 2.10.2.3.3.12.1[1].5 #0  source  20010  intensity     0.000  (destination value 50)  maybe: A: Mod FX Wet/Dry | A: Osc 1 Classic Wave Blend | A: Osc 1 Classic PW/Morph
+  [ 4] layer A  dest 2.10.2.3.3.12.1[2].3 #0  source  20010  intensity     0.000  (destination value 50)  maybe: A: Mod FX Wet/Dry | A: Osc 1 Classic Wave Blend | A: Osc 1 Classic PW/Morph
+  [ 5] layer A  dest 2.10.2.3.3.12.1[2].5 #0  source  20010  intensity     0.000  (destination value 50)  maybe: A: Mod FX Wet/Dry | A: Osc 1 Classic Wave Blend | A: Osc 1 Classic PW/Morph
+  [ 6] layer A  dest 2.10.2.3.3.12.1[3].3 #0  source  20010  intensity     0.000  (destination value 50)  maybe: A: Mod FX Wet/Dry | A: Osc 1 Classic Wave Blend | A: Osc 1 Classic PW/Morph
+  [ 7] layer A  dest 2.10.2.3.3.12.1[3].5 #0  source  20010  intensity     0.000  (destination value 50)  maybe: A: Mod FX Wet/Dry | A: Osc 1 Classic Wave Blend | A: Osc 1 Classic PW/Morph
+  [ 8] layer A  dest 2.10.2.3.3.13.2.30.1 #0  source  20003  intensity     0.000  (destination value 138)
+  [ 9] layer B  dest 2[1].10.2.3.3.12.1.3 #0  source  20010  intensity     0.000  (destination value 50)  maybe: B: Mod FX Wet/Dry | B: Osc 1 Classic Wave Blend | B: Osc 1 Classic PW/Morph
+  [10] layer B  dest 2[1].10.2.3.3.12.1.5 #0  source  20010  intensity     0.000  (destination value 50)  maybe: B: Mod FX Wet/Dry | B: Osc 1 Classic Wave Blend | B: Osc 1 Classic PW/Morph
+  [11] layer B  dest 2[1].10.2.3.3.12.1[1].3 #0  source  20010  intensity     0.000  (destination value 50)  maybe: B: Mod FX Wet/Dry | B: Osc 1 Classic Wave Blend | B: Osc 1 Classic PW/Morph
+  [12] layer B  dest 2[1].10.2.3.3.12.1[1].5 #0  source  20010  intensity     0.000  (destination value 50)  maybe: B: Mod FX Wet/Dry | B: Osc 1 Classic Wave Blend | B: Osc 1 Classic PW/Morph
+  [13] layer B  dest 2[1].10.2.3.3.12.1[2].3 #0  source  20010  intensity     0.000  (destination value 50)  maybe: B: Mod FX Wet/Dry | B: Osc 1 Classic Wave Blend | B: Osc 1 Classic PW/Morph
+  [14] layer B  dest 2[1].10.2.3.3.12.1[2].5 #0  source  20010  intensity     0.000  (destination value 50)  maybe: B: Mod FX Wet/Dry | B: Osc 1 Classic Wave Blend | B: Osc 1 Classic PW/Morph
+  [15] layer B  dest 2[1].10.2.3.3.12.1[3].3 #0  source  20010  intensity     0.000  (destination value 50)  maybe: B: Mod FX Wet/Dry | B: Osc 1 Classic Wave Blend | B: Osc 1 Classic PW/Morph
+  [16] layer B  dest 2[1].10.2.3.3.12.1[3].5 #0  source  20010  intensity     0.000  (destination value 50)  maybe: B: Mod FX Wet/Dry | B: Osc 1 Classic Wave Blend | B: Osc 1 Classic PW/Morph
+  [17] layer C  dest 2[2].10.2.3.3.12.1.3 #0  source  20010  intensity     0.000  (destination value 50)  maybe: C: Mod FX Wet/Dry | C: Osc 1 Classic Wave Blend | C: Osc 1 Classic PW/Morph
+  [18] layer C  dest 2[2].10.2.3.3.12.1.5 #0  source  20010  intensity     0.000  (destination value 50)  maybe: C: Mod FX Wet/Dry | C: Osc 1 Classic Wave Blend | C: Osc 1 Classic PW/Morph
+  [19] layer C  dest 2[2].10.2.3.3.12.1[1].3 #0  source  20010  intensity     0.000  (destination value 50)  maybe: C: Mod FX Wet/Dry | C: Osc 1 Classic Wave Blend | C: Osc 1 Classic PW/Morph
+  [20] layer C  dest 2[2].10.2.3.3.12.1[1].5 #0  source  20010  intensity     0.000  (destination value 50)  maybe: C: Mod FX Wet/Dry | C: Osc 1 Classic Wave Blend | C: Osc 1 Classic PW/Morph
+  [21] layer C  dest 2[2].10.2.3.3.12.1[2].3 #0  source  20010  intensity     0.000  (destination value 50)  maybe: C: Mod FX Wet/Dry | C: Osc 1 Classic Wave Blend | C: Osc 1 Classic PW/Morph
+  [22] layer C  dest 2[2].10.2.3.3.12.1[2].5 #0  source  20010  intensity     0.000  (destination value 50)  maybe: C: Mod FX Wet/Dry | C: Osc 1 Classic Wave Blend | C: Osc 1 Classic PW/Morph
+  [23] layer C  dest 2[2].10.2.3.3.12.1[3].3 #0  source  20010  intensity     0.000  (destination value 50)  maybe: C: Mod FX Wet/Dry | C: Osc 1 Classic Wave Blend | C: Osc 1 Classic PW/Morph
+  [24] layer C  dest 2[2].10.2.3.3.12.1[3].5 #0  source  20010  intensity     0.000  (destination value 50)  maybe: C: Mod FX Wet/Dry | C: Osc 1 Classic Wave Blend | C: Osc 1 Classic PW/Morph
+  [25] layer D  dest 2[3].10.2.3.3.12.1.3 #0  source  20010  intensity     0.000  (destination value 50)  maybe: D: Mod FX Wet/Dry | D: Osc 1 Classic Wave Blend | D: Osc 1 Classic PW/Morph
+  [26] layer D  dest 2[3].10.2.3.3.12.1.5 #0  source  20010  intensity     0.000  (destination value 50)  maybe: D: Mod FX Wet/Dry | D: Osc 1 Classic Wave Blend | D: Osc 1 Classic PW/Morph
+  [27] layer D  dest 2[3].10.2.3.3.12.1[1].3 #0  source  20010  intensity     0.000  (destination value 50)  maybe: D: Mod FX Wet/Dry | D: Osc 1 Classic Wave Blend | D: Osc 1 Classic PW/Morph
+  [28] layer D  dest 2[3].10.2.3.3.12.1[1].5 #0  source  20010  intensity     0.000  (destination value 50)  maybe: D: Mod FX Wet/Dry | D: Osc 1 Classic Wave Blend | D: Osc 1 Classic PW/Morph
+  [29] layer D  dest 2[3].10.2.3.3.12.1[2].3 #0  source  20010  intensity     0.000  (destination value 50)  maybe: D: Mod FX Wet/Dry | D: Osc 1 Classic Wave Blend | D: Osc 1 Classic PW/Morph
+  [30] layer D  dest 2[3].10.2.3.3.12.1[2].5 #0  source  20010  intensity     0.000  (destination value 50)  maybe: D: Mod FX Wet/Dry | D: Osc 1 Classic Wave Blend | D: Osc 1 Classic PW/Morph
+  [31] layer D  dest 2[3].10.2.3.3.12.1[3].3 #0  source  20010  intensity     0.000  (destination value 50)  maybe: D: Mod FX Wet/Dry | D: Osc 1 Classic Wave Blend | D: Osc 1 Classic PW/Morph
+  [32] layer D  dest 2[3].10.2.3.3.12.1[3].5 #0  source  20010  intensity     0.000  (destination value 50)  maybe: D: Mod FX Wet/Dry | D: Osc 1 Classic Wave Blend | D: Osc 1 Classic PW/Morph
+
+== Poke routing [8] to intensity 50 while holding a note ==
+setState returned after 183.2 ms
+Kept: the routing reads 50 after 8.3 ms
+
+== Listening ==
+Level before the reload: -19.4 dBFS, after: -120.0 dBFS
+Brightness before: 0.1177, after: 0.0000 (-101.4 dB)
+Lowest level around the reload: -120.0 dBFS
+Time more than 30 dB below the held note: 455 ms
+So: the reload cut the note and it didn't come back.
+Recording: poke.wav; the poked state: poke-state.bin
+
+Done. Send back multipoly-poke-report.txt (and have a listen to poke.wav).

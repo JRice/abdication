@@ -20,6 +20,7 @@ and most have design or measurement notes under `docs/`.
 | `argent` | A four-note latching drone: Fizmo-style transwaves played the Vhikk X way (Morph, Scan, Seed), with no delay or reverb. |
 | `calls` | Sparse, phrased whistles on the harmonics of the notes played (a caller per MIDI note) or of a Root, through a syncable echo into a reverb, added to the input: Abdication's old Calls, as an effect. Faust DSP, Rust echo. |
 | `raycaster` | A twelve-voice synth whose oscillators are shapes turning once per cycle, read by a ray dropped from above. |
+| `legion` | KORG multi/poly native behind Abdicant's own panel: one layer, the "Plates" panel, Korg's library of layer patches. Hosts Korg's plugin through `mphost` (shared with `multipoly-probe`). |
 
 Shared material:
 

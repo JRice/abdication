@@ -1,0 +1,19 @@
+[package]
+name = "multipoly-probe"
+version = "0.1.0"
+edition = "2021"
+description = "Hosts KORG multi/poly native to see what a custom panel could reach: its parameters, units and saved state"
+
+[dependencies]
+# The hosting itself, shared with Legion.
+mphost = { path = "../mphost" }
+# VST3 bindings for hosting: the plugin's factory, component, controller and editor view.
+vst3 = "0.3"
+libloading = "0.9"
+# A plain window to hold Korg's own editor in `snap` mode.
+winit = "0.30"
+# Saved-state decoding (zlib/gzip) and diffing between snapshots.
+flate2 = "1"
+similar = "3"
+# The `poke` test's recording of a held note across a state reload.
+hound = "3.5"

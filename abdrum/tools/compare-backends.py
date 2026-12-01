@@ -38,10 +38,19 @@ for n, preset in enumerate(PRESETS):
 
 subprocess.run(["cargo", "test", "--release", "--", "--ignored", "compare", "--quiet"], cwd="plugin", check=True,
                env={**os.environ, "ABDRUM_COMPARE": DIR}, capture_output=True)
-worst = 0.0
+worst, ok = 0.0, True
 for n, preset in enumerate(PRESETS):
     a = np.fromfile(f"{DIR}/{n:02d}.cpp.raw", "<f4"); b = np.fromfile(f"{DIR}/{n:02d}.rust.raw", "<f4")
     m = min(len(a), len(b)); diff = np.abs(a[:m] - b[:m]).max(); peak = np.abs(a[:m]).max()
+    if preset.get("stochastic"):
+        # Grains fire where noise crosses a threshold scaled by the envelope:
+        # the backends' last-bit differences flip a grain now and then, so
+        # these are judged by level (within 0.5 dB), not sample by sample.
+        rms = lambda x: np.sqrt(np.mean(x.astype(np.float64) ** 2)) + 1e-12
+        db = 20 * np.log10(rms(b[:m]) / rms(a[:m]))
+        ok &= abs(db) < 0.5
+        print(f"{preset['name']:22} peak {peak:.3f}  stochastic: levels {db:+.2f} dB apart")
+        continue
     worst = max(worst, diff / (peak + 1e-12))
     print(f"{preset['name']:22} peak {peak:.3f}  max diff {diff:.2e}  ({20 * np.log10(diff / peak + 1e-12):6.1f} dB re peak)")
-print("OK" if worst < 1e-3 else "MISMATCH")
+print("OK" if ok and worst < 1e-3 else "MISMATCH")

@@ -53,7 +53,11 @@ ftPosition = ft(nentry("[2]Position [style:menu{'Post (after Comb)':0;'Pre (into
 ftPre  = ftPosition > 0.5;
 // Type (Nov 2026): the SH-101's lowpass, or the same filter read out as a
 // bandpass or highpass.
-ftType = ft(nentry("[3]Type [style:menu{'LP (24 dB)':0;'BP (12 dB each side)':1;'HP (24 dB)':2}]", 0, 0, 2, 1));
+ftType = ft(nentry("[3]Type [style:menu{'LP (24 dB)':0;'BP (12 dB each side)':1;'HP (24 dB)':2;'Gap (HP into LP)':3}]", 0, 0, 3, 1));
+// Gap (Nov 2026, after the Machinedrum's track filter): its lowpass sits
+// Width x 6 octaves above the highpass at the cutoff (fx.lib padFilter).
+ftWidth = ft(hslider("[4]Width [tooltip:Gap only: how far above the cutoff the lowpass sits, 0 to 6 octaves]", 0.33, 0, 1, 0.001)) : smooth
+        : md.lin(0, 1, (ft(hslider("[4]Width Mod", 0, -1, 1, 0.001)) : smooth), modEnv);
 ftAt(here) = select2(here, 20000, ftCutoff);
 
 cp(x) = hgroup("[10]Compressor", x);
@@ -67,6 +71,6 @@ chHold = ch(hslider("[0]Hold [unit:ms] [scale:log] [tooltip:Each hit, then the g
 chRate = ch(hslider("[1]Rate [tooltip:Square-wave AM from each hit: its first fifth deepens it at 10 Hz, then 10 to 400 Hz]", 0, 0, 1, 0.001)) : smooth
        : md.lin(0, 1, (ch(hslider("[1]Rate Mod", 0, -1, 1, 0.001)) : smooth), modEnv);
 
-process = fx.crush(crAmount) : fx.sh101(ftAt(ftPre), ftResonance, ftType) : fx.drive(dvType, dvAmount)
-        : fx.ringMod(rmAmount, tune, hit) : fx.comb(cbAmount, tune) : fx.sh101(ftAt(1 - ftPre), ftResonance, ftType)
+process = fx.crush(crAmount) : fx.padFilter(ftAt(ftPre), ftResonance, ftType, ftWidth) : fx.drive(dvType, dvAmount)
+        : fx.ringMod(rmAmount, tune, hit) : fx.comb(cbAmount, tune) : fx.padFilter(ftAt(1 - ftPre), ftResonance, ftType, ftWidth)
         : fx.compressor(cpThreshold, cpTiming) : fx.chop(chHold, chRate, hit);

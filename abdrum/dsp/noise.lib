@@ -1,0 +1,79 @@
+//==========================================================================
+// noise.lib — the Noise layer as the plugin runs it (plugin-noise.dsp): drum.lib's
+// sources and filter, plus the Impulse and Grains generators (Nov 2026,
+// after the Elektron Machinedrum). In its own file because Faust 2.70 orders
+// terms (and so rounds) by source position: lines added to drum.lib change
+// how the voice and the Body round.
+//==========================================================================
+
+import("stdfaust.lib");
+ds = library("core.lib");
+dr = library("drum.lib");
+
+// Impulse (generator 7; after the Machinedrum's GND-IM, Nov 2026): once per
+// hit, a click counted out in whole samples, as a DSP draws it: a positive
+// lobe `size`'s worth of samples long (1 to 48, in log, at 44.1 kHz; rounded
+// to whole samples at other rates), then a negative lobe as long at `lean`
+// of its height (0 a lone positive step; 1 an even doublet, no DC: thinner).
+// It starts on the hit's second sample (the envelope's attack is 0 on the
+// first). The filter and envelope shape it like any other source.
+IMPULSE_LEVEL = 0.7;                                    // peaks about -1 dBFS through the default filter
+IMPULSE_MAX = 48;                                       // samples, at 44.1 kHz
+impulse(t, size, lean) = IMPULSE_LEVEL * ((n >= 1) * (n <= w) - ds.clamp(0, 1, lean) * (n > w) * (n <= 2 * w))
+with {
+    n = floor(t * ma.SR + 0.5);
+    w = max(1, floor(pow(IMPULSE_MAX, ds.clamp(0, 1, size)) * ma.SR / 44100 + 0.5));
+};
+
+// Grains (generator 8; after the Machinedrum's P-I maracas, Nov 2026, done
+// the public PhISEM way: Perry Cook's stochastic shaker models, 1997): the
+// hit's energy is the noise envelope (with velocity); each sample a grain
+// strikes with a chance of Density's rate (30 Hz to 20 kHz, as Density's own
+// grains) times that energy, so the crackle thins out as the hit dies, by
+// itself. Each grain is a random-sized, random-signed impulse into one of
+// three resonators (picked at random) around the bandpass Hz, so the noise
+// filter sits on them; `size` is how long each one rings (0.3 to 30 ms):
+// short, a dry rattle; long, pitched drips (each grain's energy kept the
+// same, so Size doesn't change the level). Density's own gating is skipped
+// (it sets the count here).
+GRAIN_RATIOS = (0.71, 1, 1.41);
+GRAINS_LEVEL = 0.85;                                    // at Density 1, about white noise's level (measured)
+grains(env, density, size, hz) = (amp <: par(k, 3, *(pick == k) : dr_mode(k))) :> _ : *(GRAINS_LEVEL)
+with {
+    rate = 30 * pow(666, ds.clamp(0, 1, density));
+    strike = (no.noises(5, 0) + 1) / 2 < rate * ds.clamp(0, 1, env) / ma.SR;
+    amp = strike * no.noises(5, 1) * sqrt(0.003 / max(0.0015, t60));  // each grain's energy the same from Size ~0.35 up (below, short grains stay a little quieter, not spikier)
+    pick = floor(ds.clamp(0, 2.999, (no.noises(5, 2) + 1) * 1.5));
+    t60 = 0.0003 * pow(100, ds.clamp(0, 1, size));
+    r = pow(0.001, 1 / (t60 * ma.SR));
+    w(k) = 2 * ma.PI * ds.clamp(20, 0.45 * ma.SR, hz * ba.take(k + 1, GRAIN_RATIOS)) / ma.SR;
+    dr_mode(k) = dr.mode(2 * r * cos(w(k)), r * r, sin(w(k)));
+};
+
+// Generated sources, level-matched to white noise (about -5 dB RMS; dust,
+// being clicks, sits lower; the impulse is one click a hit):
+//   0 white | 1 pink | 2 dust | 3 sample-and-hold at `rate` | 4 metal at `hz`
+//   | 5 RF, framed at `hz`, its data at half `rate` (the bandpass) | 6 ramp
+//   | 7 impulse | 8 grains (around half `rate`: the bandpass).
+// (Metal, RF, ramp, the impulse and grains are computed only while chosen:
+// Faust's enable() skips them.)
+generated(kind, rate, hz, spread, spreadOn, t, size, lean, env, densityAmount) = ba.selectn(9, kind,
+    no.noise,
+    no.pink_noise * 11.6,
+    dr.dust,
+    ds.clockedNoise(rate, 12),
+    enable(dr.metal(hz, spread, spreadOn), kind == 4),
+    enable(dr.rf(hz, rate / 2), kind == 5),
+    enable(dr.ramp, kind == 6),
+    enable(impulse(t, size, lean), kind == 7),
+    enable(grains(env, densityAmount, size, rate / 2), kind == 8));
+
+// The whole Noise layer after its controls (drum.lib's noiseLayer, with the
+// time since the hit and Size and Lean for the Impulse and Grains).
+noiseLayer(kind, toneHz, bpHz, loopIndex, loopPos, blend, crushAmount, densityAmount, q, hpHz, biteAmount, env, partLevel, spread, spreadOn, t, size, lean, level) =
+    (cos(blend * ma.PI / 2) * generated(kind, 2 * bpHz, toneHz, spread, spreadOn, t, size, lean, env, densityAmount) + sin(blend * ma.PI / 2) * dr.loopAt(loopIndex, loopPos))
+    : dr.crush(crushAmount) : dr.density(max(densityAmount, kind == 8))
+    <: enable(filtered * level, biteAmount <= dr.BITE_OFF),
+       enable(dr.bite(biteAmount, env) : filtered * partLevel, biteAmount > dr.BITE_OFF) :> _
+with { filtered = dr.noiseFilter(ds.clamp(20, 0.45 * ma.SR, bpHz), q, hpHz); };
+

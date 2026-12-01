@@ -63,7 +63,7 @@ pub fn nearest_note(hz: f32) -> (String, f32) {
     (format!("{}{}", NOTE_NAMES[k.rem_euclid(12) as usize], k.div_euclid(12) - 2), (n - nearest) * 100.0)
 }
 
-fn hz(v: f32) -> String {
+pub fn hz(v: f32) -> String {
     if v >= 1000.0 { format!("{:.1} kHz", v / 1000.0) } else { format!("{v:.0} Hz") }
 }
 
@@ -114,6 +114,26 @@ fn material(v: f32) -> String {
     }
 }
 
+/// Step's clock: how many samples (at 44.1 kHz) each step holds, as voice.lib's stepN.
+pub fn step_samples(v: f32) -> f32 {
+    (32.0 * 2f32.powf(5.0 * (v / 0.6).min(1.0))).round()
+}
+
+/// Step's waveform table from 40 % up: steps a cycle (voice.lib's stepSize), else None.
+pub fn step_table(v: f32) -> Option<u32> {
+    (v > 0.4).then(|| 2u32.pow((15.0 - 11.0 * ((v - 0.4) / 0.6).clamp(0.0, 1.0)).round() as u32))
+}
+
+/// The Impulse's lobe length in samples at 44.1 kHz (noise.lib's impulse).
+pub fn impulse_samples(size: f32) -> f32 {
+    48f32.powf(size.clamp(0.0, 1.0)).round().max(1.0)
+}
+
+/// How long each grain rings (ms), as noise.lib's grains.
+pub fn grain_ms(size: f32) -> f32 {
+    0.3 * 100f32.powf(size.clamp(0.0, 1.0))
+}
+
 /// The value as the panel words it.
 pub fn text(params: &DrumParams, id: &str) -> String {
     let v = plain(params, id);
@@ -152,6 +172,13 @@ pub fn text(params: &DrumParams, id: &str) -> String {
         "ratio" => format!("× {v:.2}"),
         "morph" => morph(plain(params, "tone.osc_2").round() as i32, v),
         "spread" => spread(v),
+        "size" if plain(params, "noise.generator").round() as i32 == 8 => ms(grain_ms(v)),
+        "size" => format!("{:.0} smp", impulse_samples(v)),
+        "width" => format!("{:.1} oct", 6.0 * v),
+        "step" => off_or(v, || match step_table(v) {
+            Some(steps) => format!("{:.0} smp · {steps} steps", step_samples(v)),
+            None => format!("{:.0} smp", step_samples(v)),
+        }),
         "level" => level_db(v),
         "keytrack" => if v > 0.5 { "On · note 60 = Pitch".into() } else { "Off".into() },
         // "Punch 3/120 ms" -> "Punch", "Pre (into Drive)" -> "Pre" (the screen lists the whole names).
@@ -200,6 +227,12 @@ mod tests {
         assert_eq!(set_hits(1).len(), 55);
         assert_eq!(set_hits(0)[22], "Jade 029");
         assert_eq!(material(0.75), "Plate→Bar");
+        assert_eq!(text(&params, "voice.step"), "Off");
+        assert_eq!(text(&params, "filter.width"), "2.0 oct");
+        assert_eq!(text(&params, "noise.size"), "7 smp");
+        assert!(step_samples(0.001) == 32.0 && step_samples(0.6) == 1024.0 && step_samples(1.0) == 1024.0);
+        assert!(step_table(0.4).is_none() && step_table(0.41) == Some(32768) && step_table(1.0) == Some(16));
+        assert!(impulse_samples(0.0) == 1.0 && impulse_samples(1.0) == 48.0 && (grain_ms(0.5) - 3.0).abs() < 1e-4);
     }
 }
 

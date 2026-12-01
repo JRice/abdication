@@ -1,0 +1,10 @@
+[package]
+name = "mphost"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Hosts KORG multi/poly native: loading, the host-side COM objects, its state, library and audio side"
+
+[dependencies]
+vst3 = "0.3"
+libloading = "0.9"

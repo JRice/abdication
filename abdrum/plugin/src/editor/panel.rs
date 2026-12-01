@@ -81,7 +81,7 @@ pub struct Panel {
     ptrs: Vec<ParamPtr>,
     /// Each control's envelope ring ("<id>_mod"), if it has one.
     rings: Vec<Option<ParamPtr>>,
-    /// Which face each card shows: 0 front, 1 back, 2 (Tone only) Osc 2.
+    /// Which face each card shows: 0 front, 1 back, 2 the third (Tone: Osc 2; Noise: its generator's controls).
     faces: [u8; 5],
     /// Each part's level from before its square switched it off.
     levels_before_off: [Option<f32>; 5],
@@ -275,7 +275,7 @@ impl Panel {
             (None, _) | (_, Side::Always) => true,
             (Some(part), Side::Front) => self.face(part) == 0,
             (Some(part), Side::Back) => self.face(part) == 1,
-            (Some(part), Side::Osc2) => self.face(part) == 2,
+            (Some(part), Side::Third) => self.face(part) == 2,
         }
     }
 
@@ -322,9 +322,12 @@ impl Panel {
                 "tone.morph" => osc2 && (mode == 1 || mode == 2),
                 "tone.window" => osc2 && (mode == 3 || mode == 4),
                 "noise.spread" => p("noise.generator").round() as i32 == 4 && (p("noise.blend") < 1.0 || ringed("noise.blend")),
+                "noise.size" => matches!(p("noise.generator").round() as i32, 7 | 8) && (p("noise.blend") < 1.0 || ringed("noise.blend")),
+                "noise.lean" => p("noise.generator").round() as i32 == 7 && (p("noise.blend") < 1.0 || ringed("noise.blend")),
                 "drive.type" => p("drive.amount") > 0.0 || ringed("drive.amount"),
                 "compressor.timing" => p("compressor.threshold") < 0.0 || ringed("compressor.threshold"),
                 "filter.resonance" | "filter.position" | "filter.type" => p("filter.cutoff") < FILTER_OFF || ringed("filter.cutoff"),
+                "filter.width" => p("filter.type").round() as i32 == 3 && (p("filter.cutoff") < FILTER_OFF || ringed("filter.cutoff")),
                 _ => true,
             }
     }
@@ -433,10 +436,9 @@ impl Panel {
         }
         let i = match self.hit(x, y) {
             Some(Target::Flip(part)) => {
-                // Tone turns through three faces (front, back, Osc 2), the rest two.
+                // Tone and the Noise turn through three faces (front, back, their third), the rest two.
                 let k = part_index(part);
-                let faces = if part == Part::Tone { 3 } else { 2 };
-                self.faces[k] = (self.faces[k] + 1) % faces;
+                self.faces[k] = (self.faces[k] + 1) % Layout::faces(part);
                 return;
             }
             Some(Target::Power(part)) => {
@@ -779,9 +781,10 @@ impl Panel {
             p.card(card.rect);
             let on = plain(&self.params, &format!("{}.level", card.part.group())) > 0.0;
             let hot = self.hover == Some(Target::Power(card.part));
-            let subtitle = match self.face(card.part) {
-                0 => "",
-                1 => "detail",
+            let subtitle = match (self.face(card.part), card.part) {
+                (0, _) => "",
+                (1, _) => "detail",
+                (_, Part::Noise) => "generator",
                 _ => "osc 2",
             };
             p.card_title(card.title, card.part.title(), accent, subtitle, on, hot);
@@ -811,6 +814,14 @@ impl Panel {
         let curve = self.layout.chop_curve;
         p.fill_rect(curve, 3.0, draw::GROUND);
         let ys: Vec<f32> = screens::chop_shape(&self.params).iter().map(|g| 0.1 + 0.8 * g).collect();
+        p.curve(curve.inset(4.0, 3.0, 4.0, 0.0), &ys, if on { draw::PHOSPHOR } else { draw::PHOSPHOR_DIM }, draw::CARD);
+        // Step's row: its name, and its staircase (dim while it's off).
+        let label = self.layout.step_label;
+        p.text(label.x, label.y + label.h / 2.0, "Step", Text::label(11.0, DIM).left().spaced(0.14));
+        let on = plain(&self.params, "voice.step") > 1e-4;
+        let curve = self.layout.step_curve;
+        p.fill_rect(curve, 3.0, draw::GROUND);
+        let ys: Vec<f32> = screens::step_shape(&self.params).iter().map(|g| 0.1 + 0.8 * g).collect();
         p.curve(curve.inset(4.0, 3.0, 4.0, 0.0), &ys, if on { draw::PHOSPHOR } else { draw::PHOSPHOR_DIM }, draw::CARD);
     }
 

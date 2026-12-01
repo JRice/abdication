@@ -121,7 +121,7 @@ bdClip     = bd(hslider("[9]Clip [tooltip:Clips each mode's ring inside the reso
 // ---- Noise -----------------------------------------------------------------
 nz(x) = hgroup("[3]Noise", x);
 nzLevel   = nz(hslider("[0]Level [scale:gain]", 0, 0, 1, 0.001)) : smooth;
-nzGen     = nz(nentry("[1]Generator [style:menu{'White':0;'Pink':1;'Dust':2;'Sample & Hold':3;'Metal':4;'RF':5;'Ramp':6}]", 0, 0, 6, 1));
+nzGen     = nz(nentry("[1]Generator [style:menu{'White':0;'Pink':1;'Dust':2;'Sample & Hold':3;'Metal':4;'RF':5;'Ramp':6;'Impulse':7;'Grains':8}]", 0, 0, 8, 1));
 nzLoop    = nz(sl.loopMenu);
 nzBlend   = nz(hslider("[3]Blend [tooltip:0 = generator, 1 = loop]", 0, 0, 1, 0.001)) : smooth : lin(0, 1, nz(hslider("[3]Blend Mod [tooltip:Envelope send, -1..1 of the knob's travel]", 0, -1, 1, 0.001)) : smooth);
 nzBpHz    = nz(hslider("[4]Bandpass [unit:Hz] [scale:log]", 2500, 100, 12000, 0.1)) : smooth : skew(100, 12000, nz(hslider("[4]Bandpass Mod [tooltip:Envelope send, -1..1 of the knob's travel]", 0, -1, 1, 0.001)) : smooth);
@@ -172,11 +172,15 @@ smpB = sampleLayer(2, 5, 2);
 // loop and its position, blend, crush, density, Q, highpass); then, added
 // later (at the end, so the earlier outputs keep their places): the Body's
 // Clip (with velocity), the Noise's Bite, its envelope (with velocity), its
-// part level, Metal's Spread and whether it's set; the Body's model.
+// part level, Metal's Spread and whether it's set; the Body's model; then
+// (Nov 2026) the time since the hit, the Noise's Size and Lean (Impulse,
+// Grains), whether Step is on and Step's Tone (the engine plays it in the
+// Tone's place while Step is on: blending it in here would change how the
+// plain Tone rounds).
 voice(freq, gain, gate, seed) = (tone, layerA, layerB, exciter, bodyGain, noiseGain) : par(i, 6, *(dr.armed(trig))),
                                 (bodyHz, bdMaterial, bodyT60, bright, position),
                                 (nzGen, toneHz, bpHz, nzLoop, dr.loopPosition(seed, nzLoopPitch, t), nzBlend, nzCrush, nzDensity, nzQ, nzHpHz),
-                                (bdClip * vel, nzBite, noiseEnv, nzLevel * levelVar, nzSpread * nzSpreadSet, nzSpreadSet, bdModel)
+                                (bdClip * vel, nzBite, noiseEnv, nzLevel * levelVar, nzSpread * nzSpreadSet, nzSpreadSet, bdModel), (t, nzSize, nzLean)
 with {
     trig = gate > gate';
     t    = dr.since(trig);
@@ -197,14 +201,14 @@ with {
     tDrop  = max(0, t - tnHold);
     vTime  = dr.velTime(tnVelTime, vel);
     swoop  = (tnHold > 1e-7) | (tnVelTime > 1e-4);
-    plain  = dr.drop(tnFastDepth, tnFastTime, t) + dr.drop(tnSlowDepth, tnSlowTime, t);
-    swooped = dr.drop(tnFastDepth, tnFastTime * vTime, tDrop) + dr.drop(tnSlowDepth, tnSlowTime * vTime, tDrop);
+    plainSmooth = dr.drop(tnFastDepth, tnFastTime, t) + dr.drop(tnSlowDepth, tnSlowTime, t);
+    swoopedSmooth = dr.drop(tnFastDepth, tnFastTime * vTime, tDrop) + dr.drop(tnSlowDepth, tnSlowTime * vTime, tDrop);
     vPitch = dr.velScale(tnVelPitch, vel);
     shapeAmt = tnShape * (1 + tnVelShape * (vel - 0.5)) + vary(3, 0.04);
-    toneEnv  = dr.twoStage(tnAttack, varyTime(4, tnFast), varyTime(5, tnSlow), tnTail, t);
+    toneEnvSmooth = dr.twoStage(tnAttack, varyTime(4, tnFast), varyTime(5, tnSlow), tnTail, t);
     toneGain = dr.velScale(tnVelLevel, vel) * tnLevel * levelVar;
     // (Written as before, factor by factor, so it rounds as before.)
-    plainTone = dr.tone(toneHz, plain * vPitch, swooped * vPitch, swoop, shapeAmt, trig) * toneEnv
+    plainTone = st.toneQ(tableBox, toneHz, plain * vPitch, swooped * vPitch, swoop, shapeAmt, trig) * toneEnv
               * dr.velScale(tnVelLevel, vel) * tnLevel * levelVar;
     // Osc 2, then Rattle, then Damp, computed only while one is set; with
     // none, the plain Tone exactly (the blend adds zero; select2 can't be a
@@ -212,7 +216,7 @@ with {
     osc2Set  = tnAmountSet | ((tnOsc2Mode == 0) & tnFeedbackSet);
     colorSet = osc2Set | tnRattleSet | tnDampSet;
     toneFreq = dr.toneFreq(toneHz, plain * vPitch, swooped * vPitch, swoop);
-    base     = dr.tone(toneHz, plain * vPitch, swooped * vPitch, swoop, shapeAmt, trig);
+    base     = st.toneQ(tableBox, toneHz, plain * vPitch, swooped * vPitch, swoop, shapeAmt, trig);
     withOsc2 = base + osc2Set * (enable(dr.toneOsc2(tnOsc2Mode, toneFreq, tnRatio, tnAmount, tnFeedback, tnMorph, tnWindow, shapeAmt, trig), osc2Set) - base);
     rattled  = dr.rattle(tnRattle, withOsc2);
     colored  = rattled + tnDampSet * (enable(dr.lpg(tnDamp, toneEnv * vel, rattled), tnDampSet) - rattled);
@@ -238,7 +242,7 @@ with {
     inBursts = dr.clap(nzClap, t) : _, !, !;
     bursts   = dr.clap(nzClap, t) : !, _, !;
     clapT    = dr.clap(nzClap, t) : !, !, _;
-    nzEnv    = select2(inBursts, dr.twoStage(nzAttack, varyTime(9, nzFast), varyTime(10, nzSlow), nzTail, clapT), bursts);
+    nzEnvSmooth = select2(inBursts, dr.twoStage(nzAttack, varyTime(9, nzFast), varyTime(10, nzSlow), nzTail, clapT), bursts);
     bpHz     = nzBpHz * (1 + vary(11, 0.05)) * ds.exp2(4 * nzEnvAmt * nzEnv);
     noiseGain = nzEnv * dr.velScale(nzVelLevel, vel) * nzLevel * levelVar;
     noiseEnv  = nzEnv * dr.velScale(nzVelLevel, vel) * dr.armed(trig);
@@ -248,9 +252,50 @@ with {
     hitB = dr.hit(smpB.set, smpB.sample, smpB.pitch + vary(13, 0.1), smpB.decay, t);
     layerA = hitA * smpA.level * dr.velScale(smpA.velLevel, vel) * levelVar;
     layerB = hitB * smpB.level * dr.velScale(smpB.velLevel, vel) * levelVar;
+
+    // ---- Step (Nov 2026; after the Machinedrum's 32-sample blocks). On:
+    // Tone's pitch drops and envelope, and the Noise's envelope, held every
+    // stepN samples from the hit (each step takes the envelope a sample on,
+    // so an attack of 0 still starts at full), and from 40 % up Tone's own
+    // waveform read through a coarse table (Osc 2's modes read their own).
+    // Off, every value is as before; the held ones aren't computed. (Faust
+    // 2.70 orders some sums differently with this in: the existing presets
+    // stay within float rounding of before, -82 dB at worst, not bit for bit.)
+    stepOn   = step > 1e-4;
+    stepN    = max(1, floor(32 * ds.exp2(5 * min(1, step / 0.6)) * ma.SR / 44100 + 0.5));
+    stepTick = (floor(t * ma.SR + 0.5) % stepN) == 0;
+    held     = ba.sAndH(stepTick);
+    stepSize = ds.exp2(floor(15 - 11 * ds.clamp(0, 1, (step - 0.4) / 0.6) + 0.5));
+    table(p) = floor(p * stepSize) / stepSize;
+    tableOn  = step > 0.4;
+    tableBox(p) = p + tableOn * (enable(table(p), tableOn) - p);
+    nzEnvAt(tt) = select2((dr.clap(nzClap, tt) : _, !, !),
+                          dr.twoStage(nzAttack, varyTime(9, nzFast), varyTime(10, nzSlow), nzTail, (dr.clap(nzClap, tt) : !, !, _)),
+                          (dr.clap(nzClap, tt) : !, _, !));
+    plain    = plainSmooth + stepOn * (enable(held(plainSmooth), stepOn) - plainSmooth);
+    swooped  = swoopedSmooth + stepOn * (enable(held(swoopedSmooth), stepOn) - swoopedSmooth);
+    toneEnv  = toneEnvSmooth + stepOn * (enable(held(dr.twoStage(tnAttack, varyTime(4, tnFast), varyTime(5, tnSlow), tnTail, t + 1 / ma.SR)), stepOn) - toneEnvSmooth);
+    nzEnv    = nzEnvSmooth + stepOn * (enable(held(nzEnvAt(t + 1 / ma.SR)), stepOn) - nzEnvSmooth);
 };
 
 // A sample is far more energy than the mallet's single impulse; with each
 // hit's energy normalized (sl.hitSendGain), this sets a full send to strike
 // about as hard as the mallet does.
 SEND_SCALE = 0.05;
+
+// ---- Added Nov 2026 (down here so that nothing above moves) ---------------
+// Step (after the Machinedrum's 32-sample blocks): an old DSP's control
+// clock. Its first 60 % holds Tone's pitch drop and the Tone and Noise
+// envelopes still for 32 samples (1378 Hz at 44.1 kHz), then longer, to 1024
+// (43 Hz): smooth sweeps become staircases. From 40 % on, Tone also reads its
+// waveform from a coarser table (32768 -> 16 steps a cycle, no
+// interpolation): a pitch-locked staircase, harmonics rather than aliasing.
+// Not smoothed (the clock counts whole samples); 0 is off.
+step = vc(hslider("[2]Step [tooltip:An old DSP's clock: the pitch drop and envelopes held in 32- to 1024-sample steps, then a coarser waveform table]", 0, 0, 1, 0.001));
+// Impulse and Grains (after the Machinedrum's GND-IM and P-I maracas;
+// drum.lib): Size is how long each click is (Impulse: its lobes, 1 to 48
+// samples; Grains: each grain's ring, 0.3 to 30 ms); Lean the Impulse's
+// negative lobe.
+nzSize = nz(hslider("[19]Size [tooltip:Impulse: each lobe's length, 1 to 48 samples. Grains: how long each grain rings, 0.3 to 30 ms]", 0.5, 0, 1, 0.001)) : smooth : lin(0, 1, nz(hslider("[19]Size Mod [tooltip:Envelope send, -1..1 of the knob's travel]", 0, -1, 1, 0.001)) : smooth);
+nzLean = nz(hslider("[20]Lean [tooltip:Impulse only: the negative lobe after the positive one (0 none; 1 as tall: no DC, thinner)]", 0.5, 0, 1, 0.001)) : smooth : lin(0, 1, nz(hslider("[20]Lean Mod [tooltip:Envelope send, -1..1 of the knob's travel]", 0, -1, 1, 0.001)) : smooth);
+st = library("step.lib");                               // Step's Tone (in its own file: see there)

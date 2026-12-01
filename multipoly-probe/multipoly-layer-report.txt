@@ -1,0 +1,36 @@
+multipoly-probe 0.1.0  (windows)
+
+== Module ==
+Bundle: C:\Program Files\Common Files\VST3\multipoly native.vst3
+Binary: C:\Program Files\Common Files\VST3\multipoly native.vst3
+Vendor: KORG (www.KORG.com)
+  class "multipoly native"  category "Audio Module Class"  cid 01EFCDAB8291EBFA4B4F52474E544D50
+  class "multipoly native"  category "Component Controller Class"  cid 01EFCDAB3412CDAB4B4F52474E544D50
+  class "multipoly native"  category "Plugin Compatibility Class"  cid 01EFCDABDEC00DF04B4F52474E544D50
+
+== Instance ==
+Opened "multipoly native"
+Shape: separate component and controller (connected)
+Warning: setComponentState failed (result 0x80004001)
+State file: snaps\1795997244\02-Tried_to_add_a_modulation_for_filter_A_E\component.bin
+
+== Library ==
+Folder: C:\Users\Public\Documents\KORG\multipoly native\System\Internal\Database\Data
+Program: "Beanstalk Bass" (C:\Users\Public\Documents\KORG\multipoly native\System\Internal\Database\Data\36\aab57082-4495-11ef-973b-2a4e84f9a5a0)
+
+== Load the saved state ==
+Applied after 1.3 ms; Layer A holds "Init Program"
+
+== Swap Layer A's Program ==
+setState returned after 792.5 ms
+Taken: Layer A reads "Beanstalk Bass" after 5.3 ms
+Program as sent: 21795 bytes; as the plugin re-saved it: 21779 bytes (45 routings in the Performance)
+Layer B still holds "Init Program"
+
+== Listening ==
+Note before: level -120.0 dBFS, brightness 0.0000
+Note after: level -10.7 dBFS, brightness 0.0130
+The sound changed with the swap.
+Recording: layer.wav (a note, the swap, a note); the state sent: layer-state.bin
+
+Done. Send back multipoly-layer-report.txt.

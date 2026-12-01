@@ -32,8 +32,9 @@ const FREE_AFTER: u32 = 32;
 /// The voice's outputs (voice.lib): Tone, Sample 1, Sample 2; the Body's
 /// exciter and level; the Noise's level; the Body's settings (pitch,
 /// material, decay, brightness, position); the Noise's inputs; then the
-/// Body's Clip, and the Noise's Bite, envelope, part level, Spread and whether it's set.
-const VOICE_OUTS: usize = 28;
+/// Body's Clip, and the Noise's Bite, envelope, part level, Spread and whether it's set;
+/// the Body's model; the time since the hit and the Noise's Size and Lean (Nov 2026).
+const VOICE_OUTS: usize = 31;
 const TONE: usize = 0;
 const SAMPLE_1: usize = 1;
 const SAMPLE_2: usize = 2;
@@ -43,12 +44,15 @@ const NOISE_LEVEL: usize = 5;
 const BODY_SETTINGS: usize = 6;
 const NOISE_INPUTS: usize = 11;
 /// The Noise's inputs from the voice (NOISE_INPUTS on): ten, then (after the
-/// Body's Clip) its Bite, envelope, part level, Spread and its flag; its level goes last.
+/// Body's Clip) its Bite, envelope, part level, Spread and its flag, then (after
+/// the Body's model) the time since the hit, Size and Lean; its level goes last.
 const NOISE_FIRST: usize = 10;
 const BODY_CLIP: usize = 21;
 const BODY_MODEL: usize = 27;
 const NOISE_LATER: usize = 22;
-const NOISE_DSP_INPUTS: usize = 16;
+const NOISE_LATER_COUNT: usize = 5;
+const NOISE_LAST: usize = 28;
+const NOISE_DSP_INPUTS: usize = 19;
 /// Below this level the Body or Noise is silent and isn't computed.
 const PART_ON: f32 = 1e-6;
 /// The Body's settings are taken (and its coefficients computed) this often, in samples.
@@ -377,7 +381,8 @@ impl Engine {
         }
         let inputs: [&[f32]; NOISE_DSP_INPUTS] = std::array::from_fn(|k| match k {
             k if k < NOISE_FIRST => &voice_out[NOISE_INPUTS + k][..n],
-            k if k < NOISE_DSP_INPUTS - 1 => &voice_out[NOISE_LATER + k - NOISE_FIRST][..n],
+            k if k < NOISE_FIRST + NOISE_LATER_COUNT => &voice_out[NOISE_LATER + k - NOISE_FIRST][..n],
+            k if k < NOISE_DSP_INPUTS - 1 => &voice_out[NOISE_LAST + k - NOISE_FIRST - NOISE_LATER_COUNT][..n],
             _ => &voice_out[NOISE_LEVEL][..n],
         });
         v.noise.compute(n as i32, &inputs, &mut [out]);
@@ -771,6 +776,59 @@ mod tests {
         };
         let db = 20.0 * (noise(6.0) / noise(0.0)).log10();
         assert!(db.abs() < 2.0, "Ramp sits {db:.1} dB from white noise");
+    }
+
+    /// The Impulse (after the Machinedrum's GND-IM) is one click a hit, over
+    /// within a few ms; Grains sit near white noise's level at full Density
+    /// and thin out as the hit dies, faster than the envelope alone.
+    #[test]
+    fn impulse_clicks_once_and_grains_thin_as_the_hit_dies() {
+        let x = long_hit(&[("tone.level", 0.0), ("noise.level", 1.0), ("noise.generator", 7.0), ("noise.size", 0.3), ("noise.lean", 1.0),
+                           ("noise.decay", 4000.0), ("noise.snap", 0.0)], 22_050);
+        assert!(x.iter().all(|s| s.is_finite()));
+        assert!(peak(&x[..96]) > 0.1, "the click: {}", peak(&x[..96]));
+        assert!(peak(&x[441..]) < 1e-3, "nothing after 10 ms: {}", peak(&x[441..]));
+
+        let rms = |x: &[f32]| (x.iter().map(|v| v * v).sum::<f32>() / x.len() as f32).sqrt();
+        let noise = |generator: f32, decay: f32| {
+            let x = long_hit(&[("tone.level", 0.0), ("noise.level", 1.0), ("noise.generator", generator), ("noise.decay", decay),
+                               ("noise.snap", 0.0), ("noise.highpass", 20.0), ("noise.q", 0.0), ("noise.density", 1.0)], 22_050);
+            assert!(x.iter().all(|s| s.is_finite()));
+            x
+        };
+        let (white, grains) = (noise(0.0, 4000.0), noise(8.0, 4000.0));
+        let db = 20.0 * (rms(&grains[2205..]) / rms(&white[2205..])).log10();
+        assert!(db.abs() < 2.0, "Grains sit {db:.1} dB from white noise");
+        let fall = |x: &[f32]| 20.0 * (rms(&x[441..2646]) / rms(&x[8820..11_025])).log10();
+        let (white, grains) = (noise(0.0, 300.0), noise(8.0, 300.0));
+        assert!(fall(&grains) > fall(&white) + 3.0, "grains thin out: {:.1} dB vs the envelope's {:.1}", fall(&grains), fall(&white));
+    }
+
+    /// Gap (after the Machinedrum's track filter): a highpass at the cutoff
+    /// into a lowpass Width x 6 octaves above passes the band between and
+    /// cuts both sides.
+    #[test]
+    fn the_gap_filter_passes_the_band_between_its_edges() {
+        let x = long_hit(&[("tone.level", 0.0), ("noise.level", 0.5), ("noise.decay", 4000.0), ("noise.snap", 0.0), ("noise.highpass", 20.0),
+                           ("noise.q", 0.0), ("filter.type", 3.0), ("filter.cutoff", 700.0), ("filter.width", 1.0 / 6.0)], 22_050);
+        assert!(x.iter().all(|s| s.is_finite()));
+        let s = spectrum(&x[4410..8820]);
+        let band = |lo: usize, hi: usize| 20.0 * (s[lo / 10 - 1..hi / 10 - 1].iter().map(|v| v * v).sum::<f32>()).sqrt().log10();
+        let mid = band(900, 1200);
+        assert!(mid > band(100, 200) + 20.0 && mid > band(3600, 3990) + 15.0, "{mid:.1} vs {:.1} and {:.1}", band(100, 200), band(3600, 3990));
+    }
+
+    /// Step holds Tone's drop and envelope in blocks: at the top (1024
+    /// samples, a 16-step table) a block of the tone has at most 16 values;
+    /// off, the drop moves every sample.
+    #[test]
+    fn step_holds_the_tone_in_blocks() {
+        let distinct = |x: &[f32]| { let mut v: Vec<u32> = x.iter().map(|s| s.to_bits()).collect(); v.sort(); v.dedup(); v.len() };
+        let tone = |step: f32| long_hit(&[("tone.drop", 48.0), ("tone.slow_time", 300.0), ("voice.step", step)], 8192);
+        let stepped = tone(1.0);
+        assert!(stepped.iter().all(|s| s.is_finite()) && peak(&stepped) > 0.1);
+        assert!(distinct(&stepped[1024..2048]) <= 16, "{} values in a held block", distinct(&stepped[1024..2048]));
+        assert!(distinct(&tone(0.0)[1024..2048]) > 500);
     }
 
     /// How alike two stretches are, whatever their levels (1 = the same shape).

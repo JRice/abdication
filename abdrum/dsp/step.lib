@@ -1,0 +1,12 @@
+//==========================================================================
+// step.lib — Step's Tone for the voice (Nov 2026): as drum.lib's tone, its
+// phase passed through the box q first (a coarse table). In its own file
+// because Faust 2.70 orders terms (and so rounds) by source position: any
+// line added to drum.lib can change how the Body and the Tone round.
+//==========================================================================
+
+import("stdfaust.lib");
+ds = library("core.lib");
+dr = library("drum.lib");
+
+toneQ(q, hz, semis, semisAlt, alt, shape, trig) = dr.shaper(shape, ds.phasor(dr.toneFreq(hz, semis, semisAlt, alt), trig, 0) : q);

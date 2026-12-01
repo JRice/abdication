@@ -270,8 +270,13 @@ pub fn roll(dice: &mut Dice, counts: [usize; 3]) -> (&'static str, Patch) {
             // Hat: high noise or 808-style metal, closed (mostly) or open.
             b.set("tone.level", 0.0);
             b.lin("noise.level", 0.8, 1.0);
-            let generator = [4.0, 3.0, 0.0, 2.0, 5.0, 6.0][b.dice.weighted(&[0.5, 0.2, 0.2, 0.1, 0.08, 0.1])];
+            let generator = [4.0, 3.0, 0.0, 2.0, 5.0, 6.0, 8.0][b.dice.weighted(&[0.5, 0.2, 0.2, 0.1, 0.08, 0.1, 0.12])];
             b.set("noise.generator", generator);
+            if generator == 8.0 {
+                // Grains: a shaker-ish hat, thinning as it closes.
+                b.lin("noise.density", 0.7, 0.95);
+                b.lin("noise.size", 0.1, 0.5);
+            }
             b.log("tone.pitch", 300.0, 620.0);
             b.log("noise.bandpass", 6000.0, 11000.0);
             b.lin("noise.q", 0.2, 0.6);
@@ -394,7 +399,17 @@ pub fn roll(dice: &mut Dice, counts: [usize; 3]) -> (&'static str, Patch) {
             b.log("tone.pitch", 600.0, 2000.0);
             b.log("tone.decay", 20.0, 90.0);
             b.lin("noise.level", 0.7, 1.0);
+            let mut density = (0.4, 0.95);
             if b.dice.chance(0.2) {
+                b.set("noise.generator", 7.0); // Impulse: one bare DSP click a hit (the Machinedrum's GND-IM)
+                b.lin("noise.size", 0.0, 0.6);
+                b.lin("noise.lean", 0.0, 1.0);
+                density = (0.9, 1.0);
+            } else if b.dice.chance(0.15) {
+                b.set("noise.generator", 8.0); // Grains: crackle that thins as the hit dies
+                b.lin("noise.size", 0.2, 0.9);
+                density = (0.5, 0.9);
+            } else if b.dice.chance(0.2) {
                 b.set("noise.generator", 5.0); // RF: data bursts framed at Tone's pitch
             } else if b.dice.chance(0.15) {
                 b.set("noise.generator", 6.0); // ramp crackle
@@ -405,7 +420,7 @@ pub fn roll(dice: &mut Dice, counts: [usize; 3]) -> (&'static str, Patch) {
                 let l = b.dice.int(17, 44); // crackle and modulated loops
                 b.set("noise.loop", l);
             }
-            b.lin("noise.density", 0.4, 0.95);
+            b.lin("noise.density", density.0, density.1);
             b.log("noise.bandpass", 3000.0, 10000.0);
             b.lin("noise.q", 0.4, 0.9);
             b.log("noise.highpass", 1500.0, 5000.0);
@@ -431,7 +446,7 @@ pub fn roll(dice: &mut Dice, counts: [usize; 3]) -> (&'static str, Patch) {
             }
         }
     }
-    season(&mut b, kind == 2);
+    season(&mut b, kind == 2, kind == 0);
     (if laser { "Laser" } else { KINDS[kind].0 }, b.patch)
 }
 
@@ -445,7 +460,7 @@ const RING_TARGETS: [(&str, f32); 17] = [
 ];
 
 /// Variation, the envelope, an effect or two, a ring or two.
-fn season(b: &mut Builder, hat: bool) {
+fn season(b: &mut Builder, hat: bool, kick: bool) {
     b.lin("voice.variation", 0.1, 0.4);
     b.log("envelope.decay", 60.0, 600.0);
     b.lin("envelope.curve", 0.3, 0.9);
@@ -466,17 +481,33 @@ fn season(b: &mut Builder, hat: bool) {
     if b.dice.chance(0.08) {
         b.lin("crush.amount", 0.05, 0.4);
     }
+    // Now and then Step: the drop and envelopes in stairs (an old DSP's clock).
+    if b.dice.chance(0.1) {
+        b.lin("voice.step", 0.05, 0.9);
+    }
     // Now and then the SH-101 filter, swept open by the envelope: a 101 pluck.
     if b.dice.chance(0.15) {
         // As a lowpass, mostly; a hat sometimes thinned by the highpass, a
         // hit sometimes narrowed by the bandpass. (On a hat a low lowpass
         // leaves nothing: keep it above the hat's band.)
-        let kind = if hat { if b.dice.chance(0.5) { 2.0 } else { 0.0 } } else if b.dice.chance(0.3) { 1.0 } else { 0.0 };
+        // A hit, now and then, through Gap's two edges (the Machinedrum's
+        // track filter); not a kick, whose body sits below any useful edge.
+        let kind = if hat {
+            if b.dice.chance(0.5) { 2.0 } else { 0.0 }
+        } else if kick {
+            if b.dice.chance(0.3) { 1.0 } else { 0.0 }
+        } else {
+            [0.0, 1.0, 3.0][b.dice.weighted(&[0.5, 0.3, 0.2])]
+        };
         b.set("filter.type", kind);
+        if kind == 3.0 {
+            b.lin("filter.width", 0.15, 0.6);
+        }
         let (lo, hi) = match (hat, kind as i32) {
             (true, 2) => (2000.0, 7000.0),
             (true, _) => (5000.0, 12000.0),
             (false, 1) => (300.0, 3000.0),
+            (false, 3) => (200.0, 2000.0),
             _ => (150.0, 3000.0),
         };
         b.log("filter.cutoff", lo, hi);

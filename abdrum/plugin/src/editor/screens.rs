@@ -142,18 +142,79 @@ pub fn filter_db(cutoff: f32, r: f32, hz: f32, kind: i32) -> f32 {
     20.0 * mag.max(1e-9).log10()
 }
 
+/// Gap's lowpass: `width` x 6 octaves above the cutoff, with less resonance
+/// (as fx.lib's padFilter: GAP_OCTAVES, GAP_LP_RES).
+const GAP_OCTAVES: f32 = 6.0;
+const GAP_LP_RES: f32 = 0.7;
+pub fn gap_lowpass_hz(cutoff: f32, width: f32) -> f32 {
+    (cutoff * 2f32.powf(GAP_OCTAVES * width.clamp(0.0, 1.0))).min(values::FILTER_OFF + 1.0)
+}
+
+/// The pad filter's gain (dB) at hz for the panel's Type: filter_db, or 3 Gap
+/// (its highpass at the cutoff, then its lowpass Width above; one past the
+/// top of Cutoff is off and passes all).
+pub fn pad_filter_db(cutoff: f32, r: f32, width: f32, hz: f32, kind: i32) -> f32 {
+    if kind != 3 {
+        return filter_db(cutoff, r, hz, kind);
+    }
+    let lp = gap_lowpass_hz(cutoff, width);
+    filter_db(cutoff, r, hz, 2) + if lp >= values::FILTER_OFF { 0.0 } else { filter_db(lp, r * GAP_LP_RES, hz, 0) }
+}
+
 /// The pad filter's response, 20 Hz to 20 kHz, −48..+24 dB.
 fn pad_filter(params: &DrumParams) -> Picture {
-    let (cutoff, r) = (plain(params, "filter.cutoff"), plain(params, "filter.resonance"));
+    let (cutoff, r, width) = (plain(params, "filter.cutoff"), plain(params, "filter.resonance"), plain(params, "filter.width"));
     let kind = plain(params, "filter.type").round() as i32;
     if cutoff >= values::FILTER_OFF {
-        return Picture::Value { text: "Off".into(), fill: 1.0, caption: "the SH-101's filter (LP · BP · HP); turn Cutoff down" };
+        return Picture::Value { text: "Off".into(), fill: 1.0, caption: "the SH-101's filter (LP · BP · HP · Gap); turn Cutoff down" };
     }
-    let db_at = |i: usize| filter_db(cutoff, r, 20.0 * 1000f32.powf(i as f32 / (POINTS - 1) as f32), kind);
+    let db_at = |i: usize| pad_filter_db(cutoff, r, width, 20.0 * 1000f32.powf(i as f32 / (POINTS - 1) as f32), kind);
     let ys = (0..POINTS).map(|i| ((db_at(i) + 48.0) / 72.0).clamp(0.0, 1.0)).collect();
     let peak = (0..POINTS).map(db_at).fold(f32::MIN, f32::max);
-    let caption = format!("cutoff {} · res {:.0} % · peak {:+.0} dB", values::text(params, "filter.cutoff"), r * 100.0, peak);
+    let caption = if kind == 3 {
+        format!("highpass {} · lowpass {} · res {:.0} %", values::text(params, "filter.cutoff"), values::hz(gap_lowpass_hz(cutoff, width)), r * 100.0)
+    } else {
+        format!("cutoff {} · res {:.0} % · peak {:+.0} dB", values::text(params, "filter.cutoff"), r * 100.0, peak)
+    };
     Picture::Curve { ys, caption }
+}
+
+/// Step's staircase: a pitch drop held every Step's samples (12 steps of it),
+/// read through its table's levels once the table is on; Step off draws the
+/// smooth drop.
+fn step_curve(params: &DrumParams, points: usize) -> Vec<f32> {
+    let v = plain(params, "voice.step");
+    let n = values::step_samples(v.max(1e-3));
+    let levels = values::step_table(v).map(|s| s as f32);
+    (0..points)
+        .map(|i| {
+            let t = i as f32 / (points - 1) as f32 * 12.0 * n;
+            let held = if v > 1e-4 { (t / n).floor() * n } else { t };
+            let y = (-3.0 * held / (12.0 * n)).exp();
+            // The table shown as amplitude levels: 16 steps a cycle read as 8 (capped so a fine one looks smooth).
+            levels.map_or(y, |l| { let q = (l / 2.0).min(64.0); (y * q).round() / q })
+        })
+        .collect()
+}
+
+/// The effects panel's little picture of Step.
+pub fn step_shape(params: &DrumParams) -> Vec<f32> {
+    step_curve(params, 240)
+}
+
+fn step_picture(params: &DrumParams) -> Picture {
+    let v = plain(params, "voice.step");
+    let caption = if v <= 1e-4 {
+        "off: the drop and envelopes move every sample".to_string()
+    } else {
+        let n = values::step_samples(v);
+        let held = format!("holds the drop and envelopes {n:.0} samples ({})", values::hz(44_100.0 / n));
+        match values::step_table(v) {
+            Some(steps) => format!("{held} · waveform in {steps} steps"),
+            None => held,
+        }
+    };
+    Picture::Curve { ys: step_curve(params, 480).iter().map(|y| 0.08 + 0.84 * y).collect(), caption }
 }
 
 /// Chop's gain from a hit (as fx.lib's chop, its 0.3 ms edges drawn
@@ -221,6 +282,9 @@ fn caption(id: &str) -> &'static str {
         "noise.clap" => "2–5 bursts before the envelope",
         "noise.bite" => "gritty at the hit, clean as it decays",
         "noise.spread" => "Metal: the 808's ratios at 0; harmonic ‹ › stretched",
+        "noise.size" => "Impulse: each lobe's length · Grains: each one's ring",
+        "noise.lean" => "Impulse: the negative lobe (1: no DC, thinner)",
+        "noise.generator" => "Impulse: one click a hit · Grains: they thin as it dies",
         "tone.osc_2" => "Osc 2 with Tone: FM · Tangle · Shame · VOSIM · Surf",
         "tone.ratio" => "Osc 2's multiple of Tone's pitch; Surf: its peak",
         "tone.amount" => "FM: its depth · the others: how much replaces Tone",
@@ -255,7 +319,8 @@ fn picture(params: &DrumParams, c: &Control) -> Picture {
         ("tone" | "noise", "decay" | "snap" | "tail_level" | "attack") | ("body", "decay") => envelope_of(params, group),
         ("tone", "drop" | "split" | "fast_time" | "slow_time" | "vel_pitch" | "hold" | "vel_time") => pitch_drop(params),
         ("noise", "bandpass" | "q" | "highpass" | "env_amount") => noise_filter(params),
-        ("filter", "cutoff" | "resonance" | "type") => pad_filter(params),
+        ("filter", "cutoff" | "resonance" | "type" | "width") => pad_filter(params),
+        ("voice", "step") => step_picture(params),
         ("chop", _) => chop_picture(params),
         ("tone", "pitch") => Picture::Tuning { hz: plain(params, "tone.pitch"), caption: "Shift-drag for between the notes".into() },
         ("body", "offset") => {
@@ -406,5 +471,10 @@ mod tests {
         assert!(filter_db(1000.0, 0.0, 1000.0, 1) > filter_db(1000.0, 0.0, 4000.0, 1) + 10.0);
         assert!((filter_db(1000.0, 0.0, 1000.0, 2) - filter_db(1000.0, 0.0, 1000.0, 0)).abs() < 0.1);
         assert!(filter_db(1000.0, 0.0, 8000.0, 2) > -1.0 && filter_db(1000.0, 0.0, 125.0, 2) < -60.0);
+        // Gap: two edges, Width x 6 octaves apart; the old types unchanged.
+        assert_eq!(pad_filter_db(1000.0, 0.3, 0.5, 700.0, 1), filter_db(1000.0, 0.3, 700.0, 1));
+        assert!((gap_lowpass_hz(1000.0, 1.0 / 3.0) - 4000.0).abs() < 1.0);
+        let gap = |hz: f32| pad_filter_db(1000.0, 0.0, 1.0 / 3.0, hz, 3);
+        assert!(gap(2000.0) > -10.0 && gap(250.0) < -40.0 && gap(16000.0) < -40.0, "{} {} {}", gap(2000.0), gap(250.0), gap(16000.0));
     }
 }
